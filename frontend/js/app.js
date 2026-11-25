@@ -457,6 +457,7 @@ const rutas = [
   [/^#\/vendedor\/(.+)$/, (m) => vistaVendedor(decodeURIComponent(m[1]))],
   [/^#\/pagar\/(\d+)$/, (m) => vistaPago(m[1])],
   [/^#\/p\/(\d+)$/, (m) => vistaDetalle(m[1])], [/^#\/editar\/(\d+)$/, (m) => vistaFormulario(m[1])],
+  [/^#\/interesados\/(\d+)$/, (m) => vistaInteresados(m[1])],
 ];
 const TITULOS = {
   '#/': 'Catálogo', '#/login': 'Ingresar', '#/registro': 'Crear cuenta', '#/publicar': 'Publicar',
@@ -468,6 +469,7 @@ function tituloDe(hash) {
   if (/^#\/pagar\//.test(hash)) return 'Pagar publicación';
   if (/^#\/p\//.test(hash)) return 'Detalle de publicación';
   if (/^#\/editar\//.test(hash)) return 'Editar publicación';
+  if (/^#\/interesados\//.test(hash)) return 'Personas interesadas';
   if (/^#\/vendedor\//.test(hash)) return 'Vendedor';
   return TITULOS[hash] || '';
 }
@@ -697,8 +699,17 @@ function vistaVerificar() {
    Excepción: el administrador inicial se crea con el usuario `admin`, sin correo. */
 const esUsuarioLogin = (valor) => !/\s/.test(valor) && (!valor.includes('@') || esCorreo(valor));
 function campoClave(id, etiqueta, ayuda, autocompletar) {
+  const clave = h('input', { id, type: 'password', required: true, minlength: 6, maxlength: 72, autocomplete: autocompletar || 'new-password' });
+  const ver = h('button', { type: 'button', 'aria-label': 'Mostrar contraseña', 'aria-controls': id,
+    'aria-pressed': 'false', title: 'Mostrar contraseña' }, iconoVista());
+  ver.addEventListener('click', () => {
+    const visible = clave.type === 'password';
+    clave.type = visible ? 'text' : 'password';
+    ver.setAttribute('aria-pressed', String(visible));
+    ver.title = visible ? 'Ocultar contraseña' : 'Mostrar contraseña';
+  });
   return [h('label', { for: id }, etiqueta, ayuda ? h('small', {}, ' ' + ayuda) : null),
-          h('input', { id, type: 'password', required: true, minlength: 6, maxlength: 72, autocomplete: autocompletar || 'new-password' })];
+    clave, h('div', { class: 'clave-control' }, clave, ver)];
 }
 async function iniciarSesion(correo, clave) {
   const r = await api('POST', '/api/auth/login', { username: correo, password: clave });
@@ -731,25 +742,41 @@ function destinoPendiente() {
   try { destino = sessionStorage.getItem(CLAVE_VOLVER); sessionStorage.removeItem(CLAVE_VOLVER); } catch { /* sin sessionStorage */ }
   return destino && destino.startsWith('#/') ? destino : '#/';
 }
+/* Tomar las posiciones visibles también permite invertir el movimiento a mitad de camino. */
+function montarFormularioAcceso(tarjeta) {
+  const registro = tarjeta.classList.contains('acceso--registro');
+  const anterior = $app().querySelector(registro ? '.acceso--login' : '.acceso--registro');
+  if (!anterior || !tarjeta.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    montar(tarjeta);
+    return;
+  }
+  const alto = anterior.getBoundingClientRect().height;
+  const paneles = ['.acceso__marca', '.acceso__form'];
+  const origen = paneles.map(selector => anterior.querySelector(selector).getBoundingClientRect().left);
+  montar(tarjeta);
+  const tiempo = { duration: 400, easing: 'cubic-bezier(.22,.72,.18,1)' };
+  const altoFinal = tarjeta.getBoundingClientRect().height;
+  tarjeta.animate([{ height: alto + 'px' }, { height: altoFinal + 'px' }], tiempo);
+  paneles.forEach((selector, i) => {
+    const panel = tarjeta.querySelector(selector);
+    if (!panel.getClientRects().length) return;
+    const delta = origen[i] - panel.getBoundingClientRect().left;
+    const x = delta || (registro ? 18 : -18);
+    panel.animate([{ transform: `translateX(${x}px)` }, { transform: 'translateX(0)' }], tiempo);
+  });
+}
+
 function vistaLogin() {
   const error = h('p', { class: 'error', id: 'error-login', role: 'alert', hidden: true });
   const correo = h('input', { id: 'correo', type: 'text', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', required: true, autocomplete: 'username', maxlength: 120, placeholder: 'tucorreo@ejemplo.com o admin', 'aria-describedby': 'error-login' });
-  const [lblClave, clave] = campoClave('clave', 'Contraseña', null, 'current-password');
+  const [lblClave, clave, controlClave] = campoClave('clave', 'Contraseña', null, 'current-password');
   clave.setAttribute('aria-describedby', 'error-login');
-  const ver = h('button', { type: 'button', 'aria-pressed': 'false', 'aria-controls': 'clave' }, 'Mostrar contraseña');
-  ver.addEventListener('click', () => {
-    const oculta = clave.type === 'password';
-    clave.type = oculta ? 'text' : 'password';
-    ver.setAttribute('aria-pressed', String(oculta));
-    ver.textContent = oculta ? 'Ocultar contraseña' : 'Mostrar contraseña';
-    clave.focus();
-  });
   const boton = h('button', { class: 'btn', type: 'submit' }, 'Ingresar');
   const fallar = (mensaje, campo) => {
     error.textContent = mensaje; error.hidden = false;
     if (campo) campo.focus();
   };
-  montar(h('div', { class: 'acceso' },
+  montarFormularioAcceso(h('div', { class: 'acceso acceso--login' },
     panelMarca(),
     h('form', { class: 'acceso__form', novalidate: true, onsubmit: async (ev) => {
       ev.preventDefault();
@@ -779,8 +806,7 @@ function vistaLogin() {
       h('h1', {}, 'Ingresar a UPMarket'),
       h('p', { class: 'acceso__sub' }, 'Tus publicaciones, tus ventas y tus mensajes.'),
       h('label', { for: 'correo' }, 'Correo o usuario'), correo,
-      lblClave, clave,
-      h('div', { class: 'ver-clave' }, ver),
+      lblClave, controlClave,
       error,
       h('div', { class: 'acciones' }, boton),
       h('p', { class: 'acceso__pie' }, '¿No tienes cuenta? ', h('a', { href: '#/registro' }, 'Crea tu cuenta')))));
@@ -790,8 +816,8 @@ function vistaRegistro() {
   const nombre = h('input', { id: 'nombre', required: true, minlength: 2, maxlength: 60, autocomplete: 'name' });
   const correo = h('input', { id: 'correo', type: 'email', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', required: true, autocomplete: 'username', maxlength: 120, placeholder: 'tucorreo@ejemplo.com' });
   const telC = campoCelular('tel', ''); const tel = telC.input;
-  const [lblClave, clave] = campoClave('clave', 'Contraseña', '(mínimo 6 caracteres)');
-  const [lblClave2, clave2] = campoClave('clave2', 'Repite la contraseña');
+  const [lblClave, clave, controlClave] = campoClave('clave', 'Contraseña', '(mínimo 6 caracteres)');
+  const [lblClave2, clave2, controlClave2] = campoClave('clave2', 'Repite la contraseña');
 
   const errNombre = h('p', { class: 'campo-error', id: 'error-nombre', hidden: true });
   const errCorreo = h('p', { class: 'campo-error', id: 'error-correo', hidden: true });
@@ -810,15 +836,6 @@ function vistaRegistro() {
     });
   }
 
-  const ver = h('button', { type: 'button', 'aria-pressed': 'false', 'aria-controls': 'clave clave2' }, 'Mostrar contraseñas');
-  ver.addEventListener('click', () => {
-    const ocultas = clave.type === 'password';
-    clave.type = ocultas ? 'text' : 'password';
-    clave2.type = clave.type;
-    ver.setAttribute('aria-pressed', String(ocultas));
-    ver.textContent = ocultas ? 'Ocultar contraseñas' : 'Mostrar contraseñas';
-    clave.focus();
-  });
 
   const boton = h('button', { class: 'btn', type: 'submit' }, 'Crear cuenta');
   const marcar = (campo, cajaError, mensaje) => {
@@ -829,7 +846,7 @@ function vistaRegistro() {
     error.textContent = mensaje; error.hidden = false; error.focus();
   };
 
-  montar(h('div', { class: 'acceso' },
+  montarFormularioAcceso(h('div', { class: 'acceso acceso--registro' },
     panelMarca(),
     h('form', { class: 'acceso__form', novalidate: true, onsubmit: async (ev) => {
       ev.preventDefault();
@@ -875,9 +892,8 @@ function vistaRegistro() {
       h('p', { class: 'acceso__sub' }, 'Compra y vende artículos con estudiantes de la Universidad de Pamplona.'),
       h('label', { for: 'nombre' }, 'Nombre'), nombre, errNombre,
       h('label', { for: 'correo' }, 'Correo ', h('small', {}, 'Con este correo ingresarás')), correo, errCorreo,
-      lblClave, clave, errClave,
-      h('div', { class: 'ver-clave' }, ver),
-      lblClave2, clave2, errClave2,
+      lblClave, controlClave, errClave,
+      lblClave2, controlClave2, errClave2,
       h('label', { for: 'tel' }, 'Celular ', h('small', {}, '(opcional, Colombia +57)')), telC.caja, errTel,
       error,
       h('div', { class: 'acciones' }, boton),
@@ -1729,7 +1745,6 @@ async function vistaDetalle(id) {
   document.title = p.titulo + ' · UPMarket';
   const s = leerSesion();
   const esMia = s && s.usuario === p.vendedor;
-  const esAdmin = Boolean(s && s.esAdmin);
   const disponible = p.estadoPublicacion === 'DISPONIBLE';
   const total = p.fotos.length;
 
@@ -1812,12 +1827,6 @@ async function vistaDetalle(id) {
         h('p', { class: 'sin-fotos__nota' }, 'El vendedor no subió imágenes de este artículo.'));
 
   const zonaContacto = h('div', { class: 'zona-contacto' });
-  const listaInteresados = esMia ? h('div', { class: 'interesados-lista', role: 'status' },
-    h('p', { class: 'meta' }, 'Cargando personas interesadas…')) : null;
-  const zonaInteresados = esMia ? h('section', { class: 'interesados', 'aria-labelledby': 'titulo-interesados' },
-    h('h2', { class: 'detalle-sub', id: 'titulo-interesados' }, 'Personas interesadas'),
-    h('p', { class: 'meta' }, 'Aparecen aquí quienes pidieron tu contacto.'),
-    listaInteresados) : null;
   const btnContacto = disponible ? h('button', { class: 'btn', type: 'button', onclick: () => {
     conBotonCargando(btnContacto, 'Cargando…', async () => {
       try {
@@ -1844,7 +1853,6 @@ async function vistaDetalle(id) {
     h('strong', {}, 'Esta publicación ya se vendió'),
     h('p', {}, 'El vendedor ya no recibe consultas por este artículo.'));
 
-  /* El autor gestiona (pagar, editar, vender, recibo, borrar); el ADMIN solo modera. */
   const notaPago = esMia && p.estadoPago === 'PENDIENTE'
     ? h('p', { class: 'meta pago-nota', role: 'status' }, 'Publicar cuesta $3.000.')
     : null;
@@ -1853,57 +1861,12 @@ async function vistaDetalle(id) {
     ? h('button', { class: 'btn', type: 'button', onclick: (ev) => accionEn(ev.currentTarget, 'Pagando…',
         () => api('POST', `/api/publicaciones/${id}/pago`), 'Pago aprobado', () => vistaDetalle(id)) }, 'Pagar')
     : null;
-  const editar = esMia && disponible
-    ? h('a', { class: 'btn' + (pagar ? ' sec' : ''), href: '#/editar/' + id }, 'Editar') : null;
   const vender = esMia && disponible
     ? h('button', { class: 'btn sec', onclick: (ev) => accionEn(ev.currentTarget, 'Guardando…',
         () => api('POST', `/api/publicaciones/${id}/sold`), 'Marcada como vendida', () => vistaDetalle(id)) }, 'Marcar como vendido') : null;
-  const eliminar = (esMia || esAdmin) ? h('button', { class: 'btn-texto-peligro', onclick: (ev) => {
-    const pregunta = esMia ? '¿Eliminar esta publicación?' : '¿Eliminar «' + p.titulo + '» como moderador?';
-    if (confirm(pregunta + ' No se puede deshacer.'))
-      accionEn(ev.currentTarget, 'Eliminando…', () => api('DELETE', '/api/publicaciones/' + id),
-        'Publicación eliminada', () => { location.hash = esMia ? '#/mias' : '#/'; });
-  } }, 'Eliminar') : null;
-
-  const acciones = (esMia || esAdmin) ? h('div', { class: 'acciones' },
-    pagar, editar, vender,
-    esMia && p.estadoPago === 'APROBADO' ? accionesRecibo(id) : null,
-    eliminar) : null;
-
-  async function cargarInteresados() {
-    try {
-      const personas = await api('GET', `/api/publicaciones/${id}/interesados`);
-      if (!personas.length) {
-        listaInteresados.replaceChildren(h('p', { class: 'meta' },
-          'Todavía no hay personas que hayan pedido tu contacto.'));
-        return;
-      }
-      listaInteresados.replaceChildren(h('ul', { class: 'interesados-lista__items' },
-        personas.map((persona) => {
-          const nombre = persona.nombre || 'Estudiante';
-          const telefono = persona.telefono ? '+57 ' + formatoCel(persona.telefono) : 'Sin celular registrado';
-          const mensaje = encodeURIComponent('Hola ' + nombre + ', vi que te interesó mi publicación «' +
-            p.titulo + '» en UPMarket.');
-          return h('li', { class: 'interesado' },
-            h('div', { class: 'interesado__datos' },
-              h('strong', { class: 'interesado__nombre' }, nombre),
-              h('span', { class: 'interesado__tel' + (persona.telefono ? '' : ' sin-telefono') }, telefono),
-              h('span', { class: 'interesado__meta' },
-                'Última solicitud: ' + fecha(persona.ultimaVez) +
-                (persona.veces > 1 ? ' · ' + persona.veces + ' solicitudes' : ' · 1 solicitud'))),
-            persona.telefono
-              ? h('a', {
-                  class: 'btn sec',
-                  href: enlaceWhatsApp(persona.telefono) + '?text=' + mensaje,
-                  target: '_blank', rel: 'noopener',
-                }, 'Contactar')
-              : null);
-        })));
-    } catch (e) {
-      listaInteresados.replaceChildren(h('p', { class: 'meta' },
-        'No se pudieron cargar las personas interesadas.'));
-    }
-  }
+  const acciones = esMia ? h('div', { class: 'detalle-acciones' },
+    h('a', { class: pagar ? 'btn sec' : 'btn', href: '#/interesados/' + id }, 'Ver personas interesadas'),
+    pagar, vender) : null;
 
   montar(
     h('a', { class: 'volver', href: '#/' }, '← Volver al catálogo'),
@@ -1922,9 +1885,66 @@ async function vistaDetalle(id) {
         h('div', { class: 'vendedor' }, avatarVendedor,
           h('div', {}, h('strong', {}, nombreVendedor), resumenVendedor,
             h('div', { class: 'meta' }, 'Publicado el ' + fecha(p.publicadaEn)))),
-        btnContacto, zonaContacto, zonaInteresados, zonaResena, estadoVendido, notaPago, acciones)));
+        btnContacto, zonaContacto, zonaResena, estadoVendido, notaPago, acciones)));
+}
 
-  if (esMia) cargarInteresados();
+/* ---------- personas interesadas de una publicación (solo su autor) ---------- */
+async function vistaInteresados(id) {
+  const subtitulo = h('p', { class: 'sub' }, '');
+  const lista = h('div', { class: 'interesados-lista', role: 'status', 'aria-busy': 'true' },
+    h('p', { class: 'meta' }, 'Cargando personas interesadas…'));
+  montar(
+    h('a', { class: 'volver', href: '#/p/' + id }, '← Volver a la publicación'),
+    h('header', { class: 'detalle-cab' },
+      h('div', { class: 'detalle-cab__texto' },
+        h('h1', { class: 'detalle-titulo', tabindex: '-1' }, 'Personas interesadas'),
+        subtitulo)),
+    h('section', { class: 'panel interesados-pagina', 'aria-label': 'Personas interesadas' },
+      h('p', { class: 'meta' }, 'Solo aparecen quienes pidieron tu contacto; las visitas no se registran.'),
+      lista));
+
+  let publicacion;
+  let personas;
+  try {
+    [publicacion, personas] = await Promise.all([
+      api('GET', '/api/publicaciones/' + id),
+      api('GET', '/api/publicaciones/' + id + '/interesados'),
+    ]);
+  } catch (e) {
+    lista.setAttribute('aria-busy', 'false');
+    lista.replaceChildren(h('p', { class: 'meta' }, e.message || 'No se pudieron cargar las personas interesadas.'));
+    return;
+  }
+
+  subtitulo.textContent = '«' + publicacion.titulo + '»';
+  lista.setAttribute('aria-busy', 'false');
+
+  if (!personas.length) {
+    lista.replaceChildren(h('p', { class: 'meta' }, 'Todavía no hay personas que hayan pedido tu contacto.'));
+    return;
+  }
+
+  lista.replaceChildren(h('ul', { class: 'interesados-lista__items' },
+    personas.map((persona) => {
+      const nombre = persona.nombre || 'Estudiante';
+      const telefono = persona.telefono ? '+57 ' + formatoCel(persona.telefono) : 'Sin celular registrado';
+      const mensaje = encodeURIComponent('Hola ' + nombre + ', vi que te interesó mi publicación «' +
+        publicacion.titulo + '» en UPMarket.\n' + new URL('#/p/' + id, location.origin + location.pathname).href);
+      return h('li', { class: 'interesado' },
+        h('div', { class: 'interesado__datos' },
+          h('strong', { class: 'interesado__nombre' }, nombre),
+          h('span', { class: 'interesado__tel' + (persona.telefono ? '' : ' sin-telefono') }, telefono),
+          h('span', { class: 'interesado__meta' },
+            'Última solicitud: ' + fecha(persona.ultimaVez) +
+            (persona.veces > 1 ? ' · ' + persona.veces + ' solicitudes' : ' · 1 solicitud'))),
+        persona.telefono
+          ? h('a', {
+              class: 'btn sec',
+              href: enlaceWhatsApp(persona.telefono) + '?text=' + mensaje,
+              target: '_blank', rel: 'noopener',
+            }, 'Contactar')
+          : null);
+    })));
 }
 
 /* ---------- reseñas del vendedor ---------- */
@@ -2485,6 +2505,8 @@ function filaMia(p) {
     h('div', { class: 'mias-fila__acciones' },
       principal,
       verificarPaypal,
+      h('a', { class: 'btn-mini', href: '#/interesados/' + p.id,
+        'aria-label': 'Ver personas interesadas en ' + p.titulo }, 'Ver personas interesadas'),
       !vendida ? h('button', { class: 'btn-mini', type: 'button', 'aria-label': 'Editar ' + p.titulo,
         onclick: () => { location.hash = '#/editar/' + p.id; } }, 'Editar') : null,
       !vendida ? h('button', { class: 'btn-mini', type: 'button', 'aria-label': 'Marcar como vendido ' + p.titulo,
