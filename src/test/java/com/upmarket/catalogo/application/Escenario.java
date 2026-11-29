@@ -2,12 +2,14 @@ package com.upmarket.catalogo.application;
 
 import com.upmarket.catalogo.application.port.in.command.*;
 import com.upmarket.catalogo.application.port.out.GestionFotosPort;
+import com.upmarket.catalogo.application.port.out.PerfilPublicoPort;
 import com.upmarket.catalogo.application.service.*;
 import com.upmarket.catalogo.domain.model.Actor;
 import com.upmarket.catalogo.domain.model.Foto;
 import com.upmarket.catalogo.domain.model.Pago;
 import com.upmarket.catalogo.domain.model.Publicacion;
 import com.upmarket.catalogo.domain.service.PoliticaAcceso;
+import com.upmarket.catalogo.domain.service.PoliticaChat;
 import com.upmarket.catalogo.infrastructure.adapters.out.busqueda.BuscadorLuceneAdapter;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.PasarelaPagoSimulada;
 import com.upmarket.catalogo.testsupport.*;
@@ -29,6 +31,11 @@ final class Escenario {
     final PasarelaPaypalFalsa paypal = new PasarelaPaypalFalsa();
 
     final InteresRepositoryEnMemoria interesados = new InteresRepositoryEnMemoria();
+    final ConversacionRepositoryEnMemoria conversaciones = new ConversacionRepositoryEnMemoria();
+    final MensajeRepositoryEnMemoria mensajesChat = new MensajeRepositoryEnMemoria(conversaciones);
+    /** En las pruebas el nombre visible es el propio usuario: aquí no se prueba la resolución de perfiles. */
+    final PerfilPublicoPort perfilesPublicos = usuarios -> usuarios.stream()
+            .collect(java.util.stream.Collectors.toMap(u -> u, u -> u));
     final PerfilContactoEnMemoria perfilesContacto = new PerfilContactoEnMemoria();
     final GestionFotosPort gestionFotosNula = new GestionFotosPort() {
         @Override
@@ -45,6 +52,9 @@ final class Escenario {
             3000, "simulado", "", new BigDecimal("0.75"), true);
     final PagoService pagoServicePaypal = new PagoService(pagos, publicaciones, pasarela, paypal, tx, reloj, acceso,
             3000, "paypal", "cliente-publico", new BigDecimal("0.75"), true);
+    final PoliticaChat politicaChat = new PoliticaChat(acceso);
+    final ChatService chatService = new ChatService(conversaciones, mensajesChat, publicaciones, interesados,
+            publicacionService, perfilesPublicos, tx, reloj, politicaChat);
 
     Escenario() {
         categoriaService.asegurarIniciales();

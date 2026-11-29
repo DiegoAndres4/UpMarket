@@ -1,12 +1,14 @@
 package com.upmarket.catalogo.infrastructure.config;
 
 import com.upmarket.catalogo.application.port.in.CategoriaUseCase;
+import com.upmarket.catalogo.application.port.in.ChatUseCase;
 import com.upmarket.catalogo.application.port.in.PublicacionUseCase;
 import com.upmarket.catalogo.application.port.in.admin.AdminUseCase;
 import com.upmarket.catalogo.application.port.in.admin.DocumentosUseCase;
 import com.upmarket.catalogo.application.port.out.*;
 import com.upmarket.catalogo.application.service.*;
 import com.upmarket.catalogo.domain.service.PoliticaAcceso;
+import com.upmarket.catalogo.domain.service.PoliticaChat;
 import com.upmarket.catalogo.infrastructure.adapters.out.busqueda.BuscadorLuceneAdapter;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.ClientePaypal;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.ClientePaypalHttp;
@@ -138,6 +140,21 @@ public class BeanConfig {
                                           PerfilContactoPort perfilesContacto, BuscadorPublicacionPort buscador) {
         return new PublicacionService(publicaciones, categorias, transaccion, reloj, acceso, gestionFotos,
                 interesados, perfilesContacto, buscador);
+    }
+
+    @Bean
+    PoliticaChat politicaChat(PoliticaAcceso acceso) {
+        return new PoliticaChat(acceso);
+    }
+
+    /** Chat interno. Toma la visibilidad de publicaciones por su puerto de entrada, sin duplicar la regla. */
+    @Bean
+    ChatUseCase chatUseCase(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
+                            PublicacionRepositoryPort publicaciones, InteresRepositoryPort interesados,
+                            PublicacionUseCase casosDePublicacion, PerfilPublicoPort perfiles,
+                            TransaccionPort transaccion, Clock reloj, PoliticaChat politica) {
+        return new ChatService(conversaciones, mensajes, publicaciones, interesados, casosDePublicacion,
+                perfiles, transaccion, reloj, politica);
     }
 
     @Bean
