@@ -121,8 +121,11 @@ class PublicoRestTest {
     @DisplayName("Filtros: categoría, límite válido, categoría desconocida vacía y orden más reciente primero")
     void filtraPorCategoriaYLimita() throws Exception {
         String texto = unico("Filtro cartelera ");
-        long primero = publicar(texto + " uno", "30000", "libros");
-        long segundo = publicar(texto + " dos", "40000", "tecnologia");
+        // Los dos títulos tienen que pesar lo mismo para el analizador: si uno lleva una palabra vacía
+        // («uno» lo es en español, «dos» no), BM25 los puntúa distinto por longitud y nunca se llega al
+        // desempate por fecha, que es justo lo que esta prueba vigila.
+        long primero = publicar(texto + " azul", "30000", "libros");
+        long segundo = publicar(texto + " rojo", "40000", "tecnologia");
 
         mvc.perform(get("/api/publico/cartelera").param("texto", texto))
                 .andExpect(status().isOk())
