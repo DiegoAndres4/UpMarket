@@ -244,10 +244,14 @@ function botonTema() {
 function actualizarBotonesTema() {
   const oscuro = esTemaOscuro();
   const etiqueta = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const accion = oscuro ? 'Modo claro' : 'Modo oscuro';
   document.querySelectorAll('.boton-tema').forEach((boton) => {
     boton.setAttribute('aria-pressed', String(oscuro));
     boton.setAttribute('aria-label', etiqueta);
     boton.setAttribute('title', etiqueta);
+    // Cuando el botón vive en el menú de cuenta muestra texto: se actualiza con el tema.
+    const texto = boton.querySelector('.boton-tema__texto');
+    if (texto) texto.textContent = accion;
   });
 }
 function alternarTema() {
@@ -327,9 +331,16 @@ function menuPerfil(nombre, esAdmin, ruta) {
   const item = (href, texto, icono) => h('a', {
     href, role: 'menuitem', tabindex: '-1',
     class: 'perfil-menu__item' + (ruta === href ? ' activo' : '') }, icono, h('span', {}, texto));
+  // Reutiliza el botón de tema de la barra: mantiene aria-pressed y el icono sol/luna en sincronía.
+  const tema = botonTema();
+  tema.classList.add('perfil-menu__item', 'perfil-menu__tema');
+  tema.setAttribute('role', 'menuitem');
+  tema.setAttribute('tabindex', '-1');
+  tema.append(h('span', { class: 'boton-tema__texto' }, esTemaOscuro() ? 'Modo claro' : 'Modo oscuro'));
   panel.append(...[
     item('#/perfil', 'Mi perfil', iconoPerfil()),
     esAdmin ? null : item('#/mias', 'Mis publicaciones', iconoPublicaciones()),
+    tema,
     h('button', {
       type: 'button', role: 'menuitem', tabindex: '-1',
       class: 'perfil-menu__item perfil-menu__salir',
@@ -403,6 +414,7 @@ function pintarNav() {
   const nombre = perfilActual ? perfilActual.nombre : nombreCorto(s.usuario);
   // El círculo de la foto va junto al botón de tema; las opciones se despliegan al pulsarlo.
   zonaPerfil.replaceChildren(menuPerfil(nombre, s.esAdmin, ruta));
+  actualizarBotonesTema();
   nav.replaceChildren(...[
     enlace('#/', 'Catálogo'),
     s.esAdmin ? null : enlace('#/publicar', 'Publicar', 'cta'),
