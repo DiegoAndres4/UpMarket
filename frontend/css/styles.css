@@ -993,7 +993,8 @@ body.filtros-abiertos{overflow:hidden}
 .perfil-menu__boton .avatar{width:34px;height:34px;font-size:var(--text-sm)}
 .perfil-menu__panel{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:210px;display:grid;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-control);box-shadow:var(--shadow-float)}
 .perfil-menu__panel[hidden]{display:none}
-.perfil-menu__item{font:inherit;font-size:var(--text-sm);text-align:left;padding:10px 12px;border:0;border-radius:var(--radius-control);background:none;color:var(--text);text-decoration:none;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.perfil-menu__item{font:inherit;font-size:var(--text-sm);text-align:left;padding:10px 12px;border:0;border-radius:var(--radius-control);background:none;color:var(--text);text-decoration:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:10px}
+.perfil-menu__item .icono{flex:none;opacity:.85}
 .perfil-menu__item:hover,.perfil-menu__item:focus-visible{background:var(--surface-2)}
 .perfil-menu__item.activo{background:var(--surface-2);font-weight:600}
 .perfil-menu__salir{color:var(--accent-text)}

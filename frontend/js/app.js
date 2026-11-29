@@ -61,6 +61,9 @@ function iconoSvg(d, tamano) {
   return svg;
 }
 /* Burbuja de conversación: identifica Mensajes en el encabezado sin ocupar texto. */
+const iconoPerfil = () => iconoSvg('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 16);
+const iconoPublicaciones = () => iconoSvg('M3.5 7.5h17v11a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5zM2.5 4.5h19v3h-19zM9.5 12h5', 16);
+const iconoSalir = () => iconoSvg('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', 16);
 const iconoMensajes = () => iconoSvg('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 18);
 const iconoVista = () => iconoSvg('M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', 16);
 function iconoEstrella(llena) {
@@ -321,17 +324,17 @@ function abrirMenu() {
  */
 function menuPerfil(nombre, esAdmin, ruta) {
   const panel = h('div', { class: 'perfil-menu__panel', hidden: true });
-  const item = (href, texto) => h('a', {
+  const item = (href, texto, icono) => h('a', {
     href, role: 'menuitem', tabindex: '-1',
-    class: 'perfil-menu__item' + (ruta === href ? ' activo' : '') }, texto);
+    class: 'perfil-menu__item' + (ruta === href ? ' activo' : '') }, icono, h('span', {}, texto));
   panel.append(...[
-    item('#/perfil', 'Mi perfil'),
-    esAdmin ? null : item('#/mias', 'Mis publicaciones'),
+    item('#/perfil', 'Mi perfil', iconoPerfil()),
+    esAdmin ? null : item('#/mias', 'Mis publicaciones', iconoPublicaciones()),
     h('button', {
       type: 'button', role: 'menuitem', tabindex: '-1',
       class: 'perfil-menu__item perfil-menu__salir',
       onclick: () => { cerrar(false); cerrarSesion(); },
-    }, 'Cerrar sesión'),
+    }, iconoSalir(), h('span', {}, 'Cerrar sesión')),
   ].filter(Boolean));
 
   const boton = h('button', {
@@ -403,7 +406,6 @@ function pintarNav() {
   nav.replaceChildren(...[
     enlace('#/', 'Catálogo'),
     s.esAdmin ? null : enlace('#/publicar', 'Publicar', 'cta'),
-    s.esAdmin ? null : enlace('#/mias', 'Mis publicaciones'),
     s.esAdmin ? null : h('a', {
       href: '#/mensajes', title: 'Mensajes', 'aria-label': 'Mensajes',
       class: 'nav-icono' + (ruta === '#/mensajes' ? ' activo' : ''),
