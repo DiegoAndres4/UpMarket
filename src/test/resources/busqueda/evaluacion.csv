@@ -1,0 +1,47 @@
+# Conjunto de evaluación de la búsqueda de UPMarket — fase 0.
+#
+# Formato:   consulta ; titulo esperado | otro titulo esperado
+#   - Los títulos son los del catálogo de datos demo (DatosDemoSeeder), escritos tal cual.
+#   - Esperados vacío significa que la consulta NO debe devolver nada.
+#   - El separador entre consulta y esperados es «;» y entre esperados es «|».
+#
+# El criterio de "correcto" es de INTENCIÓN: se listan los avisos que una persona razonable
+# esperaría ver, no los que devuelve hoy el buscador. Por eso la línea base mide bajo, y ése es
+# justamente el punto de partida que las fases siguientes tienen que mover.
+#
+# Al añadir una consulta, escribe primero qué esperarías tú al buscarla. Si dudas, no la añadas:
+# una expectativa ambigua no mide nada.
+
+# --- Coincidencia literal: lo que ya funciona y no debe romperse
+Mochila;Mochila Targus para portátil
+Audifonos;Audífonos Sony WH-1000XM4
+Monitor;Monitor LG de 24 pulgadas
+Calculadora;Calculadora Casio fx-991LA X
+Cafe;Café de origen 500 g
+Bicicleta;Bicicleta GW de montaña
+Programadores;Clean Code (edición en español)
+Mantenimiento;Mantenimiento de PC y portátiles
+Clases;Clases de cálculo diferencial
+
+# --- Equivalencias de vocabulario: otra palabra para lo mismo
+Morral;Mochila Targus para portátil
+Bolso;Mochila Targus para portátil
+Auriculares;Audífonos Sony WH-1000XM4
+Pantalla;Monitor LG de 24 pulgadas
+Cafes;Café de origen 500 g
+
+# --- Significado y categoría: el aviso no contiene la palabra
+Computador;MacBook Air M1 2020
+Computadora;MacBook Air M1 2020
+Laptop;MacBook Air M1 2020
+Apple;MacBook Air M1 2020
+Libro;Cálculo de Stewart 8ª edición | Clean Code (edición en español)
+algo para escuchar musica;Audífonos Sony WH-1000XM4
+libro de programacion;Clean Code (edición en español)
+Programar;Clean Code (edición en español)
+
+# --- No debe devolver nada
+Silla;
+Ethernet;
+asdfgh;
+ledsss;
