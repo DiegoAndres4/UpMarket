@@ -16,13 +16,19 @@ import java.util.List;
 import java.util.Map;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
+import org.apache.lucene.analysis.core.LowerCaseFilter;
 import org.apache.lucene.analysis.core.LowerCaseFilterFactory;
+import org.apache.lucene.analysis.core.StopFilter;
 import org.apache.lucene.analysis.custom.CustomAnalyzer;
 import org.apache.lucene.analysis.es.SpanishAnalyzer;
+import org.apache.lucene.analysis.miscellaneous.ASCIIFoldingFilter;
 import org.apache.lucene.analysis.miscellaneous.ASCIIFoldingFilterFactory;
 import org.apache.lucene.analysis.miscellaneous.PerFieldAnalyzerWrapper;
+import org.apache.lucene.analysis.snowball.SnowballFilter;
+import org.apache.lucene.analysis.standard.StandardTokenizer;
 import org.apache.lucene.analysis.standard.StandardTokenizerFactory;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
+import org.tartarus.snowball.ext.SpanishStemmer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.lucene.document.StringField;
@@ -76,6 +82,7 @@ public class BuscadorLuceneAdapter implements BuscadorPublicacionPort {
     private static final String CAMPO_ID = "id";
     private static final String CAMPO_TITULO = "titulo";
     private static final String CAMPO_DESCRIPCION = "descripcion";
+    private static final String CAMPO_CATEGORIA = "categoria";
     private static final String CAMPO_TITULO_PREFIJO = "titulo_prefijo";
     private static final String CAMPO_DESCRIPCION_PREFIJO = "descripcion_prefijo";
 
@@ -88,13 +95,14 @@ public class BuscadorLuceneAdapter implements BuscadorPublicacionPort {
 
     private static final float PESO_TITULO = 3f;
     private static final float PESO_DESCRIPCION = 1f;
+    private static final float PESO_CATEGORIA = 1.5f;
     private static final float PESO_FUZZY = 0.3f;
     private static final float PESO_PREFIJO_TITULO = 0.9f;
     private static final float PESO_PREFIJO_DESCRIPCION = 0.3f;
 
     private static final String RECURSO_SINONIMOS = "/busqueda/sinonimos.txt";
 
-    private final Analyzer analizadorEspanol = new SpanishAnalyzer();
+    private final Analyzer analizadorEspanol;
     private final Analyzer analizadorPrefijos;
     private final Analyzer analizador;
     private final IndexWriter escritor;
@@ -108,6 +116,7 @@ public class BuscadorLuceneAdapter implements BuscadorPublicacionPort {
     public BuscadorLuceneAdapter(Map<String, List<String>> sinonimos) {
         this.sinonimos = Map.copyOf(sinonimos);
         try {
+            this.analizadorEspanol = new AnalizadorTextoEspanol();
             this.analizadorPrefijos = CustomAnalyzer.builder()
                     .withTokenizer(StandardTokenizerFactory.class)
                     .addTokenFilter(LowerCaseFilterFactory.class)
@@ -195,13 +204,26 @@ public class BuscadorLuceneAdapter implements BuscadorPublicacionPort {
                 }
             }
 
-            for (String termino : terminos(analizadorEspanol, palabra)) {
+            for (String termino : terminos(analizadorPrefijos, palabra)) {
                 if (termino.length() >= LARGO_MINIMO_FUZZY) {
+                    // La tolerancia a errores va sobre el texto tal cual y no sobre la raíz: «ledsss» tiene
+                    // que llegar a «leds», y el lematizador convierte «leds» en «led», demasiado lejos.
                     alternativas.add(new BoostQuery(
-                            new FuzzyQuery(new Term(CAMPO_TITULO, termino), EDICIONES_FUZZY), PESO_FUZZY), Occur.SHOULD);
+                            new FuzzyQuery(new Term(CAMPO_TITULO_PREFIJO, termino), EDICIONES_FUZZY), PESO_FUZZY),
+                            Occur.SHOULD);
                     alternativas.add(new BoostQuery(
-                            new FuzzyQuery(new Term(CAMPO_DESCRIPCION, termino), EDICIONES_FUZZY), PESO_FUZZY), Occur.SHOULD);
+                            new FuzzyQuery(new Term(CAMPO_DESCRIPCION_PREFIJO, termino), EDICIONES_FUZZY), PESO_FUZZY),
+                            Occur.SHOULD);
+                    aporta = true;
                 }
+            }
+
+            // La categoría también es texto buscable: «libro» encuentra «Clean Code» porque su categoría es
+            // Libros, aunque el aviso no use esa palabra. No toca la base de datos: es un campo del índice.
+            for (String termino : terminos(analizadorEspanol, palabra)) {
+                alternativas.add(new BoostQuery(new TermQuery(new Term(CAMPO_CATEGORIA, termino)), PESO_CATEGORIA),
+                        Occur.SHOULD);
+                aporta = true;
             }
 
             if (palabra.length() >= LARGO_MINIMO_PREFIJO) {
@@ -262,6 +284,7 @@ public class BuscadorLuceneAdapter implements BuscadorPublicacionPort {
         documento.add(new StringField(CAMPO_ID, String.valueOf(publicacion.getId()), Field.Store.YES));
         documento.add(new TextField(CAMPO_TITULO, texto(publicacion.getTitulo()), Field.Store.NO));
         documento.add(new TextField(CAMPO_DESCRIPCION, texto(publicacion.getDescripcion()), Field.Store.NO));
+        documento.add(new TextField(CAMPO_CATEGORIA, texto(publicacion.getCategoria()), Field.Store.NO));
         documento.add(new TextField(CAMPO_TITULO_PREFIJO, texto(publicacion.getTitulo()), Field.Store.NO));
         documento.add(new TextField(CAMPO_DESCRIPCION_PREFIJO, texto(publicacion.getDescripcion()), Field.Store.NO));
         return documento;
@@ -337,5 +360,25 @@ public class BuscadorLuceneAdapter implements BuscadorPublicacionPort {
     @FunctionalInterface
     private interface Escritura {
         void ejecutar() throws IOException;
+    }
+
+    /**
+     * Analizador del texto buscable: minúsculas, sin tildes, sin palabras vacías y con la raíz del
+     * stemmer Snowball completo de español.
+     *
+     * <p>No se usa {@link SpanishAnalyzer} porque aplica el lematizador «light», que no unifica «cafes»
+     * con «café». La lista de palabras vacías sí se reutiliza de él: es la misma que usa el idioma.
+     */
+    private static final class AnalizadorTextoEspanol extends Analyzer {
+
+        @Override
+        protected TokenStreamComponents createComponents(String campo) {
+            StandardTokenizer separador = new StandardTokenizer();
+            TokenStream flujo = new LowerCaseFilter(separador);
+            flujo = new ASCIIFoldingFilter(flujo);
+            flujo = new StopFilter(flujo, SpanishAnalyzer.getDefaultStopSet());
+            flujo = new SnowballFilter(flujo, new SpanishStemmer());
+            return new TokenStreamComponents(separador, flujo);
+        }
     }
 }

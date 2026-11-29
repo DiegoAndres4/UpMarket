@@ -97,9 +97,15 @@ class PublicacionServiceTest {
     @DisplayName("Palabra clave: título o descripción, sin importar mayúsculas ni tildes")
     void palabraClave() {
         sembrar();
-        assertEquals(1, e.publicacionService.buscar(new BuscarQuery("calculo", null, null, null, null)).size());   // «Cálculo» sin tilde
+        // Snowball reduce «cálculo» y «calculadora» a la misma raíz, así que la consulta trae los dos;
+        // lo que se sigue exigiendo es que el título que dice «cálculo» quede primero.
+        var sobreCalculo = e.publicacionService.buscar(new BuscarQuery("calculo", null, null, null, null));
+        assertEquals(2, sobreCalculo.size());
+        assertEquals("Cálculo de Stewart", sobreCalculo.get(0).getTitulo());
         assertEquals(2, e.publicacionService.buscar(new BuscarQuery("CALCUL", null, null, null, null)).size());
-        assertEquals(1, e.publicacionService.buscar(new BuscarQuery("CALCULADORA", null, null, null, null)).size());
+        var sobreCalculadora = e.publicacionService.buscar(new BuscarQuery("CALCULADORA", null, null, null, null));
+        assertEquals(2, sobreCalculadora.size());
+        assertEquals("Calculadora científica", sobreCalculadora.get(0).getTitulo());
         assertEquals(1, e.publicacionService.buscar(new BuscarQuery("programar", null, null, null, null)).size());
         assertEquals(0, e.publicacionService.buscar(new BuscarQuery("bicicleta", null, null, null, null)).size());
     }

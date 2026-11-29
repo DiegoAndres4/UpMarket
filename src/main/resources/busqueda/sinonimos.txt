@@ -10,7 +10,7 @@
 # nada al índice, pero se dejan escritos para documentar el grupo.
 
 # Tecnología
-computadores, computador, computadora, portatil, laptop, notebook, ordenador, pc
+computadores, computador, computadora, portatil, laptop, notebook, ordenador, pc, macbook, apple
 celulares, celular, telefono, movil, smartphone
 audifonos, audifonos, auriculares, diadema
 parlantes, parlante, altavoz, bocina
