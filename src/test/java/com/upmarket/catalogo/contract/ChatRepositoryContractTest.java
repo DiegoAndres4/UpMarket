@@ -1,6 +1,7 @@
 package com.upmarket.catalogo.contract;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,7 @@ import com.upmarket.catalogo.domain.model.Mensaje;
 import com.upmarket.catalogo.testsupport.Datos;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -135,5 +137,40 @@ public abstract class ChatRepositoryContractTest {
         enviar(segundo, "pedro", "dos", Duration.ofSeconds(1));
         assertEquals(2, mensajes().contarSinLeerDe("maria"));
         assertEquals(0, mensajes().contarSinLeerDe("ana"));
+    }
+
+    @Test
+    @DisplayName("La vista previa de la bandeja es el último mensaje de cada hilo")
+    void ultimoMensajeDeCadaHilo() {
+        Conversacion uno = hilo("ana", "maria");
+        Conversacion dos = hilo("pedro", "maria");
+        enviar(uno, "ana", "viejo", Duration.ZERO);
+        enviar(uno, "maria", "nuevo", Duration.ofSeconds(5));
+        enviar(dos, "pedro", "otro", Duration.ofSeconds(1));
+
+        Map<Long, Mensaje> ultimos = mensajes().ultimosDe(List.of(uno.id(), dos.id()));
+        assertEquals("nuevo", ultimos.get(uno.id()).cuerpo());
+        assertEquals("otro", ultimos.get(dos.id()).cuerpo());
+        assertTrue(mensajes().ultimosDe(List.of()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Los pendientes por hilo vienen agrupados y solo de los que tienen algo")
+    void pendientesPorHilo() {
+        Conversacion uno = hilo("ana", "maria");
+        Conversacion dos = hilo("pedro", "maria");
+        enviar(uno, "ana", "a", Duration.ZERO);
+        enviar(uno, "ana", "b", Duration.ofSeconds(1));
+        enviar(dos, "pedro", "c", Duration.ofSeconds(2));
+
+        Map<Long, Long> deMaria = mensajes().contarSinLeerPorHilo(List.of(uno.id(), dos.id()), "maria");
+        assertEquals(2L, deMaria.get(uno.id()));
+        assertEquals(1L, deMaria.get(dos.id()));
+
+        // El puerto cuenta lo que no escribió el lector; quién participa lo decide quien llama.
+        // En su propio hilo Ana escribió todo, así que no tiene nada pendiente.
+        Map<Long, Long> deAna = mensajes().contarSinLeerPorHilo(List.of(uno.id(), dos.id()), "ana");
+        assertFalse(deAna.containsKey(uno.id()));
+        assertEquals(1L, deAna.get(dos.id()));
     }
 }

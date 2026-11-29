@@ -116,6 +116,11 @@ public class PublicacionService implements PublicacionUseCase {
     }
 
     @Override
+    public Publicacion visible(Actor actor, long id) {
+        return transaccion.ejecutar(() -> cargarVisible(actor, id));
+    }
+
+    @Override
     public Contacto contacto(Actor actor, long id) {
         Publicacion p = cargarVisible(actor, id);
         Contacto contacto = p.contactoDisponible();

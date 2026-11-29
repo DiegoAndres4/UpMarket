@@ -5,6 +5,8 @@ import com.upmarket.catalogo.application.port.out.MensajeRepositoryPort;
 import com.upmarket.catalogo.domain.model.Conversacion;
 import com.upmarket.catalogo.domain.model.Mensaje;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,6 +79,28 @@ public class MensajeRepositoryEnMemoria implements MensajeRepositoryPort {
     @Override
     public void eliminarPorConversacion(long conversacionId) {
         porId.values().removeIf(m -> m.conversacionId() == conversacionId);
+    }
+
+    @Override
+    public Map<Long, Mensaje> ultimosDe(Collection<Long> conversacionIds) {
+        Map<Long, Mensaje> ultimos = new HashMap<>();
+        for (Mensaje m : porId.values()) {
+            if (conversacionIds.contains(m.conversacionId())) {
+                ultimos.put(m.conversacionId(), m);
+            }
+        }
+        return ultimos;
+    }
+
+    @Override
+    public Map<Long, Long> contarSinLeerPorHilo(Collection<Long> conversacionIds, String lector) {
+        Map<Long, Long> pendientes = new HashMap<>();
+        for (Mensaje m : porId.values()) {
+            if (conversacionIds.contains(m.conversacionId()) && m.sinLeerPara(lector)) {
+                pendientes.merge(m.conversacionId(), 1L, Long::sum);
+            }
+        }
+        return pendientes;
     }
 
     private boolean enHiloDe(long conversacionId, String usuario) {

@@ -3,7 +3,10 @@ package com.upmarket.catalogo.infrastructure.adapters.out.persistence;
 import com.upmarket.catalogo.application.port.out.MensajeRepositoryPort;
 import com.upmarket.catalogo.domain.model.Mensaje;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +56,32 @@ public class MensajeRepositoryJpaAdapter implements MensajeRepositoryPort {
     @Transactional(readOnly = true)
     public long contarSinLeerDe(String usuario) {
         return jpa.contarSinLeerDe(usuario);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, Mensaje> ultimosDe(Collection<Long> conversacionIds) {
+        if (conversacionIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, Mensaje> ultimos = new HashMap<>();
+        for (MensajeJpaEntity entidad : jpa.ultimosDe(conversacionIds)) {
+            ultimos.put(entidad.getConversacionId(), entidad.aDominio());
+        }
+        return ultimos;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, Long> contarSinLeerPorHilo(Collection<Long> conversacionIds, String lector) {
+        if (conversacionIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, Long> pendientes = new HashMap<>();
+        for (Object[] fila : jpa.contarSinLeerPorHilo(conversacionIds, lector)) {
+            pendientes.put((Long) fila[0], ((Number) fila[1]).longValue());
+        }
+        return pendientes;
     }
 
     @Override

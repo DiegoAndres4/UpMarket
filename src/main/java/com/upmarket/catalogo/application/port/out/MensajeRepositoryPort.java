@@ -2,7 +2,9 @@ package com.upmarket.catalogo.application.port.out;
 
 import com.upmarket.catalogo.domain.model.Mensaje;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /** Mensajes de un hilo, en orden de envío. */
 public interface MensajeRepositoryPort {
@@ -20,6 +22,15 @@ public interface MensajeRepositoryPort {
 
     /** Total pendiente en todos los hilos de la persona, para el contador de la cabecera. */
     long contarSinLeerDe(String usuario);
+
+    /**
+     * El último mensaje de cada hilo, para la vista previa de la bandeja. Se pide en bloque y no uno
+     * por hilo: la bandeja no puede costar una consulta por fila.
+     */
+    Map<Long, Mensaje> ultimosDe(Collection<Long> conversacionIds);
+
+    /** Pendientes por hilo. Los hilos que no aparecen no tienen nada pendiente para ese lector. */
+    Map<Long, Long> contarSinLeerPorHilo(Collection<Long> conversacionIds, String lector);
 
     /** Marca como leídos los mensajes del otro participante; devuelve cuántos cambiaron. */
     int marcarLeidos(long conversacionId, String lector, Instant cuando);

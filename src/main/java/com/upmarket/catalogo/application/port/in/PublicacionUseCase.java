@@ -15,6 +15,12 @@ public interface PublicacionUseCase {
 
     Publicacion detalle(Actor actor, long id);
 
+    /**
+     * La publicación tal como la ve esta persona, sin efectos secundarios: a diferencia de
+     * {@link #detalle}, no cuenta la vista. Es la puerta que valida la visibilidad para otros casos de uso.
+     */
+    Publicacion visible(Actor actor, long id);
+
     /** «Contactar al vendedor»: entrega el contacto de una publicación disponible. */
     Contacto contacto(Actor actor, long id);
 

@@ -51,6 +51,10 @@ public class MensajeJpaEntity {
         }
     }
 
+    public long getConversacionId() {
+        return conversacionId;
+    }
+
     public Mensaje aDominio() {
         return new Mensaje(id, conversacionId, autor, cuerpo, enviadoEn, leidoEn);
     }
