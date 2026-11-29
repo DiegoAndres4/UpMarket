@@ -37,12 +37,20 @@ public class PoliticaChat {
         }
     }
 
-    /** El vendedor abre con alguien interesado en su aviso, y nunca consigo mismo. */
-    public void asegurarVendedorInicia(Publicacion publicacion, Actor actor, String interesado) {
+    /**
+     * Solo el vendedor del aviso. Se comprueba antes de mirar ningún dato del interesado: así el 403 no
+     * revela si ese interés existe.
+     */
+    public void asegurarSoloVendedor(Publicacion publicacion, Actor actor) {
         if (!acceso.esAutor(publicacion, actor)) {
             throw new AccesoDenegadoException(
                     "Solo el vendedor puede escribir a los interesados de su publicación");
         }
+    }
+
+    /** El vendedor abre con alguien interesado en su aviso, y nunca consigo mismo. */
+    public void asegurarVendedorInicia(Publicacion publicacion, Actor actor, String interesado) {
+        asegurarSoloVendedor(publicacion, actor);
         if (actor.username().equals(interesado)) {
             throw new AccesoDenegadoException("No puedes escribirte a ti mismo");
         }

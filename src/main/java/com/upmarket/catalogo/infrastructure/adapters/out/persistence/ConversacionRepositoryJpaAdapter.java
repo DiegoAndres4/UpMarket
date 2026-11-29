@@ -12,9 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConversacionRepositoryJpaAdapter implements ConversacionRepositoryPort {
 
     private final ConversacionSpringJpaRepository jpa;
+    private final MensajeSpringJpaRepository mensajes;
 
-    public ConversacionRepositoryJpaAdapter(ConversacionSpringJpaRepository jpa) {
+    public ConversacionRepositoryJpaAdapter(ConversacionSpringJpaRepository jpa,
+                                             MensajeSpringJpaRepository mensajes) {
         this.jpa = jpa;
+        this.mensajes = mensajes;
     }
 
     @Override
@@ -51,7 +54,9 @@ public class ConversacionRepositoryJpaAdapter implements ConversacionRepositoryP
     @Override
     @Transactional
     public void eliminarPorPublicacion(long publicacionId) {
-        // Los mensajes se van con la conversación por la cascada de la clave foránea (V10).
+        // Las pruebas corren sobre H2 con el esquema generado, donde no hay clave foránea: se borran
+        // los hijos de forma explícita para que el comportamiento no dependa del motor.
+        mensajes.borrarPorPublicacion(publicacionId);
         jpa.deleteByPublicacionId(publicacionId);
     }
 }

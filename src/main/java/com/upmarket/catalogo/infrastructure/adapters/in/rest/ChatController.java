@@ -31,11 +31,11 @@ public class ChatController {
 
     public record EnviarRequest(String cuerpo) { }
 
-    public record MensajeResponse(long id, String autor, boolean mio, String cuerpo, Instant enviadoEn,
-                                  boolean leido) {
+    /** Sin el usuario del autor: la interfaz solo necesita saber si el mensaje es propio. */
+    public record MensajeResponse(long id, boolean mio, String cuerpo, Instant enviadoEn, boolean leido) {
         static MensajeResponse de(MensajeVista vista) {
-            return new MensajeResponse(vista.id(), vista.autor(), vista.mio(), vista.cuerpo(),
-                    vista.enviadoEn(), vista.leido());
+            return new MensajeResponse(vista.id(), vista.mio(), vista.cuerpo(), vista.enviadoEn(),
+                    vista.leido());
         }
     }
 

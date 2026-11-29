@@ -64,6 +64,8 @@ public class ChatService implements ChatUseCase {
     public ConversacionVista abrir(Actor actor, long publicacionId) {
         Publicacion publicacion = casosDePublicacion.visible(actor, publicacionId);
         politica.asegurarCompradorInicia(publicacion, actor);
+        // Pedir el contacto exige que el aviso siga disponible: el chat hereda esa misma precondición.
+        publicacion.contactoDisponible();
         return transaccion.ejecutar(() -> {
             interesados.registrar(publicacionId, actor.username(), reloj.instant());
             return vista(abrirHilo(publicacion, actor.username()), actor.username());
@@ -76,6 +78,7 @@ public class ChatService implements ChatUseCase {
             throw new ValorInvalidoException("Indica a qué interesado le escribes");
         }
         Publicacion publicacion = casosDePublicacion.visible(actor, publicacionId);
+        politica.asegurarSoloVendedor(publicacion, actor);
         return transaccion.ejecutar(() -> {
             // El interés es la prueba: sin solicitud previa no hay conversación para ningún lado.
             String comprador = interesados.usuarioDelInteres(publicacionId, interesId)
@@ -187,7 +190,7 @@ public class ChatService implements ChatUseCase {
     }
 
     private static MensajeVista vistaMensaje(Mensaje mensaje, String usuario) {
-        return new MensajeVista(mensaje.id(), mensaje.autor(), mensaje.esDe(usuario), mensaje.cuerpo(),
+        return new MensajeVista(mensaje.id(), mensaje.esDe(usuario), mensaje.cuerpo(),
                 mensaje.enviadoEn(), mensaje.leidoEn() != null);
     }
 }

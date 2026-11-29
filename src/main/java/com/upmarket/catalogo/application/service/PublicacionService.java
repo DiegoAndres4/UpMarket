@@ -29,6 +29,7 @@ public class PublicacionService implements PublicacionUseCase {
     private final PoliticaAcceso acceso;
     private final GestionFotosPort gestionFotos;
     private final InteresRepositoryPort interesadosRepo;
+    private final ConversacionRepositoryPort conversaciones;
     private final PerfilContactoPort perfilesContacto;
     private final BuscadorPublicacionPort buscador;
 
@@ -38,7 +39,8 @@ public class PublicacionService implements PublicacionUseCase {
     public PublicacionService(PublicacionRepositoryPort publicaciones, CategoriaRepositoryPort categorias,
                               TransaccionPort transaccion, Clock reloj, PoliticaAcceso acceso,
                               GestionFotosPort gestionFotos, InteresRepositoryPort interesados,
-                              PerfilContactoPort perfilesContacto, BuscadorPublicacionPort buscador) {
+                              ConversacionRepositoryPort conversaciones, PerfilContactoPort perfilesContacto,
+                              BuscadorPublicacionPort buscador) {
         this.publicaciones = publicaciones;
         this.categorias = categorias;
         this.transaccion = transaccion;
@@ -46,6 +48,7 @@ public class PublicacionService implements PublicacionUseCase {
         this.acceso = acceso;
         this.gestionFotos = gestionFotos;
         this.interesadosRepo = interesados;
+        this.conversaciones = conversaciones;
         this.perfilesContacto = perfilesContacto;
         this.buscador = buscador;
     }
@@ -188,6 +191,8 @@ public class PublicacionService implements PublicacionUseCase {
             Publicacion p = cargarNoArchivada(id);
             acceso.asegurarPuedeEliminar(p, actor);
             interesadosRepo.eliminarPorPublicacion(id);
+            // El chat es parte de la publicación: sin aviso no quedan hilos huérfanos en ninguna bandeja.
+            conversaciones.eliminarPorPublicacion(id);
             publicaciones.eliminar(id);
             buscador.retirar(id);
             return null;

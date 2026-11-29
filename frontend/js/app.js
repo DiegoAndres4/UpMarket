@@ -1786,6 +1786,7 @@ async function vistaHilo(id) {
     h('section', { class: 'panel hilo-pagina', 'aria-label': 'Conversación' }, lista, formulario));
 
   let ultimoVisto = 0;
+  let cargado = false;
   const marcarLeido = () => { api('POST', '/api/conversaciones/' + id + '/leido').catch(() => { }); };
   const agregar = (m) => {
     lista.append(h('div', { class: 'burbuja' + (m.mio ? ' burbuja--mia' : '') },
@@ -1800,6 +1801,19 @@ async function vistaHilo(id) {
     for (const m of nuevos) agregar(m);
     lista.scrollTop = lista.scrollHeight;
   };
+
+  // El sondeo se registra antes de la carga inicial: si la persona cambia de vista mientras
+  // carga, enrutar() ya lo limpia y no queda un intervalo huérfano sobre el hilo viejo.
+  registrarTemporizador(setInterval(async () => {
+    if (!cargado) return;
+    try {
+      // Solo lo posterior al último id visto: el sondeo no vuelve a pedir el hilo entero.
+      const nuevos = await api('GET', '/api/conversaciones/' + id + '/mensajes?desde=' + ultimoVisto);
+      if (!nuevos.length) return;
+      pintar(nuevos);
+      marcarLeido();
+    } catch { /* si falla, el siguiente ciclo reintenta solo */ }
+  }, INTERVALO_MENSAJES));
 
   try {
     const [chats, mensajes] = await Promise.all([
@@ -1816,6 +1830,7 @@ async function vistaHilo(id) {
       lista.append(h('p', { class: 'meta hilo__vacio' }, 'Todavía no hay mensajes. Escribe el primero.'));
     }
     pintar(mensajes);
+    cargado = true;
     marcarLeido();
   } catch (e) {
     lista.setAttribute('aria-busy', 'false');
@@ -1836,15 +1851,6 @@ async function vistaHilo(id) {
     });
   });
 
-  registrarTemporizador(setInterval(async () => {
-    try {
-      // Solo lo posterior al último id visto: el sondeo no vuelve a pedir el hilo entero.
-      const nuevos = await api('GET', '/api/conversaciones/' + id + '/mensajes?desde=' + ultimoVisto);
-      if (!nuevos.length) return;
-      pintar(nuevos);
-      marcarLeido();
-    } catch { /* si falla, el siguiente ciclo reintenta solo */ }
-  }, INTERVALO_MENSAJES));
 }
 
 /* ---------- detalle y contacto (HU-11) ---------- */

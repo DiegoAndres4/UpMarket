@@ -47,7 +47,7 @@ final class Escenario {
     final CategoriaService categoriaService = new CategoriaService(categorias, publicaciones, tx, acceso);
     final BuscadorLuceneAdapter buscador = new BuscadorLuceneAdapter();
     final PublicacionService publicacionService = new PublicacionService(publicaciones, categorias, tx, reloj, acceso,
-            gestionFotosNula, interesados, perfilesContacto, buscador);
+            gestionFotosNula, interesados, conversaciones, perfilesContacto, buscador);
     final PagoService pagoService = new PagoService(pagos, publicaciones, pasarela, paypal, tx, reloj, acceso,
             3000, "simulado", "", new BigDecimal("0.75"), true);
     final PagoService pagoServicePaypal = new PagoService(pagos, publicaciones, pasarela, paypal, tx, reloj, acceso,

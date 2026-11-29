@@ -137,9 +137,10 @@ public class BeanConfig {
     PublicacionService publicacionService(PublicacionRepositoryPort publicaciones, CategoriaRepositoryPort categorias,
                                           TransaccionPort transaccion, Clock reloj, PoliticaAcceso acceso,
                                           GestionFotosPort gestionFotos, InteresRepositoryPort interesados,
+                                          ConversacionRepositoryPort conversaciones,
                                           PerfilContactoPort perfilesContacto, BuscadorPublicacionPort buscador) {
         return new PublicacionService(publicaciones, categorias, transaccion, reloj, acceso, gestionFotos,
-                interesados, perfilesContacto, buscador);
+                interesados, conversaciones, perfilesContacto, buscador);
     }
 
     @Bean

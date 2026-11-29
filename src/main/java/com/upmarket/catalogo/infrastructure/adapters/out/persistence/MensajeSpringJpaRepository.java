@@ -51,4 +51,13 @@ interface MensajeSpringJpaRepository extends JpaRepository<MensajeJpaEntity, Lon
                                         @Param("lector") String lector);
 
     void deleteByConversacionId(long conversacionId);
+
+    /** Los mensajes no sobreviven a su publicación, aunque el motor no imponga la clave foránea. */
+    @Modifying(clearAutomatically = true)
+    @Query("""
+            delete from MensajeJpaEntity m
+            where m.conversacionId in (select c.id from ConversacionJpaEntity c
+                                       where c.publicacionId = :publicacionId)
+            """)
+    int borrarPorPublicacion(@Param("publicacionId") long publicacionId);
 }
