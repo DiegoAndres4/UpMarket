@@ -60,6 +60,8 @@ function iconoSvg(d, tamano) {
   svg.append(path);
   return svg;
 }
+/* Burbuja de conversación: identifica Mensajes en el encabezado sin ocupar texto. */
+const iconoMensajes = () => iconoSvg('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 18);
 const iconoVista = () => iconoSvg('M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', 16);
 function iconoEstrella(llena) {
   const svg = iconoSvg('M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z', 16);
@@ -333,7 +335,10 @@ function pintarNav() {
     enlace('#/', 'Catálogo'),
     s.esAdmin ? null : enlace('#/publicar', 'Publicar', 'cta'),
     s.esAdmin ? null : enlace('#/mias', 'Mis publicaciones'),
-    s.esAdmin ? null : enlace('#/mensajes', 'Mensajes'),
+    s.esAdmin ? null : h('a', {
+      href: '#/mensajes', title: 'Mensajes', 'aria-label': 'Mensajes',
+      class: 'nav-icono' + (ruta === '#/mensajes' ? ' activo' : ''),
+    }, iconoMensajes(), h('span', { class: 'sr-only' }, 'Mensajes')),
     s.esAdmin ? h('a', { href: '/admin/' }, 'Admin') : null,
     h('a', { href: '#/perfil', class: ruta === '#/perfil' ? 'activo' : '' },
       avatar(perfilActual && perfilActual.fotoUrl, nombre, ''), 'Mi perfil'),
@@ -351,6 +356,7 @@ function pintarNav() {
     s.esAdmin ? null : h('a', { class: 'btn menu-panel__cta', href: '#/publicar' }, 'Publicar'),
     filaPanel('#/', 'Catálogo'),
     s.esAdmin ? null : filaPanel('#/mias', 'Mis publicaciones'),
+    s.esAdmin ? null : filaPanel('#/mensajes', 'Mensajes'),
     s.esAdmin ? h('a', { class: 'menu-panel__enlace', href: '/admin/' }, 'Admin') : null,
     h('button', { class: 'menu-panel__salir', type: 'button', onclick: cerrarSesion }, 'Salir'),
   ];
