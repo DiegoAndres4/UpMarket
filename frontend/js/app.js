@@ -326,6 +326,36 @@ function abrirMenu() {
  * opciones. Se comporta como el menú móvil: Escape cierra y devuelve el foco, un clic fuera cierra,
  * y las flechas recorren las opciones.
  */
+/* ---------- mensajes sin leer en la barra ----------
+   El icono de Mensajes lleva el número de conversaciones pendientes. Se consulta al pintar la
+   navegación y cada INTERVALO_NO_LEIDOS, para enterarse sin cambiar de página. */
+const INTERVALO_NO_LEIDOS = 15000;
+let noLeidos = 0;
+
+async function actualizarNoLeidos() {
+  // Sin sesión no se consulta: el 401 del helper mandaría al visitante a la pantalla de ingreso.
+  if (!leerSesion()) { noLeidos = 0; pintarNoLeidos(); return; }
+  try {
+    const { total } = await api('GET', '/api/conversaciones/no-leidos');
+    noLeidos = Number(total) || 0;
+  } catch {
+    return;   // si falla, se conserva el último valor conocido
+  }
+  pintarNoLeidos();
+}
+
+function pintarNoLeidos() {
+  const enlace = document.querySelector('#nav-mensajes a');
+  if (!enlace) return;
+  enlace.setAttribute('aria-label', noLeidos > 0 ? 'Mensajes, ' + noLeidos + ' sin leer' : 'Mensajes');
+  const previo = enlace.querySelector('.nav-icono__badge');
+  if (!noLeidos) { if (previo) previo.remove(); return; }
+  const texto = noLeidos > 9 ? '9+' : String(noLeidos);
+  if (previo) { if (previo.textContent !== texto) previo.textContent = texto; return; }
+  // aria-hidden: el número ya va en la etiqueta del enlace, no se anuncia dos veces.
+  enlace.append(h('span', { class: 'nav-icono__badge', 'aria-hidden': 'true' }, texto));
+}
+
 /** Icono de Mensajes de la barra: va justo a la izquierda del círculo de cuenta. */
 function enlaceMensajes(ruta) {
   return h('a', {
@@ -425,8 +455,13 @@ function pintarNav() {
   const nombre = perfilActual ? perfilActual.nombre : nombreCorto(s.usuario);
   // El círculo de la foto va junto al botón de tema; las opciones se despliegan al pulsarlo.
   const zonaMensajes = document.getElementById('nav-mensajes');
-  if (s.esAdmin) zonaMensajes.replaceChildren();
-  else zonaMensajes.replaceChildren(enlaceMensajes(ruta));
+  if (s.esAdmin) {
+    zonaMensajes.replaceChildren();
+  } else {
+    zonaMensajes.replaceChildren(enlaceMensajes(ruta));
+    pintarNoLeidos();
+    actualizarNoLeidos();
+  }
   zonaPerfil.replaceChildren(menuPerfil(nombre, s.esAdmin, ruta));
   actualizarBotonesTema();
   nav.replaceChildren(...[
@@ -502,6 +537,7 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEv
   });
 }
 menuBoton.addEventListener('click', () => { if (menuAbierto) cerrarMenu(true); else abrirMenu(); });
+setInterval(actualizarNoLeidos, INTERVALO_NO_LEIDOS);
 menuScrim.addEventListener('click', () => cerrarMenu(true));
 menuPanel.addEventListener('click', (ev) => { if (ev.target.closest('a, button')) cerrarMenu(false); });
 window.addEventListener('resize', () => {
@@ -1896,7 +1932,11 @@ async function vistaHilo(id) {
 
   let ultimoVisto = 0;
   let cargado = false;
-  const marcarLeido = () => { api('POST', '/api/conversaciones/' + id + '/leido').catch(() => { }); };
+  const marcarLeido = () => {
+    api('POST', '/api/conversaciones/' + id + '/leido')
+      .then(() => actualizarNoLeidos())
+      .catch(() => { });
+  };
   const agregar = (m) => {
     lista.append(h('div', { class: 'burbuja' + (m.mio ? ' burbuja--mia' : '') },
       h('p', { class: 'burbuja__texto' }, m.cuerpo),
