@@ -886,8 +886,6 @@ body.pantalla-landing .pie__accion{display:none}
 }
 
 /* ---------- catálogo: búsqueda, chips y filtros ---------- */
-.catalogo-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0}
-.catalogo-chips .chip{flex:none;min-height:44px}
 .catalogo-filtros__toggle{display:none;margin:0 0 12px}
 .catalogo-panel{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;padding:18px 20px;margin:0 0 16px;background:var(--surface);border:0;border-radius:var(--radius-panel)}
 .catalogo-panel .error{flex:1 1 100%;order:9;margin:0}
@@ -929,8 +927,6 @@ body.filtros-abiertos{overflow:hidden}
 }
 /* < 640: hoja inferior para los filtros secundarios. */
 @media(max-width:639px){
-  .catalogo-chips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;margin-inline:-16px;padding-inline:16px;padding-bottom:8px;scrollbar-width:thin;overscroll-behavior-inline:contain}
-  .catalogo-chips .chip{scroll-snap-align:start}
   .catalogo-filtros__toggle{display:inline-flex;margin-bottom:16px}
   .catalogo-panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:46;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:16px;max-height:85dvh;overflow:auto;margin:0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:var(--radius-panel) var(--radius-panel) 0 0;visibility:hidden;transform:translateY(100%);transition:transform .2s ease-out,visibility 0s .2s}
   .catalogo-panel.abierto{visibility:visible;transform:none;transition:transform .2s ease-out}

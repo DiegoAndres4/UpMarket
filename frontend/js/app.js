@@ -1475,7 +1475,6 @@ async function vistaCatalogo() {
     max.value = estado.max ? formatoMiles(estado.max) : '';
     orden.value = estado.orden;
     errorFiltros.hidden = true;
-    pintarChips();
     actualizarPanel();
   }
   /* Lee la URL, descarta valores inválidos y normaliza la dirección con replaceState.
@@ -1496,16 +1495,6 @@ async function vistaCatalogo() {
     reflejarControles();
     const limpia = hashDeEstado();
     if (limpia !== location.hash) escribirHash(limpia, true);
-  }
-
-  const chips = h('div', { class: 'catalogo-chips', role: 'group', 'aria-label': 'Categorías' });
-  function pintarChips() {
-    const opciones = ['Todas', ...cats.map((c) => c.nombre)];
-    chips.replaceChildren(...opciones.map((nombre) => {
-      const valor = nombre === 'Todas' ? '' : nombre;
-      return h('button', { type: 'button', class: 'chip', 'aria-pressed': String(estado.categoria === valor),
-        onclick: () => { estado.categoria = valor; pintarChips(); aplicarCambio(); } }, nombre);
-    }));
   }
 
   const errorFiltros = h('p', { class: 'error', id: 'error-filtros', role: 'alert', hidden: true });
@@ -1657,7 +1646,7 @@ async function vistaCatalogo() {
       onclick: () => { limpiarFiltro(); sincronizarUrl(); buscar(); } }, etiqueta, iconoSvg('M6 6l12 12M18 6L6 18', 12));
     const items = [];
     if (estado.texto) items.push(quitar('«' + estado.texto + '»', () => { estado.texto = ''; }));
-    if (estado.categoria) items.push(quitar(estado.categoria, () => { estado.categoria = ''; pintarChips(); }));
+    if (estado.categoria) items.push(quitar(estado.categoria, () => { estado.categoria = ''; }));
     if (estado.min && numero(estado.min) !== null) items.push(quitar('Desde ' + precio(numero(estado.min)), () => { estado.min = ''; min.value = ''; }));
     if (estado.max && numero(estado.max) !== null) items.push(quitar('Hasta ' + precio(numero(estado.max)), () => { estado.max = ''; max.value = ''; }));
     if (estado.articulo) items.push(quitar(estado.articulo === 'NUEVO' ? 'Nuevo' : 'Usado', () => { estado.articulo = ''; }));
@@ -1675,7 +1664,6 @@ async function vistaCatalogo() {
     estado.texto = ''; estado.categoria = ''; estado.min = ''; estado.max = ''; estado.articulo = ''; estado.orden = 'recientes';
     min.value = ''; max.value = ''; orden.value = 'recientes';
     errorFiltros.hidden = true;
-    pintarChips();
     actualizarPanel();
   }
   function limpiarFiltros() {
@@ -1744,7 +1732,6 @@ async function vistaCatalogo() {
   montar(
     h('h1', {}, 'Catálogo'),
     h('p', { class: 'sub' }, 'Lo que tus compañeros están vendiendo, ordenado y en un solo lugar.'),
-    chips,
     botonFiltros,
     panel,
     chipsActivos,
@@ -1755,11 +1742,9 @@ async function vistaCatalogo() {
   cerrarFiltrosVista = limpiarVistaFiltros;
 
   vistaRaiz = { tipo: 'catalogo', aplicar: async () => { aplicarDesdeUrl(); await buscar(); } };
-  pintarChips();
   try {
     cats = await api('GET', '/api/categorias');
     catsListas = true;
-    pintarChips();
   } catch (e) {
     aviso('No se pudieron cargar las categorías: ' + e.message, true);
   }
