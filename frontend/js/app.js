@@ -399,7 +399,9 @@ function pintarNav() {
   // Sin sesión solo hay dos salidas: ingresar o crear cuenta (la landing las muestra en la barra).
   const zonaPerfil = document.getElementById('perfil-menu');
   if (!s) {
-    zonaPerfil.replaceChildren();
+    // Sin sesión no hay menú de cuenta: el hueco junto al menú móvil lo ocupa el cambio de tema.
+    zonaPerfil.replaceChildren(botonTema());
+    actualizarBotonesTema();
     nav.hidden = false;
     nav.replaceChildren(
       h('a', { href: '#/login' }, 'Ingresar'),
@@ -483,7 +485,6 @@ function pintarPie() {
       h('img', { class: 'pie__mascota', src: 'public/mascota-upmarket.png', alt: '', width: 241, height: 360, 'aria-hidden': 'true' })));
   actualizarBotonesTema();
 }
-document.getElementById('tema').addEventListener('click', alternarTema);
 actualizarBotonesTema();
 if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener) {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
