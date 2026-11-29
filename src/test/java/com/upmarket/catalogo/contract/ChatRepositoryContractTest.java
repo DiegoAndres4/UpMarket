@@ -1,0 +1,139 @@
+package com.upmarket.catalogo.contract;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.upmarket.catalogo.application.port.out.ConversacionRepositoryPort;
+import com.upmarket.catalogo.application.port.out.MensajeRepositoryPort;
+import com.upmarket.catalogo.domain.model.Conversacion;
+import com.upmarket.catalogo.domain.model.Mensaje;
+import com.upmarket.catalogo.testsupport.Datos;
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Lo que cualquier implementación de los dos puertos de chat debe cumplir. Se ejecuta dos veces: sobre
+ * el doble en memoria y sobre el adaptador JPA, así los dos se comportan igual.
+ */
+public abstract class ChatRepositoryContractTest {
+
+    protected abstract ConversacionRepositoryPort conversaciones();
+
+    protected abstract MensajeRepositoryPort mensajes();
+
+    /** Identificador de una publicación real: el hilo no puede existir sin aviso. */
+    protected abstract long publicacionId();
+
+    private Conversacion hilo(String comprador, String vendedor) {
+        return conversaciones().guardar(Conversacion.abrir(publicacionId(), comprador, vendedor, Datos.AHORA));
+    }
+
+    private Mensaje enviar(Conversacion hilo, String autor, String cuerpo, Duration despues) {
+        return mensajes().guardar(Mensaje.nuevo(hilo.id(), autor, cuerpo, Datos.AHORA.plus(despues)));
+    }
+
+    @Test
+    @DisplayName("Un hilo guardado recibe identificador y conserva sus datos")
+    void guardaElHilo() {
+        Conversacion c = hilo("ana", "maria");
+        assertNotNull(c.id());
+        assertEquals("ana", c.comprador());
+        assertEquals("maria", c.vendedor());
+        assertEquals(publicacionId(), c.publicacionId());
+        assertEquals(Datos.AHORA, c.creadaEn());
+        assertTrue(c.ultimoMensajeEn() == null);
+        assertEquals(c, conversaciones().buscar(c.id()).orElseThrow());
+    }
+
+    @Test
+    @DisplayName("El hilo se encuentra por su aviso y su comprador, no por otra pareja")
+    void buscaPorPublicacionYComprador() {
+        Conversacion c = hilo("ana", "maria");
+        assertEquals(c.id(),
+                conversaciones().buscarPorPublicacionYComprador(publicacionId(), "ana").orElseThrow().id());
+        assertTrue(conversaciones().buscarPorPublicacionYComprador(publicacionId(), "pedro").isEmpty());
+    }
+
+    @Test
+    @DisplayName("La bandeja lista solo hilos con mensajes, del más reciente al más viejo")
+    void bandejaSinHilosVaciosYOrdenada() {
+        Conversacion viejo = hilo("ana", "maria");
+        Conversacion nuevo = hilo("pedro", "maria");
+        hilo("luis", "maria");
+        conversaciones().guardar(viejo.conUltimoMensaje(Datos.AHORA));
+        conversaciones().guardar(nuevo.conUltimoMensaje(Datos.AHORA.plusSeconds(60)));
+
+        List<Long> deMaria = conversaciones().listarConMensajes("maria").stream().map(Conversacion::id).toList();
+        assertEquals(List.of(nuevo.id(), viejo.id()), deMaria);
+        assertTrue(conversaciones().listarConMensajes("luis").isEmpty());
+        assertTrue(conversaciones().listarConMensajes("ajeno").isEmpty());
+    }
+
+    @Test
+    @DisplayName("Al borrar la publicación se van sus hilos")
+    void eliminarPorPublicacion() {
+        Conversacion c = hilo("ana", "maria");
+        conversaciones().eliminarPorPublicacion(publicacionId());
+        assertTrue(conversaciones().buscar(c.id()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Los mensajes se listan en orden de envío")
+    void mensajesEnOrdenDeEnvio() {
+        Conversacion c = hilo("ana", "maria");
+        enviar(c, "ana", "primero", Duration.ZERO);
+        enviar(c, "maria", "segundo", Duration.ofSeconds(5));
+        assertEquals(List.of("primero", "segundo"),
+                mensajes().listar(c.id()).stream().map(Mensaje::cuerpo).toList());
+    }
+
+    @Test
+    @DisplayName("El sondeo pide solo lo posterior al último mensaje que ya se ve")
+    void listarDesdeSoloLoNuevo() {
+        Conversacion c = hilo("ana", "maria");
+        Mensaje primero = enviar(c, "ana", "primero", Duration.ZERO);
+        enviar(c, "maria", "segundo", Duration.ofSeconds(5));
+        assertEquals(List.of("segundo"),
+                mensajes().listarDesde(c.id(), primero.id()).stream().map(Mensaje::cuerpo).toList());
+    }
+
+    @Test
+    @DisplayName("Pendiente no es ni lo propio ni lo ya leído")
+    void loPendienteIgnoraLoPropioYLoLeido() {
+        Conversacion c = hilo("ana", "maria");
+        enviar(c, "ana", "mio", Duration.ZERO);
+        enviar(c, "maria", "tuyo", Duration.ofSeconds(5));
+        // Cada uno tiene pendiente el mensaje del otro, y ninguno cuenta el suyo.
+        assertEquals(1, mensajes().contarSinLeer(c.id(), "ana"));
+        assertEquals(1, mensajes().contarSinLeer(c.id(), "maria"));
+        // Ana lee: solo baja la de ella. La lectura es de quien lee, no del hilo.
+        mensajes().marcarLeidos(c.id(), "ana", Datos.AHORA.plusSeconds(30));
+        assertEquals(0, mensajes().contarSinLeer(c.id(), "ana"));
+        assertEquals(1, mensajes().contarSinLeer(c.id(), "maria"));
+    }
+
+    @Test
+    @DisplayName("Marcar leído devuelve cuántos mensajes cambiaron y no repite")
+    void marcarLeidosDevuelveCuantos() {
+        Conversacion c = hilo("ana", "maria");
+        enviar(c, "ana", "uno", Duration.ZERO);
+        enviar(c, "ana", "dos", Duration.ofSeconds(1));
+        enviar(c, "maria", "tres", Duration.ofSeconds(2));
+        assertEquals(2, mensajes().marcarLeidos(c.id(), "maria", Datos.AHORA.plusSeconds(30)));
+        assertEquals(0, mensajes().marcarLeidos(c.id(), "maria", Datos.AHORA.plusSeconds(60)));
+    }
+
+    @Test
+    @DisplayName("El total pendiente suma todos los hilos de la persona")
+    void totalPendienteDeLaPersona() {
+        Conversacion primero = hilo("ana", "maria");
+        Conversacion segundo = hilo("pedro", "maria");
+        enviar(primero, "ana", "uno", Duration.ZERO);
+        enviar(segundo, "pedro", "dos", Duration.ofSeconds(1));
+        assertEquals(2, mensajes().contarSinLeerDe("maria"));
+        assertEquals(0, mensajes().contarSinLeerDe("ana"));
+    }
+}
