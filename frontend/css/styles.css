@@ -985,3 +985,15 @@ body.filtros-abiertos{overflow:hidden}
 .nav-icono .icono{width:22px;height:22px}
 .nav-icono:hover{background:var(--surface-2)}
 .nav-icono.activo{background:var(--surface-2);color:var(--text)}
+
+/* Menú de cuenta del encabezado: círculo de la foto y opciones desplegables. */
+.perfil-menu{position:relative;flex:none}
+.perfil-menu__boton{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--text);cursor:pointer;overflow:hidden}
+.perfil-menu__boton:hover,.perfil-menu__boton[aria-expanded="true"]{background:var(--surface-2)}
+.perfil-menu__boton .avatar{width:34px;height:34px;font-size:var(--text-sm)}
+.perfil-menu__panel{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:210px;display:grid;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-control);box-shadow:var(--shadow-float)}
+.perfil-menu__panel[hidden]{display:none}
+.perfil-menu__item{font:inherit;font-size:var(--text-sm);text-align:left;padding:10px 12px;border:0;border-radius:var(--radius-control);background:none;color:var(--text);text-decoration:none;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.perfil-menu__item:hover,.perfil-menu__item:focus-visible{background:var(--surface-2)}
+.perfil-menu__item.activo{background:var(--surface-2);font-weight:600}
+.perfil-menu__salir{color:var(--accent-text)}

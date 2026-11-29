@@ -264,6 +264,8 @@ const menuBoton = document.getElementById('menu');
 const menuPanel = document.getElementById('menu-panel');
 const menuScrim = document.getElementById('menu-scrim');
 let menuAbierto = false;
+/* Cierre del menú de perfil abierto, para poder cerrarlo cuando la nav se repinta. */
+let cerrarPerfilActivo = null;
 let menuFocoPrevio = null;
 const menuEsMovil = () => window.matchMedia('(max-width: 960px)').matches;
 
@@ -312,13 +314,78 @@ function abrirMenu() {
   if (destinos.length) destinos[0].focus();
 }
 
+/**
+ * Menú de cuenta del encabezado: solo el círculo de la foto, y al pulsarlo se despliegan las
+ * opciones. Se comporta como el menú móvil: Escape cierra y devuelve el foco, un clic fuera cierra,
+ * y las flechas recorren las opciones.
+ */
+function menuPerfil(nombre, esAdmin, ruta) {
+  const panel = h('div', { class: 'perfil-menu__panel', hidden: true });
+  const item = (href, texto) => h('a', {
+    href, role: 'menuitem', tabindex: '-1',
+    class: 'perfil-menu__item' + (ruta === href ? ' activo' : '') }, texto);
+  panel.append(...[
+    item('#/perfil', 'Mi perfil'),
+    esAdmin ? null : item('#/mias', 'Mis publicaciones'),
+    h('button', {
+      type: 'button', role: 'menuitem', tabindex: '-1',
+      class: 'perfil-menu__item perfil-menu__salir',
+      onclick: () => { cerrar(false); cerrarSesion(); },
+    }, 'Cerrar sesión'),
+  ].filter(Boolean));
+
+  const boton = h('button', {
+    type: 'button', class: 'perfil-menu__boton', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+    'aria-label': 'Mi cuenta', title: 'Mi cuenta',
+    onclick: () => (panel.hidden ? abrir() : cerrar(true)),
+  }, avatar(perfilActual && perfilActual.fotoUrl, nombre, 'mediano', nombre));
+
+  const contenedor = h('div', { class: 'perfil-menu' }, boton, panel);
+
+  const fuera = (ev) => { if (!contenedor.contains(ev.target)) cerrar(false); };
+  const teclado = (ev) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); cerrar(true); return; }
+    if (ev.key === 'Tab') { cerrar(false); return; }
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    const destinos = Array.from(panel.querySelectorAll('[role="menuitem"]'));
+    if (!destinos.length) return;
+    ev.preventDefault();
+    const i = destinos.indexOf(document.activeElement);
+    const siguiente = ev.key === 'ArrowDown' ? (i + 1) % destinos.length
+      : (i <= 0 ? destinos.length - 1 : i - 1);
+    destinos[siguiente].focus();
+  };
+  function abrir() {
+    panel.hidden = false;
+    boton.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', fuera, true);
+    document.addEventListener('keydown', teclado);
+    cerrarPerfilActivo = () => cerrar(false);
+    const primero = panel.querySelector('[role="menuitem"]');
+    if (primero) primero.focus();
+  }
+  function cerrar(devolverFoco) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    boton.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', fuera, true);
+    document.removeEventListener('keydown', teclado);
+    cerrarPerfilActivo = null;
+    if (devolverFoco) boton.focus();
+  }
+  return contenedor;
+}
+
 function pintarNav() {
   cerrarMenu(false);
+  if (cerrarPerfilActivo) { cerrarPerfilActivo(); cerrarPerfilActivo = null; }
   const s = leerSesion();
   const nav = document.getElementById('nav');
   const ruta = (location.hash || '#/').split('?')[0];
   // Sin sesión solo hay dos salidas: ingresar o crear cuenta (la landing las muestra en la barra).
+  const zonaPerfil = document.getElementById('perfil-menu');
   if (!s) {
+    zonaPerfil.replaceChildren();
     nav.hidden = false;
     nav.replaceChildren(
       h('a', { href: '#/login' }, 'Ingresar'),
@@ -331,6 +398,8 @@ function pintarNav() {
   nav.hidden = false;
   const enlace = (href, texto, clase) => h('a', { href, class: (ruta === href ? 'activo ' : '') + (clase || '') }, texto);
   const nombre = perfilActual ? perfilActual.nombre : nombreCorto(s.usuario);
+  // El círculo de la foto va junto al botón de tema; las opciones se despliegan al pulsarlo.
+  zonaPerfil.replaceChildren(menuPerfil(nombre, s.esAdmin, ruta));
   nav.replaceChildren(...[
     enlace('#/', 'Catálogo'),
     s.esAdmin ? null : enlace('#/publicar', 'Publicar', 'cta'),
@@ -339,10 +408,7 @@ function pintarNav() {
       href: '#/mensajes', title: 'Mensajes', 'aria-label': 'Mensajes',
       class: 'nav-icono' + (ruta === '#/mensajes' ? ' activo' : ''),
     }, iconoMensajes(), h('span', { class: 'sr-only' }, 'Mensajes')),
-    s.esAdmin ? h('a', { href: '/admin/' }, 'Admin') : null,
-    h('a', { href: '#/perfil', class: ruta === '#/perfil' ? 'activo' : '' },
-      avatar(perfilActual && perfilActual.fotoUrl, nombre, ''), 'Mi perfil'),
-    h('button', { onclick: cerrarSesion }, 'Salir')].filter(Boolean));
+    s.esAdmin ? h('a', { href: '/admin/' }, 'Admin') : null].filter(Boolean));
 
   const filaPanel = (href, texto) => h('a', {
     href, 'aria-current': ruta === href ? 'page' : null,
