@@ -981,9 +981,11 @@ body.filtros-abiertos{overflow:hidden}
 .hilo__form .btn{justify-self:end}
 
 /* Mensajes en el encabezado: icono con área táctil cómoda y etiqueta solo para lectores. */
-.nav-icono{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--radius-control)}
+/* Ajuste por la regla global a{color:var(--accent-text)}: este enlace es un icono, no un
+   enlace de texto, y debe llevar el color de texto del tema (blanco en oscuro). */
+.nav-icono{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--radius-control);color:var(--text)}
 .nav-icono .icono{width:22px;height:22px}
-.nav-icono:hover{background:var(--surface-2)}
+.nav-icono:hover{background:var(--surface-2);color:var(--text)}
 .nav-icono.activo{background:var(--surface-2);color:var(--text)}
 
 /* Menú de cuenta del encabezado: círculo de la foto y opciones desplegables. */
