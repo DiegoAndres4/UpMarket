@@ -1,0 +1,59 @@
+# Términos equivalentes para la búsqueda. UNA LÍNEA POR GRUPO, términos separados por comas.
+#
+# Cada línea es un grupo independiente: lo que comparten los términos es estar en la misma línea y
+# nada más. No hay etiqueta que agrupe, así que dos grupos distintos no se pueden fusionar por error.
+# Un término puede repetirse en dos líneas si de verdad pertenece a ambas.
+#
+#   computadores, computador, computadora, portatil, laptop, notebook, ordenador, pc
+#
+# Se comparan normalizados (sin tildes, minúsculas). Los términos de menos de 4 letras no aportan
+# nada al índice, pero se dejan escritos para documentar el grupo.
+
+# Tecnología
+computadores, computador, computadora, portatil, laptop, notebook, ordenador, pc
+celulares, celular, telefono, movil, smartphone
+audifonos, audifonos, auriculares, diadema
+parlantes, parlante, altavoz, bocina
+pantallas, pantalla, monitor, display
+punteros, raton, mouse
+redes, ethernet, utp, rj45
+cables, cable, cableado
+cargadores, cargador, cargadores
+memorias, memoria, ram
+discos, disco, ssd
+consolas, consola, videojuego, juego
+camaras, camara, webcam
+tabletas, tablet, ipad
+
+# Libros
+libros, libro, libros
+novelas, novela, cuento
+manuales, manual, guia
+diccionarios, diccionario, enciclopedia
+tomos, tomo, volumen
+matematicas, calculo, matematicas, matematica, algebra
+
+# Útiles académicos
+cuadernos, cuaderno, libreta, bitacora
+lapices, lapiz, lapices
+esferos, esfero, boligrafo, lapicero
+marcadores, marcador, plumon
+morrales, morral, maleta, mochila, bolso
+estuches, cartuchera, estuche
+papeleria, resma, papeleria
+
+# Alimentos
+snacks, snack, mecato, pasabocas
+bebidas, refresco, gaseosa, bebida
+postres, torta, postre, ponque
+comidas, comida, almuerzo, menu
+
+# Servicios
+asesorias, asesoria, tutor, tutoria
+clases, clase, clases
+reparaciones, reparacion, arreglo, mantenimiento
+domicilios, domicilio, envio, flete
+impresiones, fotocopia, impresion, escaneo
+
+# Otros
+bicicletas, bicicleta, cicla, bici
