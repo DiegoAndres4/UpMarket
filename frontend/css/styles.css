@@ -886,12 +886,6 @@ body.pantalla-landing .pie__accion{display:none}
 }
 
 /* ---------- catálogo: búsqueda, chips y filtros ---------- */
-.catalogo-buscar{margin:0 0 16px}
-.catalogo-buscar__fila{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
-.catalogo-buscar__lupa{position:absolute;left:14px;top:50%;display:flex;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}
-.catalogo-buscar input{width:100%;min-width:0;font:inherit;font-size:var(--text-md);min-height:48px;padding:10px 14px 10px 44px;border:2px solid var(--text);border-radius:var(--radius-control);background:var(--bg);color:var(--text)}
-.catalogo-buscar input::placeholder{color:var(--placeholder);opacity:1}
-.catalogo-buscar .btn{flex:0 0 auto;min-height:48px}
 .catalogo-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0}
 .catalogo-chips .chip{flex:none;min-height:44px}
 .catalogo-filtros__toggle{display:none;margin:0 0 12px}
@@ -935,8 +929,6 @@ body.filtros-abiertos{overflow:hidden}
 }
 /* < 640: hoja inferior para los filtros secundarios. */
 @media(max-width:639px){
-  .catalogo-buscar .buscar-campo{flex:1 1 100%}
-  .catalogo-buscar .btn{width:100%}
   .catalogo-chips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;margin-inline:-16px;padding-inline:16px;padding-bottom:8px;scrollbar-width:thin;overscroll-behavior-inline:contain}
   .catalogo-chips .chip{scroll-snap-align:start}
   .catalogo-filtros__toggle{display:inline-flex;margin-bottom:16px}
@@ -1015,3 +1007,19 @@ body.filtros-abiertos{overflow:hidden}
 
 /* Número de mensajes sin leer sobre el icono: el anillo del color de la barra lo separa del trazo. */
 .nav-icono__badge{position:absolute;top:1px;right:1px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+
+/* Búsqueda del encabezado: entre la marca y la navegación, con la lupa pegada dentro del campo,
+   a la derecha, en lugar de un botón "Buscar" aparte. */
+#buscar-nav{display:flex;flex:0 1 340px;min-width:0}
+.buscar-form{display:flex;flex:1;min-width:0}
+.buscar-form input{width:100%;min-width:0;font:inherit;font-size:var(--text-sm);min-height:40px;padding:8px 42px 8px 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--text)}
+.buscar-form input::placeholder{color:var(--placeholder);opacity:1}
+.buscar-form input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.buscar-campo__lupa{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--radius-control);background:none;color:var(--text-muted);cursor:pointer}
+.buscar-campo__lupa:hover{background:var(--surface-2);color:var(--text)}
+.buscar-campo__lupa:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Bajo 960px la navegación ya no cabe en la barra: la búsqueda vive en el panel móvil. */
+@media(max-width:959px){#buscar-nav{display:none}}
+.menu-panel__interior .buscar-form{margin-bottom:8px}
+/* El panel estira enlaces y botones a 52px; la lupa mantiene su tamaño de icono. */
+.menu-panel .buscar-campo__lupa{width:32px;min-height:32px;padding:0}

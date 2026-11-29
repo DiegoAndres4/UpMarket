@@ -262,6 +262,47 @@ function alternarTema() {
   anunciarTema();
 }
 
+/* ---------- búsqueda del encabezado ----------
+   Una sola barra para todo el sitio, entre la marca y la navegación. El texto vive en la URL
+   (`#/?q=…`), igual que el resto de filtros: quien lo lee es la cartelera o el catálogo. */
+function iconoLupa() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '18', height: '18', fill: 'none',
+    stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'aria-hidden': 'true', focusable: 'false' })) svg.setAttribute(k, v);
+  const circulo = document.createElementNS(ns, 'circle');
+  circulo.setAttribute('cx', '11'); circulo.setAttribute('cy', '11'); circulo.setAttribute('r', '7');
+  const mango = document.createElementNS(ns, 'path');
+  mango.setAttribute('d', 'M16.5 16.5 21 21');
+  svg.append(circulo, mango);
+  return svg;
+}
+/** Barra de búsqueda: campo con la lupa pegada a la derecha; sin botón "Buscar" aparte. */
+function formularioBusqueda(sufijo) {
+  const entrada = h('input', { id: 'q-' + sufijo, type: 'search', maxlength: 100,
+    placeholder: 'Buscar productos…', autocomplete: 'off', 'aria-label': 'Buscar productos' });
+  const lupa = h('button', { class: 'buscar-campo__lupa', type: 'submit', title: 'Buscar',
+    'aria-label': 'Buscar' }, iconoLupa());
+  return h('form', { class: 'buscar-form', role: 'search', onsubmit: (ev) => {
+    ev.preventDefault();
+    irABuscar(entrada.value);
+  } }, h('div', { class: 'buscar-campo' }, entrada, lupa));
+}
+function irABuscar(texto) {
+  const limpio = (texto || '').trim().slice(0, 100);
+  // En el celular la barra vive en el panel: al enviar se cierra, si no taparía los resultados.
+  if (menuAbierto) cerrarMenu(false);
+  location.hash = limpio ? '#/?q=' + encodeURIComponent(limpio) : '#/';
+}
+/* Refleja el `q` de la URL en las barras visibles, salvo en la que se está escribiendo. */
+function sincronizarBusqueda() {
+  const { ruta, parametros } = partesHash(location.hash || '#/');
+  const texto = (ruta === '#/' || ruta === '#') ? (parametros.get('q') || '') : '';
+  document.querySelectorAll('.buscar-form input').forEach((el) => {
+    if (document.activeElement !== el) el.value = texto;
+  });
+}
+
 /* ---------- navegación ----------
    En escritorio la nav vive en la barra; hasta 960px es un panel bajo el encabezado,
    con scrim, bloqueo de scroll, cierre por Esc/scrim/ruta y foco atrapado dentro. */
@@ -446,6 +487,7 @@ function pintarNav() {
       h('a', { href: '#/login' }, 'Ingresar'),
       h('a', { class: 'btn', href: '#/registro' }, 'Crear cuenta'));
     menuPanel.replaceChildren(h('div', { class: 'menu-panel__interior' },
+      formularioBusqueda('movil'),
       h('a', { class: 'menu-panel__enlace', href: '#/login' }, 'Ingresar'),
       h('a', { class: 'btn menu-panel__cta', href: '#/registro' }, 'Crear cuenta')));
     return;
@@ -473,6 +515,7 @@ function pintarNav() {
     href, 'aria-current': ruta === href ? 'page' : null,
     class: 'menu-panel__enlace' + (ruta === href ? ' activo' : '') }, texto);
   const filas = [
+    formularioBusqueda('movil'),
     h('a', { href: '#/perfil', class: 'menu-panel__perfil' + (ruta === '#/perfil' ? ' activo' : '') },
       avatar(perfilActual && perfilActual.fotoUrl, nombre, 'mediano'),
       h('span', { class: 'menu-panel__perfil-texto' },
@@ -529,6 +572,8 @@ function pintarPie() {
   actualizarBotonesTema();
 }
 actualizarBotonesTema();
+// Se monta una sola vez: si se repintara con cada ruta se perdería lo que el usuario escribe.
+document.getElementById('buscar-nav').replaceChildren(formularioBusqueda('nav'));
 if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener) {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     actualizarBotonesTema();
@@ -620,6 +665,7 @@ async function enrutar() {
   document.body.classList.toggle('pantalla-landing', raiz && !sesion);
   pintarNav();
   pintarPie();
+  sincronizarBusqueda();
   const titulo = tituloDe(ruta);
   document.title = raiz && !sesion ? 'UPMarket · La cartelera de la sede'
     : titulo ? titulo + ' · UPMarket' : 'UPMarket · Mercado de estudiantes';
@@ -1327,21 +1373,6 @@ async function vistaCatalogo() {
   let catsListas = false;
   let turno = 0;
 
-  const lupa = h('span', { class: 'catalogo-buscar__lupa', 'aria-hidden': 'true' });
-  lupa.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const entrada = h('input', { id: 'q', type: 'search', maxlength: 100, placeholder: 'Calculadora, libro de cálculo…', autocomplete: 'off' });
-  const botonBuscar = h('button', { class: 'btn', type: 'submit' }, 'Buscar');
-  const formulario = h('form', { class: 'catalogo-buscar', role: 'search', onsubmit: (ev) => {
-    ev.preventDefault();
-    estado.texto = entrada.value.trim();
-    sincronizarUrl();
-    const restaurar = cargandoEn(botonBuscar, 'Buscando…');
-    buscar().finally(restaurar);
-  } },
-    h('label', { class: 'sr-only', for: 'q' }, 'Buscar en el catálogo'),
-    h('div', { class: 'catalogo-buscar__fila' },
-      h('div', { class: 'buscar-campo' }, lupa, entrada), botonBuscar));
-
   /* S9: la URL es la fuente de verdad de los filtros. */
   function paramsDeEstado() {
     const ps = new URLSearchParams();
@@ -1363,7 +1394,6 @@ async function vistaCatalogo() {
     return true;
   }
   function reflejarControles() {
-    entrada.value = estado.texto;
     min.value = estado.min ? formatoMiles(estado.min) : '';
     max.value = estado.max ? formatoMiles(estado.max) : '';
     orden.value = estado.orden;
@@ -1549,7 +1579,7 @@ async function vistaCatalogo() {
     const quitar = (etiqueta, limpiarFiltro) => h('button', { class: 'chip-activo', type: 'button',
       onclick: () => { limpiarFiltro(); sincronizarUrl(); buscar(); } }, etiqueta, iconoSvg('M6 6l12 12M18 6L6 18', 12));
     const items = [];
-    if (estado.texto) items.push(quitar('«' + estado.texto + '»', () => { estado.texto = ''; entrada.value = ''; }));
+    if (estado.texto) items.push(quitar('«' + estado.texto + '»', () => { estado.texto = ''; }));
     if (estado.categoria) items.push(quitar(estado.categoria, () => { estado.categoria = ''; pintarChips(); }));
     if (estado.min && numero(estado.min) !== null) items.push(quitar('Desde ' + precio(numero(estado.min)), () => { estado.min = ''; min.value = ''; }));
     if (estado.max && numero(estado.max) !== null) items.push(quitar('Hasta ' + precio(numero(estado.max)), () => { estado.max = ''; max.value = ''; }));
@@ -1566,7 +1596,7 @@ async function vistaCatalogo() {
   }
   function limpiarEstado() {
     estado.texto = ''; estado.categoria = ''; estado.min = ''; estado.max = ''; estado.articulo = ''; estado.orden = 'recientes';
-    entrada.value = ''; min.value = ''; max.value = ''; orden.value = 'recientes';
+    min.value = ''; max.value = ''; orden.value = 'recientes';
     errorFiltros.hidden = true;
     pintarChips();
     actualizarPanel();
@@ -1637,7 +1667,6 @@ async function vistaCatalogo() {
   montar(
     h('h1', {}, 'Catálogo'),
     h('p', { class: 'sub' }, 'Lo que tus compañeros están vendiendo, ordenado y en un solo lugar.'),
-    formulario,
     chips,
     botonFiltros,
     panel,
