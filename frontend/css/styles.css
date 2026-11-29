@@ -233,7 +233,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--text)}
 .detalle-acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:10px;margin-top:18px}
 .detalle-acciones .btn{text-align:center}
 @media(max-width:639px){
-  .detalle .vendedor + button.btn{width:100%}
+  .vendedor-acciones .btn{width:100%}
   .detalle-acciones{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--border)}
   .detalle-acciones .btn{min-width:0;padding-inline:12px;overflow-wrap:anywhere}
 }
@@ -343,7 +343,10 @@ input[readonly]{background:var(--surface-2);color:var(--text-muted);cursor:defau
 .estado-vendido{margin-top:20px;padding:16px 18px;border-radius:10px;background:var(--surface);border-left:4px solid var(--text-muted)}
 .estado-vendido strong{display:block;margin-bottom:4px}
 .estado-vendido p{margin:0;font-size:.92rem;color:var(--text-muted)}
-.detalle .vendedor + button.btn{margin-top:12px}
+/* Contacto y chat: dos acciones del mismo bloque. Van en columna con aire entre ellas, no
+   como inline-flex sueltos que solo se separan cuando el ancho los obliga a saltar de línea. */
+.vendedor-acciones{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:12px}
+.vendedor-acciones:empty{display:none}
 .zona-contacto:empty{display:none}
 .zona-resena{margin-top:12px}
 .zona-resena:empty{display:none}

@@ -2171,7 +2171,8 @@ async function vistaDetalle(id) {
         h('div', { class: 'vendedor' }, avatarVendedor,
           h('div', {}, h('strong', {}, nombreVendedor), resumenVendedor,
             h('div', { class: 'meta' }, 'Publicado el ' + fecha(p.publicadaEn)))),
-        btnContacto, btnChat, zonaContacto, zonaResena, estadoVendido, notaPago, acciones)));
+        h('div', { class: 'vendedor-acciones' }, btnContacto, btnChat),
+        zonaContacto, zonaResena, estadoVendido, notaPago, acciones)));
 }
 
 /* ---------- personas interesadas de una publicación (solo su autor) ---------- */
