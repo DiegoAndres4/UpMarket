@@ -10,6 +10,7 @@ import com.upmarket.catalogo.application.port.in.MensajeVista;
 import com.upmarket.catalogo.application.port.in.command.EnviarMensajeCommand;
 import com.upmarket.catalogo.domain.exception.AccesoDenegadoException;
 import com.upmarket.catalogo.domain.exception.ConversacionNoEncontradaException;
+import com.upmarket.catalogo.domain.exception.EstadoInvalidoException;
 import com.upmarket.catalogo.domain.exception.ValorInvalidoException;
 import com.upmarket.catalogo.domain.model.Actor;
 import com.upmarket.catalogo.domain.model.Publicacion;
@@ -149,6 +150,16 @@ class ChatServiceTest {
         assertEquals(1, e.chatService.marcarLeido(maria, hilo.id()));
         assertEquals(0, e.chatService.sinLeer(maria));
         assertEquals(1, e.chatService.sinLeer(ana));
+    }
+
+    @Test
+    @DisplayName("No se abre un hilo sobre un aviso que ya se vendió")
+    void avisoVendidoNoAbreHilo() {
+        Publicacion aviso = avisoDeMaria();
+        e.publicacionService.marcarVendida(maria, aviso.getId());
+
+        // Misma precondición que «Contactar al vendedor»: un aviso vendido ya no recibe consultas.
+        assertThrows(EstadoInvalidoException.class, () -> e.chatService.abrir(ana, aviso.getId()));
     }
 
     @Test

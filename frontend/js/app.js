@@ -1743,33 +1743,47 @@ async function vistaMensajes() {
         h('p', { class: 'sub' }, 'Tus conversaciones sobre publicaciones.'))),
     h('section', { class: 'panel', 'aria-label': 'Conversaciones' }, lista));
 
-  let chats;
-  try {
-    chats = await api('GET', '/api/conversaciones');
-  } catch (e) {
+  let firma = '';
+  const pintarLista = (chats) => {
     lista.setAttribute('aria-busy', 'false');
-    lista.replaceChildren(h('p', { class: 'meta' }, e.message || 'No se pudieron cargar tus conversaciones.'));
-    return;
-  }
-  lista.setAttribute('aria-busy', 'false');
-
-  if (!chats.length) {
-    lista.replaceChildren(h('div', { class: 'vacio' },
-      h('p', {}, 'Todavía no tienes conversaciones.'),
-      h('p', { class: 'meta' }, 'Abre una publicación y pulsa «Escribir al vendedor» para empezar.'),
-      h('a', { class: 'btn sec', href: '#/' }, 'Ver el catálogo')));
-    return;
-  }
-
-  lista.replaceChildren(h('ul', { class: 'chats__items' }, chats.map((c) => h('li', {},
-    h('a', { class: 'chat-fila' + (c.sinLeer > 0 ? ' chat-fila--nuevo' : ''), href: '#/mensajes/' + c.id },
-      h('span', { class: 'chat-fila__cab' },
-        h('strong', { class: 'chat-fila__nombre' }, c.interlocutor),
-        h('span', { class: 'chat-fila__fecha' }, fecha(c.ultimaVez)),
-        c.sinLeer > 0 ? h('span', { class: 'chat-fila__badge', 'aria-label': c.sinLeer + ' mensajes sin leer' },
-          String(c.sinLeer)) : null),
-      h('span', { class: 'chat-fila__aviso' }, c.tituloPublicacion),
-      h('span', { class: 'chat-fila__ultimo' }, c.ultimoMensaje || 'Sin mensajes todavía'))))));
+    if (!chats.length) {
+      lista.replaceChildren(h('div', { class: 'vacio' },
+        h('p', {}, 'Todavía no tienes conversaciones.'),
+        h('p', { class: 'meta' }, 'Abre una publicación y pulsa «Escribir al vendedor» para empezar.'),
+        h('a', { class: 'btn sec', href: '#/' }, 'Ver el catálogo')));
+      return;
+    }
+    lista.replaceChildren(h('ul', { class: 'chats__items' }, chats.map((c) => h('li', {},
+      h('a', { class: 'chat-fila' + (c.sinLeer > 0 ? ' chat-fila--nuevo' : ''), href: '#/mensajes/' + c.id },
+        h('span', { class: 'chat-fila__cab' },
+          h('strong', { class: 'chat-fila__nombre' }, c.interlocutor),
+          h('span', { class: 'chat-fila__fecha' }, fecha(c.ultimaVez)),
+          c.sinLeer > 0 ? h('span', { class: 'chat-fila__badge', 'aria-label': c.sinLeer + ' mensajes sin leer' },
+            String(c.sinLeer)) : null),
+        h('span', { class: 'chat-fila__aviso' }, c.tituloPublicacion),
+        h('span', { class: 'chat-fila__ultimo' }, c.ultimoMensaje || 'Sin mensajes todavía'))))));
+  };
+  const refrescar = async () => {
+    let chats;
+    try {
+      chats = await api('GET', '/api/conversaciones');
+    } catch (e) {
+      if (!firma) {
+        lista.setAttribute('aria-busy', 'false');
+        lista.replaceChildren(h('p', { class: 'meta' }, e.message || 'No se pudieron cargar tus conversaciones.'));
+      }
+      return;   // si el refresco falla, se conserva lo que ya se está viendo
+    }
+    // Solo se repinta si algo cambió: repintar cada 4 s robaría el foco y el scroll.
+    const nueva = chats.map((c) => [c.id, c.sinLeer, c.ultimaVez, c.ultimoMensaje].join('|')).join(';');
+    if (nueva === firma) return;
+    firma = nueva;
+    pintarLista(chats);
+  };
+  await refrescar();
+  // Misma cadencia que el hilo: la bandeja se entera de un mensaje nuevo sin renavegar, y el
+  // temporizador lo limpia enrutar() al cambiar de vista.
+  registrarTemporizador(setInterval(refrescar, INTERVALO_MENSAJES));
 }
 
 async function vistaHilo(id) {
