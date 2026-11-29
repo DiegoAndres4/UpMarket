@@ -8,17 +8,19 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Personas interesadas en memoria, con la misma deduplicación que la base de datos. */
 public class InteresRepositoryEnMemoria implements InteresRepositoryPort {
 
     private final Map<Long, Map<String, Interesado>> filas = new HashMap<>();
+    private long siguienteId = 1;
 
     @Override
     public void registrar(long publicacionId, String usuario, Instant ahora) {
         Map<String, Interesado> porUsuario = filas.computeIfAbsent(publicacionId, k -> new LinkedHashMap<>());
-        porUsuario.merge(usuario, new Interesado(usuario, 1, ahora),
-                (anterior, nueva) -> new Interesado(usuario, anterior.veces() + 1, ahora));
+        porUsuario.merge(usuario, new Interesado(siguienteId++, usuario, 1, ahora),
+                (anterior, nueva) -> new Interesado(anterior.id(), usuario, anterior.veces() + 1, ahora));
     }
 
     @Override
@@ -26,6 +28,14 @@ public class InteresRepositoryEnMemoria implements InteresRepositoryPort {
         return filas.getOrDefault(publicacionId, Map.of()).values().stream()
                 .sorted(Comparator.comparing(Interesado::ultimaVez).reversed())
                 .toList();
+    }
+
+    @Override
+    public Optional<String> usuarioDelInteres(long publicacionId, long interesId) {
+        return filas.getOrDefault(publicacionId, Map.of()).values().stream()
+                .filter(i -> i.id() != null && i.id() == interesId)
+                .map(Interesado::usuario)
+                .findFirst();
     }
 
     @Override

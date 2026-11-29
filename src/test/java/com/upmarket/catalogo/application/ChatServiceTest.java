@@ -27,6 +27,11 @@ class ChatServiceTest {
     private final Actor ana = Datos.estudiante("ana");
     private final Actor pedro = Datos.estudiante("pedro");
 
+    /** Identificador de la solicitud de contacto de Ana, que es lo que ve el vendedor. */
+    private long interesIdDe(Publicacion aviso) {
+        return e.interesados.listar(aviso.getId()).get(0).id();
+    }
+
     private Publicacion avisoDeMaria() {
         return e.publicar("maria", "Calculadora científica", "Casio fx-991, casi nueva", "50000", "Tecnología");
     }
@@ -63,7 +68,7 @@ class ChatServiceTest {
         Publicacion aviso = avisoDeMaria();
         e.publicacionService.contacto(ana, aviso.getId());
 
-        ConversacionVista hilo = e.chatService.abrirCon(maria, aviso.getId(), "ana");
+        ConversacionVista hilo = e.chatService.abrirCon(maria, aviso.getId(), interesIdDe(aviso));
 
         assertEquals(aviso.getId(), hilo.publicacionId());
         assertEquals("ana", hilo.interlocutor());
@@ -74,7 +79,9 @@ class ChatServiceTest {
     void vendedorSoloEscribeAInteresados() {
         Publicacion aviso = avisoDeMaria();
 
-        assertThrows(AccesoDenegadoException.class, () -> e.chatService.abrirCon(maria, aviso.getId(), "pedro"));
+        // Sin solicitud previa no hay identificador de interés que usar: la única vía es un id ajeno.
+        assertThrows(AccesoDenegadoException.class, () -> e.chatService.abrirCon(maria, aviso.getId(), 999));
+        assertThrows(ValorInvalidoException.class, () -> e.chatService.abrirCon(maria, aviso.getId(), 0));
     }
 
     @Test

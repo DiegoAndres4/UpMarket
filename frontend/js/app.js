@@ -333,6 +333,7 @@ function pintarNav() {
     enlace('#/', 'Catálogo'),
     s.esAdmin ? null : enlace('#/publicar', 'Publicar', 'cta'),
     s.esAdmin ? null : enlace('#/mias', 'Mis publicaciones'),
+    s.esAdmin ? null : enlace('#/mensajes', 'Mensajes'),
     s.esAdmin ? h('a', { href: '/admin/' }, 'Admin') : null,
     h('a', { href: '#/perfil', class: ruta === '#/perfil' ? 'activo' : '' },
       avatar(perfilActual && perfilActual.fotoUrl, nombre, ''), 'Mi perfil'),
@@ -458,10 +459,12 @@ const rutas = [
   [/^#\/pagar\/(\d+)$/, (m) => vistaPago(m[1])],
   [/^#\/p\/(\d+)$/, (m) => vistaDetalle(m[1])], [/^#\/editar\/(\d+)$/, (m) => vistaFormulario(m[1])],
   [/^#\/interesados\/(\d+)$/, (m) => vistaInteresados(m[1])],
+  [/^#\/mensajes$/, vistaMensajes],
+  [/^#\/mensajes\/(\d+)$/, (m) => vistaHilo(m[1])],
 ];
 const TITULOS = {
   '#/': 'Catálogo', '#/login': 'Ingresar', '#/registro': 'Crear cuenta', '#/publicar': 'Publicar',
-  '#/mias': 'Mis publicaciones', '#/perfil': 'Mi perfil',
+  '#/mias': 'Mis publicaciones', '#/perfil': 'Mi perfil', '#/mensajes': 'Mensajes',
   '#/verificar': 'Confirmar correo', '#/confirma-tu-correo': 'Confirma tu correo',
 };
 function tituloDe(hash) {
@@ -470,6 +473,7 @@ function tituloDe(hash) {
   if (/^#\/p\//.test(hash)) return 'Detalle de publicación';
   if (/^#\/editar\//.test(hash)) return 'Editar publicación';
   if (/^#\/interesados\//.test(hash)) return 'Personas interesadas';
+  if (/^#\/mensajes\//.test(hash)) return 'Conversación';
   if (/^#\/vendedor\//.test(hash)) return 'Vendedor';
   return TITULOS[hash] || '';
 }
@@ -1725,6 +1729,124 @@ async function vistaPago(id) {
     h('p', { class: 'pago__nota' }, 'Pago simulado: no se cobra dinero real.'));
 }
 
+/* ---------- mensajes: chat interno comprador–vendedor ---------- */
+/* El sondeo se registra con registrarTemporizador, que enrutar() limpia al cambiar de vista. */
+const INTERVALO_MENSAJES = 4000;
+
+async function vistaMensajes() {
+  const lista = h('div', { class: 'chats', role: 'status', 'aria-busy': 'true' },
+    h('p', { class: 'meta' }, 'Cargando tus conversaciones…'));
+  montar(
+    h('header', { class: 'detalle-cab' },
+      h('div', { class: 'detalle-cab__texto' },
+        h('h1', { class: 'detalle-titulo', tabindex: '-1' }, 'Mensajes'),
+        h('p', { class: 'sub' }, 'Tus conversaciones sobre publicaciones.'))),
+    h('section', { class: 'panel', 'aria-label': 'Conversaciones' }, lista));
+
+  let chats;
+  try {
+    chats = await api('GET', '/api/conversaciones');
+  } catch (e) {
+    lista.setAttribute('aria-busy', 'false');
+    lista.replaceChildren(h('p', { class: 'meta' }, e.message || 'No se pudieron cargar tus conversaciones.'));
+    return;
+  }
+  lista.setAttribute('aria-busy', 'false');
+
+  if (!chats.length) {
+    lista.replaceChildren(h('div', { class: 'vacio' },
+      h('p', {}, 'Todavía no tienes conversaciones.'),
+      h('p', { class: 'meta' }, 'Abre una publicación y pulsa «Escribir al vendedor» para empezar.'),
+      h('a', { class: 'btn sec', href: '#/' }, 'Ver el catálogo')));
+    return;
+  }
+
+  lista.replaceChildren(h('ul', { class: 'chats__items' }, chats.map((c) => h('li', {},
+    h('a', { class: 'chat-fila' + (c.sinLeer > 0 ? ' chat-fila--nuevo' : ''), href: '#/mensajes/' + c.id },
+      h('span', { class: 'chat-fila__cab' },
+        h('strong', { class: 'chat-fila__nombre' }, c.interlocutor),
+        h('span', { class: 'chat-fila__fecha' }, fecha(c.ultimaVez)),
+        c.sinLeer > 0 ? h('span', { class: 'chat-fila__badge', 'aria-label': c.sinLeer + ' mensajes sin leer' },
+          String(c.sinLeer)) : null),
+      h('span', { class: 'chat-fila__aviso' }, c.tituloPublicacion),
+      h('span', { class: 'chat-fila__ultimo' }, c.ultimoMensaje || 'Sin mensajes todavía'))))));
+}
+
+async function vistaHilo(id) {
+  const titulo = h('h1', { class: 'detalle-titulo', tabindex: '-1' }, 'Conversación');
+  const contexto = h('p', { class: 'sub' }, '');
+  const lista = h('div', { class: 'hilo', role: 'log', 'aria-live': 'polite', 'aria-busy': 'true' });
+  const campo = h('textarea', { class: 'hilo__campo', rows: '2', maxlength: '2000',
+    placeholder: 'Escribe tu mensaje…', 'aria-label': 'Mensaje' });
+  const enviar = h('button', { class: 'btn', type: 'submit' }, 'Enviar');
+  const formulario = h('form', { class: 'hilo__form' }, campo, enviar);
+  montar(
+    h('a', { class: 'volver', href: '#/mensajes' }, '← Volver a mensajes'),
+    h('header', { class: 'detalle-cab' }, h('div', { class: 'detalle-cab__texto' }, titulo, contexto)),
+    h('section', { class: 'panel hilo-pagina', 'aria-label': 'Conversación' }, lista, formulario));
+
+  let ultimoVisto = 0;
+  const marcarLeido = () => { api('POST', '/api/conversaciones/' + id + '/leido').catch(() => { }); };
+  const agregar = (m) => {
+    lista.append(h('div', { class: 'burbuja' + (m.mio ? ' burbuja--mia' : '') },
+      h('p', { class: 'burbuja__texto' }, m.cuerpo),
+      h('p', { class: 'burbuja__meta' }, fecha(m.enviadoEn) + (m.mio && m.leido ? ' · leído' : ''))));
+    if (m.id > ultimoVisto) ultimoVisto = m.id;
+  };
+  const pintar = (nuevos) => {
+    if (!nuevos.length) return;
+    const vacio = lista.querySelector('.hilo__vacio');
+    if (vacio) vacio.remove();
+    for (const m of nuevos) agregar(m);
+    lista.scrollTop = lista.scrollHeight;
+  };
+
+  try {
+    const [chats, mensajes] = await Promise.all([
+      api('GET', '/api/conversaciones'),
+      api('GET', '/api/conversaciones/' + id + '/mensajes?desde=0'),
+    ]);
+    const conversacion = chats.find((c) => String(c.id) === String(id));
+    lista.setAttribute('aria-busy', 'false');
+    if (conversacion) {
+      contexto.textContent = conversacion.tituloPublicacion + ' · con ' + conversacion.interlocutor;
+      titulo.textContent = conversacion.interlocutor;
+    }
+    if (!mensajes.length) {
+      lista.append(h('p', { class: 'meta hilo__vacio' }, 'Todavía no hay mensajes. Escribe el primero.'));
+    }
+    pintar(mensajes);
+    marcarLeido();
+  } catch (e) {
+    lista.setAttribute('aria-busy', 'false');
+    lista.replaceChildren(h('p', { class: 'meta' }, e.message || 'No se pudo abrir la conversación.'));
+    return;
+  }
+
+  formulario.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const cuerpo = campo.value.trim();
+    if (!cuerpo) return;   // el vacío no se envía: ni una petición de más
+    conBotonCargando(enviar, 'Enviando…', async () => {
+      try {
+        pintar([await api('POST', '/api/conversaciones/' + id + '/mensajes', { cuerpo })]);
+        campo.value = '';
+        campo.focus();
+      } catch (e) { aviso(e.message, true); }
+    });
+  });
+
+  registrarTemporizador(setInterval(async () => {
+    try {
+      // Solo lo posterior al último id visto: el sondeo no vuelve a pedir el hilo entero.
+      const nuevos = await api('GET', '/api/conversaciones/' + id + '/mensajes?desde=' + ultimoVisto);
+      if (!nuevos.length) return;
+      pintar(nuevos);
+      marcarLeido();
+    } catch { /* si falla, el siguiente ciclo reintenta solo */ }
+  }, INTERVALO_MENSAJES));
+}
+
 /* ---------- detalle y contacto (HU-11) ---------- */
 function esqueletoDetalle() {
   return h('div', { class: 'detalle-esqueleto', 'aria-hidden': 'true' },
@@ -1848,6 +1970,15 @@ async function vistaDetalle(id) {
       } catch (e) { aviso(e.message, true); }
     });
   } }, 'Ver WhatsApp o correo del vendedor') : null;
+  // Chat interno: abrir (o retomar) el hilo con el vendedor sin salir de la aplicación.
+  const btnChat = disponible && s && !esMia ? h('button', { class: 'btn sec', type: 'button', onclick: () => {
+    conBotonCargando(btnChat, 'Abriendo…', async () => {
+      try {
+        const hilo = await api('POST', `/api/publicaciones/${id}/conversacion`);
+        location.hash = '#/mensajes/' + hilo.id;
+      } catch (e) { aviso(e.message, true); }
+    });
+  } }, 'Escribir al vendedor') : null;
 
   const estadoVendido = disponible ? null : h('div', { class: 'estado-vendido', role: 'status' },
     h('strong', {}, 'Esta publicación ya se vendió'),
@@ -1885,7 +2016,7 @@ async function vistaDetalle(id) {
         h('div', { class: 'vendedor' }, avatarVendedor,
           h('div', {}, h('strong', {}, nombreVendedor), resumenVendedor,
             h('div', { class: 'meta' }, 'Publicado el ' + fecha(p.publicadaEn)))),
-        btnContacto, zonaContacto, zonaResena, estadoVendido, notaPago, acciones)));
+        btnContacto, btnChat, zonaContacto, zonaResena, estadoVendido, notaPago, acciones)));
 }
 
 /* ---------- personas interesadas de una publicación (solo su autor) ---------- */
@@ -1943,8 +2074,23 @@ async function vistaInteresados(id) {
               href: enlaceWhatsApp(persona.telefono) + '?text=' + mensaje,
               target: '_blank', rel: 'noopener',
             }, 'Contactar')
-          : null);
+          : null,
+        h('button', {
+          class: 'btn',
+          type: 'button',
+          onclick: () => escribirAInteresado(id, persona.interesId),
+        }, 'Escribir'));
     })));
+}
+
+/** El vendedor abre (o retoma) el hilo con alguien que ya mostró interés en su publicación. */
+async function escribirAInteresado(publicacionId, interesId) {
+  try {
+    // Se envía el identificador de la solicitud, no el usuario del interesado.
+    const hilo = await api('POST', '/api/publicaciones/' + publicacionId + '/conversacion',
+      { interes: interesId });
+    location.hash = '#/mensajes/' + hilo.id;
+  } catch (e) { aviso(e.message, true); }
 }
 
 /* ---------- reseñas del vendedor ---------- */

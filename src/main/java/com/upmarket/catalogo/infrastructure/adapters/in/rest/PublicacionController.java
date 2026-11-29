@@ -94,11 +94,12 @@ public class PublicacionController {
         return PagoResponse.de(pagos.pagar(ActorActual.obtener(), id));
     }
 
-    public record InteresadoResponse(String nombre,
+    public record InteresadoResponse(long interesId, String nombre,
                                       @JsonInclude(JsonInclude.Include.NON_NULL) String telefono,
                                       int veces, Instant ultimaVez) {
         static InteresadoResponse de(InteresadoVista vista) {
-            return new InteresadoResponse(vista.nombre(), vista.telefono(), vista.veces(), vista.ultimaVez());
+            return new InteresadoResponse(vista.interesId(), vista.nombre(), vista.telefono(), vista.veces(),
+                    vista.ultimaVez());
         }
     }
 

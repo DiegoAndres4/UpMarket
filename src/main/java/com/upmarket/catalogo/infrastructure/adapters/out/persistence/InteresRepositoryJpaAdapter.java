@@ -4,6 +4,7 @@ import com.upmarket.catalogo.application.port.out.InteresRepositoryPort;
 import com.upmarket.catalogo.domain.model.Interesado;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,12 @@ public class InteresRepositoryJpaAdapter implements InteresRepositoryPort {
         return jpa.findByPublicacionIdOrderByUltimaVezDesc(publicacionId).stream()
                 .map(InteresJpaEntity::aDominio)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> usuarioDelInteres(long publicacionId, long interesId) {
+        return jpa.findByIdAndPublicacionId(interesId, publicacionId).map(InteresJpaEntity::getUsuario);
     }
 
     @Override

@@ -27,7 +27,7 @@ public class ChatController {
         this.chat = chat;
     }
 
-    public record AbrirRequest(String interesado) { }
+    public record AbrirRequest(Long interes) { }
 
     public record EnviarRequest(String cuerpo) { }
 
@@ -56,10 +56,9 @@ public class ChatController {
     public ConversacionResponse abrir(@PathVariable long id,
                                       @RequestBody(required = false) AbrirRequest peticion) {
         Actor actor = ActorActual.obtener();
-        boolean comoVendedor = peticion != null && peticion.interesado() != null
-                && !peticion.interesado().isBlank();
+        boolean comoVendedor = peticion != null && peticion.interes() != null;
         return ConversacionResponse.de(comoVendedor
-                ? chat.abrirCon(actor, id, peticion.interesado())
+                ? chat.abrirCon(actor, id, peticion.interes())
                 : chat.abrir(actor, id));
     }
 

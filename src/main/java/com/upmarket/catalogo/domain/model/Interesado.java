@@ -7,7 +7,7 @@ import java.time.Instant;
  * Persona que pidió el contacto de una publicación. Hay una fila por persona y publicación; si vuelve
  * a pedir el contacto, se actualizan la fecha y el contador, no se duplica.
  */
-public record Interesado(String usuario, int veces, Instant ultimaVez) {
+public record Interesado(Long id, String usuario, int veces, Instant ultimaVez) {
 
     public static final int MAX_USUARIO = 120;
 

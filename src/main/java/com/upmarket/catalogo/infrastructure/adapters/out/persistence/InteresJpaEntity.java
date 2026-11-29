@@ -48,7 +48,11 @@ public class InteresJpaEntity {
         this.ultimaVez = ahora;
     }
 
+    public String getUsuario() {
+        return usuario;
+    }
+
     public Interesado aDominio() {
-        return new Interesado(usuario, veces, ultimaVez);
+        return new Interesado(id, usuario, veces, ultimaVez);
     }
 }

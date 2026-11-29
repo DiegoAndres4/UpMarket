@@ -13,8 +13,8 @@ public interface ChatUseCase {
     /** El comprador pide el contacto y abre el hilo. Registra el interés, igual que «Contactar al vendedor». */
     ConversacionVista abrir(Actor actor, long publicacionId);
 
-    /** El vendedor escribe a alguien que ya mostró interés en su aviso. */
-    ConversacionVista abrirCon(Actor actor, long publicacionId, String interesado);
+    /** El vendedor escribe a alguien que ya mostró interés; se nombra la solicitud, nunca el usuario. */
+    ConversacionVista abrirCon(Actor actor, long publicacionId, long interesId);
 
     /** Hilos con mensajes, el más reciente primero. */
     List<ConversacionVista> bandeja(Actor actor);

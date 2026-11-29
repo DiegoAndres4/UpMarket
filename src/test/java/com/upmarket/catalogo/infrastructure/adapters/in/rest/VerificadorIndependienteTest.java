@@ -122,7 +122,7 @@ class VerificadorIndependienteTest {
         String cuerpoLista = lista1.getResponse().getContentAsString();
         List<Map<String, Object>> items = JsonPath.read(cuerpoLista, "$");
         assertEquals(1, items.size());
-        assertEquals(new HashSet<>(List.of("nombre", "telefono", "veces", "ultimaVez")), items.get(0).keySet());
+        assertEquals(new HashSet<>(List.of("interesId", "nombre", "telefono", "veces", "ultimaVez")), items.get(0).keySet());
         assertEquals("Compra Uno", items.get(0).get("nombre"));
         assertEquals("3001234567", items.get(0).get("telefono"));
         assertEquals(1, ((Number) items.get(0).get("veces")).intValue());
@@ -208,7 +208,7 @@ class VerificadorIndependienteTest {
         List<Map<String, Object>> items = JsonPath.read(cuerpo, "$");
         assertEquals(2, items.size());
         assertEquals(nuevo, items.get(0).get("nombre"), "el más reciente va primero");
-        assertEquals(new HashSet<>(List.of("nombre", "veces", "ultimaVez")), items.get(0).keySet(),
+        assertEquals(new HashSet<>(List.of("interesId", "nombre", "veces", "ultimaVez")), items.get(0).keySet(),
                 "sin teléfono el campo no debe aparecer");
         assertEquals("Interesado Viejo", items.get(1).get("nombre"));
         assertEquals("3001112222", items.get(1).get("telefono"));

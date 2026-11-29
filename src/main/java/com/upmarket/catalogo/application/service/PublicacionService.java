@@ -140,7 +140,8 @@ public class PublicacionService implements PublicacionUseCase {
                     lista.stream().map(Interesado::usuario).distinct().toList());
             return lista.stream().map(i -> {
                 ContactoPerfil c = contactos.getOrDefault(i.usuario(), new ContactoPerfil(i.usuario(), null));
-                return new InteresadoVista(c.nombre(), c.telefono(), i.veces(), i.ultimaVez());
+                return new InteresadoVista(i.id() == null ? 0L : i.id(), c.nombre(), c.telefono(), i.veces(),
+                        i.ultimaVez());
             }).toList();
         });
     }

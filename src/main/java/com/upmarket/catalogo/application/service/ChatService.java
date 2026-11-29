@@ -16,7 +16,6 @@ import com.upmarket.catalogo.domain.exception.ConversacionNoEncontradaException;
 import com.upmarket.catalogo.domain.exception.ValorInvalidoException;
 import com.upmarket.catalogo.domain.model.Actor;
 import com.upmarket.catalogo.domain.model.Conversacion;
-import com.upmarket.catalogo.domain.model.Interesado;
 import com.upmarket.catalogo.domain.model.Mensaje;
 import com.upmarket.catalogo.domain.model.Publicacion;
 import com.upmarket.catalogo.domain.service.PoliticaChat;
@@ -72,20 +71,17 @@ public class ChatService implements ChatUseCase {
     }
 
     @Override
-    public ConversacionVista abrirCon(Actor actor, long publicacionId, String interesado) {
-        String comprador = interesado == null ? "" : interesado.trim();
-        if (comprador.isEmpty()) {
+    public ConversacionVista abrirCon(Actor actor, long publicacionId, long interesId) {
+        if (interesId <= 0) {
             throw new ValorInvalidoException("Indica a qué interesado le escribes");
         }
         Publicacion publicacion = casosDePublicacion.visible(actor, publicacionId);
-        politica.asegurarVendedorInicia(publicacion, actor, comprador);
         return transaccion.ejecutar(() -> {
-            boolean mostroInteres = interesados.listar(publicacionId).stream()
-                    .map(Interesado::usuario)
-                    .anyMatch(comprador::equals);
-            if (!mostroInteres) {
-                throw new AccesoDenegadoException("Esa persona no mostró interés en tu publicación");
-            }
+            // El interés es la prueba: sin solicitud previa no hay conversación para ningún lado.
+            String comprador = interesados.usuarioDelInteres(publicacionId, interesId)
+                    .orElseThrow(() -> new AccesoDenegadoException(
+                            "Esa persona no mostró interés en tu publicación"));
+            politica.asegurarVendedorInicia(publicacion, actor, comprador);
             return vista(abrirHilo(publicacion, comprador), actor.username());
         });
     }
