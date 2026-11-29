@@ -11,6 +11,8 @@ import com.upmarket.catalogo.domain.model.*;
 import com.upmarket.catalogo.domain.service.PoliticaAcceso;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,11 +30,15 @@ public class PublicacionService implements PublicacionUseCase {
     private final GestionFotosPort gestionFotos;
     private final InteresRepositoryPort interesadosRepo;
     private final PerfilContactoPort perfilesContacto;
+    private final BuscadorPublicacionPort buscador;
+
+    /** Cuántos candidatos pide al índice antes de revalidarlos: de sobra para este catálogo. */
+    private static final int CANDIDATOS_POR_BUSQUEDA = 200;
 
     public PublicacionService(PublicacionRepositoryPort publicaciones, CategoriaRepositoryPort categorias,
                               TransaccionPort transaccion, Clock reloj, PoliticaAcceso acceso,
                               GestionFotosPort gestionFotos, InteresRepositoryPort interesados,
-                              PerfilContactoPort perfilesContacto) {
+                              PerfilContactoPort perfilesContacto, BuscadorPublicacionPort buscador) {
         this.publicaciones = publicaciones;
         this.categorias = categorias;
         this.transaccion = transaccion;
@@ -41,6 +47,7 @@ public class PublicacionService implements PublicacionUseCase {
         this.gestionFotos = gestionFotos;
         this.interesadosRepo = interesados;
         this.perfilesContacto = perfilesContacto;
+        this.buscador = buscador;
     }
 
     @Override
@@ -55,8 +62,10 @@ public class PublicacionService implements PublicacionUseCase {
         return transaccion.ejecutar(() -> {
             Categoria categoria = cargarCategoria(c.categoria());
             gestionFotos.verificar(actor, fotos, List.of());
-            return publicaciones.guardar(Publicacion.publicar(c.titulo(), c.descripcion(), c.precio(), estado, categoria,
-                    fotos, contacto, actor.username(), reloj.instant()));
+            Publicacion guardada = publicaciones.guardar(Publicacion.publicar(c.titulo(), c.descripcion(), c.precio(),
+                    estado, categoria, fotos, contacto, actor.username(), reloj.instant()));
+            buscador.indexar(guardada);
+            return guardada;
         });
     }
 
@@ -68,12 +77,30 @@ public class PublicacionService implements PublicacionUseCase {
             throw new ValorInvalidoException("El precio mínimo debe ser menor o igual al máximo");
         }
         EstadoArticulo estado = vacio(q.estado()) ? null : EstadoArticulo.de(q.estado());
-        String texto = vacio(q.texto()) ? null : Texto.normalizar(q.texto());
         String categoria = vacio(q.categoria()) ? null
                 : categorias.buscarPorClave(Categoria.claveDe(q.categoria())).map(Categoria::getNombre).orElse(null);
         if (!vacio(q.categoria()) && categoria == null) return List.of();          // categoría desconocida: nada que mostrar
-        return publicaciones.buscar(new FiltroPublicacion(texto, categoria, min, max, estado,
-                EstadoPublicacion.DISPONIBLE, null, EstadoPago.APROBADO));
+        if (vacio(q.texto())) {
+            return publicaciones.buscar(new FiltroPublicacion(null, categoria, min, max, estado,
+                    EstadoPublicacion.DISPONIBLE, null, EstadoPago.APROBADO));
+        }
+        List<CoincidenciaBusqueda> coincidencias = buscador.buscar(q.texto(), CANDIDATOS_POR_BUSQUEDA);
+        if (coincidencias.isEmpty()) return List.of();
+        // El índice propone y la base de datos decide: cada identificador se revalida con los filtros
+        // reales, así que una publicación vendida, sin pagar o archivada no aparece aunque el índice la tenga.
+        Map<Long, Float> puntajes = new HashMap<>();
+        for (CoincidenciaBusqueda coincidencia : coincidencias) puntajes.put(coincidencia.id(), coincidencia.puntaje());
+        List<Long> ids = coincidencias.stream().map(CoincidenciaBusqueda::id).toList();
+        List<Publicacion> encontradas = publicaciones.buscar(new FiltroPublicacion(null, categoria, min, max, estado,
+                EstadoPublicacion.DISPONIBLE, null, EstadoPago.APROBADO, ids));
+        // Mejor puntaje primero; ante empate, lo más reciente y luego el identificador mayor. El desempate
+        // es aquí y no en el índice porque Lucene, con puntajes iguales, ordena por orden de inserción.
+        return encontradas.stream()
+                .sorted(Comparator
+                        .comparingDouble((Publicacion p) -> -puntajes.getOrDefault(p.getId(), 0f))
+                        .thenComparing(Publicacion::getPublicadaEn, Comparator.reverseOrder())
+                        .thenComparing(Publicacion::getId, Comparator.reverseOrder()))
+                .toList();
     }
 
     @Override
@@ -133,6 +160,7 @@ public class PublicacionService implements PublicacionUseCase {
             if (fotos != null) gestionFotos.verificar(actor, fotos, anteriores);
             p.editar(c.titulo(), c.descripcion(), c.precio(), estado, categoria, fotos);
             Publicacion guardada = publicaciones.guardar(p);
+            buscador.indexar(guardada);
             if (fotos != null) gestionFotos.retirar(actor, anteriores, guardada.getFotos());
             return guardada;
         });
@@ -155,6 +183,7 @@ public class PublicacionService implements PublicacionUseCase {
             acceso.asegurarPuedeEliminar(p, actor);
             interesadosRepo.eliminarPorPublicacion(id);
             publicaciones.eliminar(id);
+            buscador.retirar(id);
             return null;
         });
     }

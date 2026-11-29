@@ -47,7 +47,8 @@ public class PublicacionRepositoryJpaAdapter implements PublicacionRepositoryPor
     public List<Publicacion> buscar(FiltroPublicacion f) {
         String patron = f.texto() == null ? null : "%" + escaparLike(f.texto()) + "%";
         return jpa.buscar(patron, f.categoria(), f.precioMin(), f.precioMax(), f.estadoArticulo(), f.estado(),
-                f.vendedor(), f.estadoPago()).stream().map(PublicacionJpaEntity::aDominio).toList();
+                f.vendedor(), f.estadoPago(), f.ids().isEmpty() ? null : f.ids()).stream()
+                .map(PublicacionJpaEntity::aDominio).toList();
     }
 
     @Override

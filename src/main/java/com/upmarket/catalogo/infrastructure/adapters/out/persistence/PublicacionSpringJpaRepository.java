@@ -22,6 +22,7 @@ public interface PublicacionSpringJpaRepository extends JpaRepository<Publicacio
     @Query("""
             SELECT p FROM PublicacionJpaEntity p
             WHERE (:patronTexto IS NULL OR p.textoBusqueda LIKE :patronTexto ESCAPE '\\')
+              AND (:ids IS NULL OR p.id IN :ids)
               AND (:categoria IS NULL OR p.categoria = :categoria)
               AND (:precioMin IS NULL OR p.precio >= :precioMin)
               AND (:precioMax IS NULL OR p.precio <= :precioMax)
@@ -40,7 +41,8 @@ public interface PublicacionSpringJpaRepository extends JpaRepository<Publicacio
             @Param("estadoArticulo") EstadoArticulo estadoArticulo,
             @Param("estado") EstadoPublicacion estado,
             @Param("vendedor") String vendedor,
-            @Param("estadoPago") EstadoPago estadoPago);
+            @Param("estadoPago") EstadoPago estadoPago,
+            @Param("ids") List<Long> ids);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE PublicacionJpaEntity p SET p.vistas = p.vistas + 1 WHERE p.id = :id")

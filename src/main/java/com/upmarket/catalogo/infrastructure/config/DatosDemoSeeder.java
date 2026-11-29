@@ -34,11 +34,14 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Component
 @Profile("demo")
 @ConditionalOnProperty(prefix = "upmarket.seed", name = "enabled", havingValue = "true")
+@Order(Ordered.HIGHEST_PRECEDENCE)   // Siembra antes de que el índice de búsqueda se reconstruya.
 public class DatosDemoSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DatosDemoSeeder.class);

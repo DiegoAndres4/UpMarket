@@ -48,6 +48,7 @@ public class PublicacionRepositoryEnMemoria implements PublicacionRepositoryPort
                 continue;
             }
             if ((f.texto() == null || p.textoBusqueda().contains(f.texto()))
+                    && (f.ids().isEmpty() || f.ids().contains(p.getId()))
                     && (f.categoria() == null || f.categoria().equals(p.getCategoria()))
                     && (f.precioMin() == null || p.getPrecio().compareTo(f.precioMin()) >= 0)
                     && (f.precioMax() == null || p.getPrecio().compareTo(f.precioMax()) <= 0)

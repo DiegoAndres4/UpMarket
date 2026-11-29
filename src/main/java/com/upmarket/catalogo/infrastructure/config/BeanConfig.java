@@ -7,6 +7,7 @@ import com.upmarket.catalogo.application.port.in.admin.DocumentosUseCase;
 import com.upmarket.catalogo.application.port.out.*;
 import com.upmarket.catalogo.application.service.*;
 import com.upmarket.catalogo.domain.service.PoliticaAcceso;
+import com.upmarket.catalogo.infrastructure.adapters.out.busqueda.BuscadorLuceneAdapter;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.ClientePaypal;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.ClientePaypalHttp;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.PasarelaPaypal;
@@ -23,6 +24,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -108,13 +111,33 @@ public class BeanConfig {
         return new CategoriaService(categorias, publicaciones, transaccion, acceso);
     }
 
+    /**
+     * Índice de búsqueda en memoria. Es derivado: se reconstruye al arrancar y se mantiene al día en
+     * cada publicación, edición y borrado. Si el proceso muere, no se pierde nada: se rehace.
+     */
+    @Bean
+    BuscadorPublicacionPort buscadorPublicacion() {
+        return new BuscadorLuceneAdapter();
+    }
+
+    /**
+     * Reconstruye el índice al final del arranque, cuando ya corrieron los demás {@link ApplicationRunner}
+     * (el seed incluido), para que el índice refleje exactamente lo que hay en la base de datos.
+     */
+    @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE)
+    ApplicationRunner reindexarBusqueda(BuscadorPublicacionPort buscador, PublicacionRepositoryPort publicaciones) {
+        return argumentos -> buscador.reindexar(publicaciones.buscar(
+                new FiltroPublicacion(null, null, null, null, null, null, null, null)));
+    }
+
     @Bean
     PublicacionService publicacionService(PublicacionRepositoryPort publicaciones, CategoriaRepositoryPort categorias,
                                           TransaccionPort transaccion, Clock reloj, PoliticaAcceso acceso,
                                           GestionFotosPort gestionFotos, InteresRepositoryPort interesados,
-                                          PerfilContactoPort perfilesContacto) {
+                                          PerfilContactoPort perfilesContacto, BuscadorPublicacionPort buscador) {
         return new PublicacionService(publicaciones, categorias, transaccion, reloj, acceso, gestionFotos,
-                interesados, perfilesContacto);
+                interesados, perfilesContacto, buscador);
     }
 
     @Bean
