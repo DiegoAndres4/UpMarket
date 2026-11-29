@@ -1004,3 +1004,6 @@ body.filtros-abiertos{overflow:hidden}
 .perfil-menu__item.boton-tema:hover{background:var(--surface-2)}
 .perfil-menu__item.boton-tema svg{width:16px;height:16px}
 .perfil-menu__tema{margin-top:4px;border-top:1px solid var(--border);border-radius:0 0 var(--radius-control) var(--radius-control)}
+
+/* Hueco de Mensajes en la barra: pegado a la izquierda del círculo de cuenta. */
+#nav-mensajes{display:flex;align-items:center;flex:none}

@@ -326,6 +326,14 @@ function abrirMenu() {
  * opciones. Se comporta como el menú móvil: Escape cierra y devuelve el foco, un clic fuera cierra,
  * y las flechas recorren las opciones.
  */
+/** Icono de Mensajes de la barra: va justo a la izquierda del círculo de cuenta. */
+function enlaceMensajes(ruta) {
+  return h('a', {
+    href: '#/mensajes', title: 'Mensajes', 'aria-label': 'Mensajes',
+    class: 'nav-icono' + (ruta === '#/mensajes' ? ' activo' : ''),
+  }, iconoMensajes(), h('span', { class: 'sr-only' }, 'Mensajes'));
+}
+
 function menuPerfil(nombre, esAdmin, ruta) {
   const panel = h('div', { class: 'perfil-menu__panel', hidden: true });
   const item = (href, texto, icono) => h('a', {
@@ -401,6 +409,7 @@ function pintarNav() {
   if (!s) {
     // Sin sesión no hay menú de cuenta: el hueco junto al menú móvil lo ocupa el cambio de tema.
     zonaPerfil.replaceChildren(botonTema());
+    document.getElementById('nav-mensajes').replaceChildren();
     actualizarBotonesTema();
     nav.hidden = false;
     nav.replaceChildren(
@@ -415,15 +424,14 @@ function pintarNav() {
   const enlace = (href, texto, clase) => h('a', { href, class: (ruta === href ? 'activo ' : '') + (clase || '') }, texto);
   const nombre = perfilActual ? perfilActual.nombre : nombreCorto(s.usuario);
   // El círculo de la foto va junto al botón de tema; las opciones se despliegan al pulsarlo.
+  const zonaMensajes = document.getElementById('nav-mensajes');
+  if (s.esAdmin) zonaMensajes.replaceChildren();
+  else zonaMensajes.replaceChildren(enlaceMensajes(ruta));
   zonaPerfil.replaceChildren(menuPerfil(nombre, s.esAdmin, ruta));
   actualizarBotonesTema();
   nav.replaceChildren(...[
     enlace('#/', 'Catálogo'),
     s.esAdmin ? null : enlace('#/publicar', 'Publicar', 'cta'),
-    s.esAdmin ? null : h('a', {
-      href: '#/mensajes', title: 'Mensajes', 'aria-label': 'Mensajes',
-      class: 'nav-icono' + (ruta === '#/mensajes' ? ' activo' : ''),
-    }, iconoMensajes(), h('span', { class: 'sr-only' }, 'Mensajes')),
     s.esAdmin ? h('a', { href: '/admin/' }, 'Admin') : null].filter(Boolean));
 
   const filaPanel = (href, texto) => h('a', {
