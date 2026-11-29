@@ -149,7 +149,7 @@ nav .cta:hover{background:var(--primary-hover)}
 .menu[aria-expanded="true"] .icono-menu{display:none}
 .menu[aria-expanded="true"] .icono-cerrar{display:block}
 .barra__fin{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;flex-wrap:nowrap;min-width:0}
-.barra__acciones{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.barra__acciones{display:flex;align-items:center;gap:8px;flex:none}
 .boton-tema{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:none;border:1px solid var(--border-strong);border-radius:var(--radius-control);color:var(--text);cursor:pointer;flex:none}
 .boton-tema:hover{background:var(--surface-2)}
 .boton-tema svg{width:20px;height:20px;display:block}
@@ -1019,7 +1019,13 @@ body.filtros-abiertos{overflow:hidden}
 .buscar-campo__lupa:hover{background:var(--surface-2);color:var(--text)}
 .buscar-campo__lupa:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* Bajo 960px la navegación ya no cabe en la barra: la búsqueda vive en el panel móvil. */
-@media(max-width:959px){#buscar-nav{display:none}}
+@media(max-width:959px){#buscar-nav,#categorias-nav{display:none}}
 .menu-panel__interior .buscar-form{margin-bottom:8px}
 /* El panel estira enlaces y botones a 52px; la lupa mantiene su tamaño de icono. */
 .menu-panel .buscar-campo__lupa{width:32px;min-height:32px;padding:0}
+
+/* Categorías junto al buscador: botón de texto con su desplegable. */
+#categorias-nav{display:flex;flex:none}
+.categorias-menu__boton{width:auto;height:40px;padding:0 12px;gap:8px;border-radius:var(--radius-control);background:none;font:inherit;font-size:var(--text-sm);font-weight:600;white-space:nowrap}
+.categorias-menu__panel{left:0;right:auto;min-width:240px;max-height:60vh;overflow:auto}
+.categorias-menu__nota{margin:0;padding:10px 12px}

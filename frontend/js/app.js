@@ -472,6 +472,9 @@ function menuPerfil(nombre, esAdmin, ruta) {
 function pintarNav() {
   cerrarMenu(false);
   if (cerrarPerfilActivo) { cerrarPerfilActivo(); cerrarPerfilActivo = null; }
+  if (cerrarCategoriasActivo) { cerrarCategoriasActivo(); cerrarCategoriasActivo = null; }
+  const categoriaEnUrl = partesHash(location.hash || '#/').parametros.get('categoria') || '';
+  document.getElementById('categorias-nav').replaceChildren(menuCategorias(categoriaEnUrl));
   const s = leerSesion();
   const nav = document.getElementById('nav');
   const ruta = (location.hash || '#/').split('?')[0];
@@ -529,6 +532,80 @@ function pintarNav() {
     h('button', { class: 'menu-panel__salir', type: 'button', onclick: cerrarSesion }, 'Salir'),
   ];
   menuPanel.replaceChildren(h('div', { class: 'menu-panel__interior' }, filas));
+}
+
+/* ---------- categorías en el encabezado ----------
+   Desplegable junto al buscador. Cada opción deja la categoría en la URL, igual que los chips del
+   catálogo: no hay estado nuevo, solo el enlace. */
+let cerrarCategoriasActivo = null;
+let categoriasPedidas = null;   // se piden una vez por carga de página
+
+function menuCategorias(categoriaActiva) {
+  const panel = h('div', { class: 'perfil-menu__panel categorias-menu__panel', hidden: true });
+  const boton = h('button', { type: 'button',
+    class: 'perfil-menu__boton categorias-menu__boton',
+    'aria-haspopup': 'menu', 'aria-expanded': 'false',
+    onclick: () => (panel.hidden ? abrir() : cerrar(true)) },
+    h('span', {}, 'Categorías'), iconoSvg('M6 9l6 6 6-6', 16));
+  const contenedor = h('div', { class: 'perfil-menu categorias-menu' }, boton, panel);
+
+  const item = (etiqueta, valor) => h('a', {
+    href: valor ? '#/?categoria=' + encodeURIComponent(valor) : '#/',
+    role: 'menuitem', tabindex: '-1',
+    class: 'perfil-menu__item' + (categoriaActiva === valor && valor ? ' activo' : '') },
+    h('span', {}, etiqueta));
+
+  function pintarCategorias(lista) {
+    panel.replaceChildren(item('Todas las categorías', ''),
+      ...lista.map((c) => item(c.nombre, c.nombre)));
+  }
+
+  async function cargar() {
+    if (categoriasPedidas) { pintarCategorias(categoriasPedidas); return; }
+    panel.replaceChildren(h('p', { class: 'meta categorias-menu__nota' }, 'Cargando categorías…'));
+    try {
+      categoriasPedidas = await api('GET', '/api/categorias');
+    } catch {
+      panel.replaceChildren(h('p', { class: 'meta categorias-menu__nota' }, 'No se pudieron cargar las categorías.'));
+      return;
+    }
+    pintarCategorias(categoriasPedidas);
+  }
+
+  const fuera = (ev) => { if (!contenedor.contains(ev.target)) cerrar(false); };
+  const teclado = (ev) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); cerrar(true); return; }
+    if (ev.key === 'Tab') { cerrar(false); return; }
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    const destinos = Array.from(panel.querySelectorAll('[role="menuitem"]'));
+    if (!destinos.length) return;
+    ev.preventDefault();
+    const i = destinos.indexOf(document.activeElement);
+    const siguiente = ev.key === 'ArrowDown' ? (i + 1) % destinos.length
+      : (i <= 0 ? destinos.length - 1 : i - 1);
+    destinos[siguiente].focus();
+  };
+  function abrir() {
+    panel.hidden = false;
+    boton.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', fuera, true);
+    document.addEventListener('keydown', teclado);
+    cerrarCategoriasActivo = () => cerrar(false);
+    cargar().then(() => {
+      const primero = panel.querySelector('[role="menuitem"]');
+      if (primero && !panel.hidden) primero.focus();
+    });
+  }
+  function cerrar(devolverFoco) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    boton.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', fuera, true);
+    document.removeEventListener('keydown', teclado);
+    cerrarCategoriasActivo = null;
+    if (devolverFoco) boton.focus();
+  }
+  return contenedor;
 }
 
 /* ---------- pie de página ----------
