@@ -86,3 +86,11 @@ export type Contacto = {
   whatsapp?: string | null
   correo?: string | null
 }
+
+export type Interesado = {
+  nombre?: string | null
+  telefono?: string | null
+  interesId: number
+  ultimaVez: string
+  veces: number
+}

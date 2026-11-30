@@ -4,6 +4,7 @@ import ConfirmaCorreo from './pages/ConfirmaCorreo'
 import Detalle from './pages/Detalle'
 import Formulario from './pages/Formulario'
 import Inicio from './pages/Inicio'
+import Interesados from './pages/Interesados'
 import Login from './pages/Login'
 import MisPublicaciones from './pages/MisPublicaciones'
 import Pago from './pages/Pago'
@@ -32,7 +33,7 @@ export default function App() {
           <Route path="editar/:id" element={<Formulario />} />
           <Route path="pagar/:id" element={<Pago />} />
           <Route path="vendedor/:usuario" element={<Vendedor />} />
-          <Route path="interesados/:id" element={<Pendiente titulo="Personas interesadas" />} />
+          <Route path="interesados/:id" element={<Interesados />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
