@@ -1039,3 +1039,27 @@ body.filtros-abiertos{overflow:hidden}
   :root:not([data-tema="claro"]) nav .cta:hover{background:#E0A600}
   :root:not([data-tema="claro"]) .menu-panel .menu-panel__cta:hover{background:#E0A600;color:var(--on-primary)}
 }
+
+/* Mensajería estilo WhatsApp: personas a la izquierda, conversación a la derecha. */
+.mensajes-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.mensajes-lista{display:flex;flex-direction:column;max-height:70vh;border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);overflow:hidden}
+.mensajes-lista__cab{padding:12px 14px;border-bottom:1px solid var(--border)}
+.mensajes-lista__cab h1{margin:0;font-size:var(--text-lg)}
+.mensajes-lista__nota{padding:12px 14px;margin:0}
+.mensajes-lista__items{list-style:none;margin:0;padding:8px;display:grid;gap:6px;overflow-y:auto}
+.mensajes-lista__items .chat-fila{background:var(--bg)}
+.mensajes-lista__items .chat-fila:hover{background:var(--surface-2)}
+.mensajes-lista__items .chat-fila--activo{background:var(--surface-2);border-color:var(--border-strong);box-shadow:inset 3px 0 0 var(--accent)}
+.mensajes-hilo{min-width:0}
+.mensajes-hilo__cab{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.mensajes-hilo__cab h2{margin:0;font-size:var(--text-lg)}
+.mensajes-volver{display:none;font-size:1.4rem;line-height:1;text-decoration:none;color:var(--text)}
+.mensajes-vacio{min-height:320px;display:grid;place-content:center;text-align:center;color:var(--text-muted);border:1px dashed var(--border-strong);border-radius:var(--radius-panel);padding:24px}
+.mensajes-vacio p{margin:0}
+@media(max-width:900px){
+  .mensajes-app{grid-template-columns:1fr}
+  .mensajes-app[data-activo="true"] .mensajes-lista{display:none}
+  .mensajes-app[data-activo="false"] .mensajes-hilo{display:none}
+  .mensajes-volver{display:inline}
+  .mensajes-lista{max-height:none}
+}

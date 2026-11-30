@@ -1,12 +1,11 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import ConfirmaCorreo from './pages/ConfirmaCorreo'
+import Conversaciones from './pages/Conversaciones'
 import Detalle from './pages/Detalle'
 import Formulario from './pages/Formulario'
-import Hilo from './pages/Hilo'
 import Inicio from './pages/Inicio'
 import Interesados from './pages/Interesados'
-import Mensajes from './pages/Mensajes'
 import Login from './pages/Login'
 import MisPublicaciones from './pages/MisPublicaciones'
 import Pago from './pages/Pago'
@@ -29,8 +28,8 @@ export default function App() {
           <Route path="publicar" element={<Formulario />} />
           <Route path="mias" element={<MisPublicaciones />} />
           <Route path="perfil" element={<Perfil />} />
-          <Route path="mensajes" element={<Mensajes />} />
-          <Route path="mensajes/:id" element={<Hilo />} />
+          <Route path="mensajes" element={<Conversaciones />} />
+          <Route path="mensajes/:id" element={<Conversaciones />} />
           <Route path="p/:id" element={<Detalle />} />
           <Route path="editar/:id" element={<Formulario />} />
           <Route path="pagar/:id" element={<Pago />} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation, useParams } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Boton } from '../components/acceso'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
@@ -8,13 +8,11 @@ import type { Chat, Mensaje } from '../lib/tipos'
 
 const INTERVALO_MENSAJES = 4000
 
-/** Hilo de una conversación (`#/mensajes/:id`) con sondeo cada 4 s. Portado de `vistaHilo`. */
-export default function Hilo() {
-  const { id } = useParams()
+/** Conversación embebida en el panel derecho (lista a la izquierda, mensajes a la derecha). */
+export default function Hilo({ conversacionId }: { conversacionId: string }) {
   const location = useLocation()
   const [sesion] = useState(() => leerSesion())
   const [titulo, setTitulo] = useState('Conversación')
-  const [contexto, setContexto] = useState('')
   const [mensajes, setMensajes] = useState<Mensaje[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -29,27 +27,24 @@ export default function Hilo() {
   }, [sesion])
 
   useEffect(() => {
-    if (!sesion || !id) return
+    if (!sesion) return
     let vivo = true
     let cargado = false
 
     const marcarLeido = () => {
-      api('POST', `/api/conversaciones/${id}/leido`).catch(() => {
+      api('POST', `/api/conversaciones/${conversacionId}/leido`).catch(() => {
         /* se reintenta en el siguiente ciclo */
       })
     }
 
     Promise.all([
       api<Chat[]>('GET', '/api/conversaciones'),
-      api<Mensaje[]>('GET', `/api/conversaciones/${id}/mensajes?desde=0`),
+      api<Mensaje[]>('GET', `/api/conversaciones/${conversacionId}/mensajes?desde=0`),
     ])
       .then(([chats, msgs]) => {
         if (!vivo) return
-        const conversacion = chats.find((c) => String(c.id) === String(id))
-        if (conversacion) {
-          setContexto('Chat interno')
-          setTitulo(conversacion.interlocutor)
-        }
+        const conversacion = chats.find((c) => String(c.id) === String(conversacionId))
+        if (conversacion) setTitulo(conversacion.interlocutor)
         setMensajes(msgs)
         msgs.forEach((m) => {
           if (m.id > ultimoVisto.current) ultimoVisto.current = m.id
@@ -65,12 +60,12 @@ export default function Hilo() {
       })
 
     // Solo lo posterior al último id visto: el sondeo no vuelve a pedir el hilo entero.
-    const interval = window.setInterval(async () => {
+    const intervalo = window.setInterval(async () => {
       if (!cargado) return
       try {
         const nuevos = await api<Mensaje[]>(
           'GET',
-          `/api/conversaciones/${id}/mensajes?desde=${ultimoVisto.current}`,
+          `/api/conversaciones/${conversacionId}/mensajes?desde=${ultimoVisto.current}`,
         )
         if (!vivo || !nuevos.length) return
         setMensajes((prev) => {
@@ -88,9 +83,9 @@ export default function Hilo() {
 
     return () => {
       vivo = false
-      window.clearInterval(interval)
+      window.clearInterval(intervalo)
     }
-  }, [id, sesion])
+  }, [conversacionId, sesion])
 
   // Autoscroll al final cuando llegan mensajes.
   useEffect(() => {
@@ -109,7 +104,9 @@ export default function Hilo() {
     if (!texto) return // el vacío no se envía
     setEnviando(true)
     try {
-      const m = await api<Mensaje>('POST', `/api/conversaciones/${id}/mensajes`, { cuerpo: texto })
+      const m = await api<Mensaje>('POST', `/api/conversaciones/${conversacionId}/mensajes`, {
+        cuerpo: texto,
+      })
       setMensajes((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]))
       if (m.id > ultimoVisto.current) ultimoVisto.current = m.id
       setCuerpo('')
@@ -125,19 +122,14 @@ export default function Hilo() {
 
   return (
     <>
-      <a className="volver" href="#/mensajes">
-        ← Volver a mensajes
-      </a>
-      <header className="detalle-cab">
-        <div className="detalle-cab__texto">
-          <h1 className="detalle-titulo" tabIndex={-1}>
-            {titulo}
-          </h1>
-          <p className="sub">{contexto}</p>
-        </div>
+      <header className="mensajes-hilo__cab">
+        <a className="volver mensajes-volver" href="#/mensajes" aria-label="Volver a conversaciones">
+          ←
+        </a>
+        <h2>{titulo}</h2>
       </header>
 
-      <section className="panel hilo-pagina" aria-label="Conversación">
+      <section className="panel hilo-pagina" aria-label={'Conversación con ' + titulo}>
         <div className="hilo" role="log" aria-live="polite" aria-busy={cargando} ref={listaRef}>
           {error ? (
             <p className="meta">{error}</p>
