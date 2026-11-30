@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { fecha } from '../lib/formato'
-import { enlaceWhatsApp, formatoCel } from '../lib/telefono'
+import { formatoCel } from '../lib/telefono'
 import type { Interesado, PublicacionDetalle } from '../lib/tipos'
 
 /** Personas interesadas de una publicación (`#/interesados/:id`, solo su autor). */
@@ -97,18 +97,6 @@ export default function Interesados() {
               const telefono = persona.telefono
                 ? '+57 ' + formatoCel(persona.telefono)
                 : 'Sin celular registrado'
-              const url = new URL(
-                '#/p/' + id,
-                window.location.origin + window.location.pathname,
-              ).href
-              const mensaje = encodeURIComponent(
-                'Hola ' +
-                  nombre +
-                  ', vi que te interesó mi publicación «' +
-                  (publicacion?.titulo || '') +
-                  '» en UPMarket.\n' +
-                  url,
-              )
               return (
                 <li className="interesado" key={persona.interesId}>
                   <div className="interesado__datos">
@@ -125,16 +113,6 @@ export default function Interesados() {
                         : ' · 1 solicitud'}
                     </span>
                   </div>
-                  {persona.telefono && (
-                    <a
-                      className="btn sec"
-                      href={enlaceWhatsApp(persona.telefono) + '?text=' + mensaje}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      Contactar
-                    </a>
-                  )}
                   <button
                     className="btn"
                     type="button"
