@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorApi } from '../lib/api'
 import { guardarCorreoPendiente, iniciarSesion } from '../lib/sesion'
 import { esUsuarioLogin } from '../lib/telefono'
+import { useTransicionAcceso } from '../lib/transicionAcceso'
 import { Boton, CampoClave, PanelMarca, VolverInicio } from '../components/acceso'
 
 export default function Login() {
@@ -11,6 +12,8 @@ export default function Login() {
   const [cargando, setCargando] = useState(false)
   const correoRef = useRef<HTMLInputElement>(null)
   const claveRef = useRef<HTMLInputElement>(null)
+  const tarjetaRef = useRef<HTMLDivElement>(null)
+  useTransicionAcceso(tarjetaRef)
 
   useEffect(() => {
     if (window.matchMedia('(pointer:fine)').matches) correoRef.current?.focus()
@@ -57,7 +60,7 @@ export default function Login() {
   }
 
   return (
-    <div className="acceso acceso--login">
+    <div className="acceso acceso--login" ref={tarjetaRef}>
       <PanelMarca />
       <form className="acceso__form" noValidate onSubmit={enviar}>
         <VolverInicio />

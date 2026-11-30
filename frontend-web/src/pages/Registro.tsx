@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent, type RefObject } from 'react'
 import { api, CLAVE_PERFIL_PENDIENTE, ErrorApi } from '../lib/api'
 import { guardarCorreoPendiente, marcarCorreoRecienEnviado } from '../lib/sesion'
 import { esCelularCO, esCorreo, MSG_CEL, soloDigitos, telParaApi } from '../lib/telefono'
+import { useTransicionAcceso } from '../lib/transicionAcceso'
 import { Boton, CampoCelular, CampoClave, PanelMarca, VolverInicio } from '../components/acceso'
 
 type Errores = { nombre?: string; correo?: string; clave?: string; clave2?: string; tel?: string }
@@ -29,6 +30,8 @@ export default function Registro() {
   const claveRef = useRef<HTMLInputElement>(null)
   const clave2Ref = useRef<HTMLInputElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
+  const tarjetaRef = useRef<HTMLDivElement>(null)
+  useTransicionAcceso(tarjetaRef)
 
   const limpiar = (campo: keyof Errores) =>
     setErrores((prev) => (prev[campo] ? { ...prev, [campo]: undefined } : prev))
@@ -113,7 +116,7 @@ export default function Registro() {
   }
 
   return (
-    <div className="acceso acceso--registro">
+    <div className="acceso acceso--registro" ref={tarjetaRef}>
       <PanelMarca />
       <form className="acceso__form" noValidate onSubmit={enviar}>
         <VolverInicio />
