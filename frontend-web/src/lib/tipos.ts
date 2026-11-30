@@ -40,3 +40,34 @@ export type PublicacionCartelera = {
   estadoArticulo: EstadoArticulo
   fotoUrl?: string | null
 }
+
+/** Detalle (`GET /api/publicaciones/:id`). */
+export type PublicacionDetalle = PublicacionResumen & {
+  descripcion: string
+  fotos: { url: string }[]
+}
+
+export type PerfilPublico = {
+  usuario?: string
+  nombre?: string | null
+  fotoUrl?: string | null
+}
+
+export type Resena = {
+  autor: string
+  autorNombre?: string
+  estrellas: number
+  comentario: string
+  creadaEn: string
+}
+
+export type DatosResenas = {
+  promedio: number
+  total: number
+  resenas: Resena[]
+}
+
+export type Contacto = {
+  whatsapp?: string | null
+  correo?: string | null
+}
