@@ -4,9 +4,11 @@ import { useLocation } from 'react-router-dom'
 import { leerSesion } from '../lib/api'
 import { cerrarSesion } from '../lib/sesion'
 import { alternarTema, useTema } from '../lib/tema'
+import { Busqueda } from './Busqueda'
+import { CategoriasMenu } from './CategoriasMenu'
 
 export function Header() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const sesion = leerSesion()
   const tema = useTema()
   const oscuro = tema === 'oscuro'
@@ -25,10 +27,10 @@ export function Header() {
     return () => window.removeEventListener('resize', medir)
   }, [])
 
-  // Cerrar el menú al navegar.
+  // Cerrar el menú al navegar (incluido un cambio de búsqueda con la misma ruta).
   useEffect(() => {
     setAbierto(false)
-  }, [pathname])
+  }, [pathname, search])
 
   useEffect(() => {
     document.body.classList.toggle('menu-abierto', abierto)
@@ -50,6 +52,16 @@ export function Header() {
         <a className="marca" href="#/">
           UP<span>Market</span>
         </a>
+        {sesion && (
+          <>
+            <div id="buscar-nav">
+              <Busqueda sufijo="nav" />
+            </div>
+            <div id="categorias-nav">
+              <CategoriasMenu />
+            </div>
+          </>
+        )}
         <div className="barra__fin">
           <nav id="nav" aria-label="Principal">
             {sesion ? (
@@ -118,6 +130,7 @@ export function Header() {
         hidden={!abierto}
       >
         <div className="menu-panel__interior">
+          <Busqueda sufijo="movil" />
           {sesion ? (
             <>
               <a href="#/publicar" className="menu-panel__cta">

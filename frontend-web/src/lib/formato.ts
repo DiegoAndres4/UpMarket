@@ -21,3 +21,7 @@ export const fecha = (iso: string): string => FECHA.format(new Date(iso))
 export const fechaCorta = (iso: string): string => FECHA_CORTA.format(new Date(iso))
 
 export const numero = (valor: number): string => NUMERO.format(valor)
+
+/** «1 vista» / «N vistas» como en la cartelera. */
+export const vistasTexto = (n: number): string =>
+  Number(n) + (Number(n) === 1 ? ' vista' : ' vistas')

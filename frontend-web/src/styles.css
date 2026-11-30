@@ -1025,3 +1025,9 @@ body.filtros-abiertos{overflow:hidden}
 .categorias-menu__boton{width:auto;height:40px;padding:0 12px;gap:8px;border-radius:var(--radius-control);background:none;font:inherit;font-size:var(--text-sm);font-weight:600;white-space:nowrap}
 .categorias-menu__panel{left:0;right:auto;min-width:240px;max-height:60vh;overflow:auto}
 .categorias-menu__nota{margin:0;padding:10px 12px}
+
+/* Botón del desplegable de categorías del encabezado (texto, no solo icono). */
+.categorias-menu__boton{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:0;border-radius:var(--radius-control);background:none;color:var(--text);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
+.categorias-menu__boton:hover,.categorias-menu__boton[aria-expanded="true"]{background:var(--surface-2)}
+.categorias-menu__panel{min-width:220px}
+.categorias-menu__nota{padding:6px 10px;margin:0}

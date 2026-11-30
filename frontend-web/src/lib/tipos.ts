@@ -1,4 +1,13 @@
-/** Tipos compartidos del sitio público. Se amplían a medida que se migran las vistas. */
+/** Tipos de publicación usados por cartelera y catálogo. */
+
+export type EstadoPublicacion = 'DISPONIBLE' | 'VENDIDA'
+export type EstadoArticulo = 'NUEVO' | 'USADO'
+export type EstadoPago = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+
+export type Categoria = {
+  id: number
+  nombre: string
+}
 
 export type Pagina<T> = {
   contenido: T[]
@@ -7,16 +16,27 @@ export type Pagina<T> = {
   total: number
 }
 
-export type Categoria = {
+/** Item del catálogo (`GET /api/publicaciones`). */
+export type PublicacionResumen = {
   id: number
-  nombre: string
+  titulo: string
+  precio: number
+  categoria: string
+  vendedor: string
+  estadoPublicacion: EstadoPublicacion
+  estadoArticulo: EstadoArticulo
+  vistas?: number
+  publicadaEn: string
+  fotos?: { url: string }[]
+  estadoPago?: EstadoPago
 }
 
-export type Perfil = {
-  usuario: string
-  nombre: string
-  telefono: string | null
-  fotoUrl: string | null
+/** Item de la cartelera pública (`GET /api/publico/cartelera`). */
+export type PublicacionCartelera = {
+  id: number
+  titulo: string
+  precio: number
+  categoria: string
+  estadoArticulo: EstadoArticulo
+  fotoUrl?: string | null
 }
-
-export type EstadoPublicacion = 'DISPONIBLE' | 'VENDIDA'
