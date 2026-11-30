@@ -967,9 +967,10 @@ body.filtros-abiertos{overflow:hidden}
 .burbuja--mia{background:var(--accent-soft);justify-self:end}
 .burbuja__texto{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .burbuja__meta{margin:4px 0 0;font-size:var(--text-xs);color:var(--text-muted)}
-.hilo__form{display:grid;gap:8px}
-.hilo__campo{min-height:72px;resize:vertical}
-.hilo__form .btn{justify-self:end}
+.hilo__form{display:flex;align-items:flex-end;gap:8px}
+.hilo__campo{flex:1;min-height:44px;height:44px;max-height:120px;padding:10px 12px;resize:none;overflow-y:auto;line-height:1.4}
+.hilo__enviar{flex:none;width:44px;min-width:44px;height:44px;padding:0;border-radius:var(--radius-control)}
+.hilo__enviar svg{display:block}
 
 /* Mensajes en el encabezado: icono con área táctil cómoda y etiqueta solo para lectores. */
 /* Ajuste por la regla global a{color:var(--accent-text)}: este enlace es un icono, no un

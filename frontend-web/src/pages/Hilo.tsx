@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Boton } from '../components/acceso'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { fecha } from '../lib/formato'
@@ -152,7 +151,7 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
         <form className="hilo__form" onSubmit={enviar}>
           <textarea
             className="hilo__campo"
-            rows={2}
+            rows={1}
             maxLength={2000}
             placeholder="Escribe tu mensaje…"
             aria-label="Mensaje"
@@ -160,9 +159,32 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
             onChange={(e) => setCuerpo(e.target.value)}
             ref={campoRef}
           />
-          <Boton type="submit" cargando={enviando} etiquetaCargando="Enviando…">
-            Enviar
-          </Boton>
+          <button
+            type="submit"
+            className="btn hilo__enviar"
+            aria-label="Enviar mensaje"
+            aria-busy={enviando}
+            disabled={enviando || !cuerpo.trim()}
+          >
+            {enviando ? (
+              <span className="spinner" aria-hidden="true" />
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 2 11 13" />
+                <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+              </svg>
+            )}
+          </button>
         </form>
       </section>
     </>
