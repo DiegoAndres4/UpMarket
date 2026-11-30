@@ -104,10 +104,9 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
     if (sugerencia) setCuerpo(sugerencia)
   }, [location.key])
 
-  async function enviar(ev: FormEvent) {
-    ev.preventDefault()
+  async function enviarMensaje() {
     const texto = cuerpo.trim()
-    if (!texto) return // el vacío no se envía
+    if (!texto || enviando) return // el vacío no se envía
     setEnviando(true)
     try {
       const m = await api<Mensaje>('POST', `/api/conversaciones/${conversacionId}/mensajes`, {
@@ -122,6 +121,11 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
     } finally {
       setEnviando(false)
     }
+  }
+
+  function enviar(ev: FormEvent) {
+    ev.preventDefault()
+    void enviarMensaje()
   }
 
   if (!sesion) return null
@@ -189,6 +193,13 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
             aria-label="Mensaje"
             value={cuerpo}
             onChange={(e) => setCuerpo(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter envía el mensaje; Shift+Enter inserta un salto de línea.
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                void enviarMensaje()
+              }
+            }}
             ref={campoRef}
           />
           <button
