@@ -73,3 +73,35 @@ test('login exitoso navega al catálogo', async ({ page }) => {
   await page.getByRole('button', { name: 'Ingresar' }).click()
   await expect(page.getByRole('heading', { name: 'Catálogo' })).toBeVisible()
 })
+
+test('el registro rechaza un celular ya registrado', async ({ page }) => {
+  let registroLlamado = false
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/publico/telefono-disponible') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ disponible: false }),
+      })
+      return
+    }
+    if (url.pathname === '/api/auth/register') {
+      registroLlamado = true
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+      return
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  })
+
+  await page.goto('/#/registro')
+  await page.locator('#nombre').fill('Ana')
+  await page.locator('#correo').fill('ana@x.co')
+  await page.locator('#clave').fill('secret123')
+  await page.locator('#clave2').fill('secret123')
+  await page.locator('#tel').fill('3001234567')
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
+
+  await expect(page.getByText('Ese celular ya está registrado en otra cuenta.')).toBeVisible()
+  expect(registroLlamado).toBe(false)
+})

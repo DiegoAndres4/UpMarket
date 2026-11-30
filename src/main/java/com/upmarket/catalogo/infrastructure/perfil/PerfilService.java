@@ -8,6 +8,7 @@ import com.upmarket.catalogo.domain.model.Foto;
 import com.upmarket.catalogo.domain.model.TelefonoColombia;
 import com.upmarket.catalogo.infrastructure.storage.AlmacenFotosLocal;
 import java.time.Clock;
+import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,23 @@ public class PerfilService {
     @Transactional
     public Perfil obtener(String usuario) {
         return perfiles.findById(usuario).orElseGet(() -> perfiles.save(new Perfil(usuario, nombrePorDefecto(usuario))));
+    }
+
+    /**
+     * Indica si un celular está libre (para validarlo antes de crear la cuenta). Se comprueba en los
+     * formatos posibles (10 dígitos, con +57 y con 57), porque los perfiles guardan unos u otros.
+     */
+    @Transactional(readOnly = true)
+    public boolean telefonoDisponible(String telefono) {
+        String tel = TelefonoColombia.limpiar(telefono);
+        if (tel == null) {
+            return true;
+        }
+        String diez = tel.replaceFirst("^\\+?57", "");
+        if (!diez.matches("3\\d{9}")) {
+            return true; // formato inválido: lo valida el registro, aquí no hay nada que bloquear
+        }
+        return !perfiles.existsByTelefonoIn(List.of(diez, "+57" + diez, "57" + diez));
     }
 
     /** Lo que ve otro usuario: nombre y foto, nunca el celular. */

@@ -83,6 +83,26 @@ export default function Registro() {
       return
     }
 
+    // El celular es opcional, pero si se escribe debe estar libre antes de crear la cuenta.
+    const telLimpio = soloDigitos(tel)
+    if (telLimpio) {
+      setCargando(true)
+      try {
+        const { disponible } = await api<{ disponible: boolean }>(
+          'GET',
+          '/api/publico/telefono-disponible?telefono=' + encodeURIComponent(telLimpio),
+        )
+        if (!disponible) {
+          setErrores({ tel: 'Ese celular ya está registrado en otra cuenta.' })
+          setCargando(false)
+          return
+        }
+      } catch {
+        // Si la comprobación falla, continuamos: el backend vuelve a validar al guardar el perfil.
+      }
+      setCargando(false)
+    }
+
     setCargando(true)
     try {
       await api('POST', '/api/auth/register', { username: c, password: clave })
