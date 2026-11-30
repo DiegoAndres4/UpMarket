@@ -34,7 +34,9 @@ test('landing pública sin sesión', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'La cartelera de la sede.' })).toBeVisible()
   await expect(page.getByText('Libro de Cálculo')).toBeVisible()
   await expect(page.getByText('Portátil')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Libros' })).toBeVisible()
+  // El buscador y las categorías viven en el header (sin duplicar en la portada).
+  await expect(page.locator('#q-nav')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Categorías' })).toBeVisible()
 })
 
 test('login renderiza y oculta la barra', async ({ page }) => {

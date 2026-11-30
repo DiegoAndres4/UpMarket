@@ -1,59 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CarteleraAviso } from '../components/CarteleraAviso'
 import { api } from '../lib/api'
 import { irAIngreso } from '../lib/sesion'
 import type { PublicacionCartelera } from '../lib/tipos'
 
-function LupaCartelera() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={20}
-      height={20}
-      focusable="false"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth={2} />
-      <path
-        d="M16.5 16.5 21 21"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-/** Cartelera pública (`#/` sin sesión). Portada de `vistaLanding`. */
+/** Cartelera pública (`#/` sin sesión). El buscador y las categorías viven en el header. */
 export default function Landing() {
   const [params] = useSearchParams()
-  const navigate = useNavigate()
   const q = params.get('q') || ''
   const categoria = params.get('categoria') || ''
 
-  const [texto, setTexto] = useState(q)
-  const [categorias, setCategorias] = useState<string[]>([])
   const [avisos, setAvisos] = useState<PublicacionCartelera[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(false)
   const turno = useRef(0)
   const raizRef = useRef<HTMLDivElement>(null)
   const [refresco, setRefresco] = useState(0)
-
-  useEffect(() => {
-    if (document.activeElement?.id !== 'cartelera-texto') setTexto(q)
-  }, [q])
-
-  // Categorías para los chips (endpoint público: lista de nombres).
-  useEffect(() => {
-    api<string[]>('GET', '/api/publico/categorias')
-      .then((lista) => setCategorias(Array.isArray(lista) ? lista : []))
-      .catch(() => {
-        /* la cartelera sigue funcionando sin chips */
-      })
-  }, [])
 
   // Avisos según filtros aplicados (q, categoria) de la URL.
   useEffect(() => {
@@ -110,23 +73,6 @@ export default function Landing() {
     return ps.toString() ? '#/?' + ps.toString() : '#/'
   }
 
-  function buscar(ev: FormEvent) {
-    ev.preventDefault()
-    const limpio = texto.trim().slice(0, 80)
-    const ps = new URLSearchParams()
-    if (limpio) ps.set('q', limpio)
-    if (categoria) ps.set('categoria', categoria)
-    navigate(ps.toString() ? { pathname: '/', search: '?' + ps.toString() } : '/')
-  }
-
-  function elegirCategoria(valor: string) {
-    const ps = new URLSearchParams()
-    if (q) ps.set('q', q)
-    if (valor) ps.set('categoria', valor)
-    navigate(ps.toString() ? { pathname: '/', search: '?' + ps.toString() } : '/')
-  }
-
-  const opciones = ['Todo', ...categorias]
   const filtrando = Boolean(q || categoria)
   const cuenta = cargando
     ? 'Cargando avisos…'
@@ -143,49 +89,6 @@ export default function Landing() {
             Compra y vende entre estudiantes de la Universidad de Pamplona, sede Villa del Rosario.
             Cada aviso queda ordenado por categoría y no se pierde en el chat.
           </p>
-          <form className="cartelera-buscar" role="search" onSubmit={buscar}>
-            <label htmlFor="cartelera-texto">Buscar en la cartelera</label>
-            <div className="cartelera-buscar__fila">
-              <div className="buscar-campo">
-                <span className="cartelera-buscar__lupa" aria-hidden="true">
-                  <LupaCartelera />
-                </span>
-                <input
-                  id="cartelera-texto"
-                  type="search"
-                  maxLength={80}
-                  placeholder="Busca un libro, un portátil, unas arepas…"
-                  autoComplete="off"
-                  aria-describedby="cartelera-ayuda"
-                  value={texto}
-                  onChange={(e) => setTexto(e.target.value)}
-                />
-              </div>
-              <button className="btn" type="submit">
-                Buscar
-              </button>
-            </div>
-            <p className="cartelera-buscar__ayuda" id="cartelera-ayuda">
-              Puedes buscar por palabra y filtrar por categoría.
-            </p>
-          </form>
-          <div className="cartelera__chips" role="group" aria-label="Categorías de la cartelera">
-            {opciones.map((nombre) => {
-              const valor = nombre === 'Todo' ? '' : nombre
-              const activa = categoria === valor
-              return (
-                <button
-                  key={nombre}
-                  type="button"
-                  className="chip"
-                  aria-pressed={activa}
-                  onClick={() => elegirCategoria(valor)}
-                >
-                  {nombre}
-                </button>
-              )
-            })}
-          </div>
         </div>
       </section>
 
@@ -221,11 +124,7 @@ export default function Landing() {
             {!cargando && error && (
               <li className="cartelera__vacio cartelera__vacio--error">
                 <p>No pudimos cargar la cartelera.</p>
-                <button
-                  className="btn sec"
-                  type="button"
-                  onClick={() => setRefresco((v) => v + 1)}
-                >
+                <button className="btn sec" type="button" onClick={() => setRefresco((v) => v + 1)}>
                   Reintentar
                 </button>
               </li>

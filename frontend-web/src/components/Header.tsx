@@ -55,16 +55,12 @@ export function Header() {
         <a className="marca" href="#/">
           UP<span>Market</span>
         </a>
-        {sesion && (
-          <>
-            <div id="buscar-nav">
-              <Busqueda sufijo="nav" />
-            </div>
-            <div id="categorias-nav">
-              <CategoriasMenu />
-            </div>
-          </>
-        )}
+        <div id="buscar-nav">
+          <Busqueda sufijo="nav" />
+        </div>
+        <div id="categorias-nav">
+          <CategoriasMenu />
+        </div>
         <div className="barra__fin">
           <nav id="nav" aria-label="Principal">
             {sesion ? (
