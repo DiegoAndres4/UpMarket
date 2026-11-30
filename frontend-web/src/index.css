@@ -1,0 +1,4 @@
+/* Tailwind queda disponible para componentes nuevos. El sitio reutiliza `styles.css`
+ * (importado aparte en main.tsx), por eso aquí no se emite el preflight/base. */
+@tailwind components;
+@tailwind utilities;
