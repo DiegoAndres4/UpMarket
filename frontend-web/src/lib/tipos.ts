@@ -94,3 +94,20 @@ export type Interesado = {
   ultimaVez: string
   veces: number
 }
+
+export type Chat = {
+  id: number
+  interlocutor: string
+  tituloPublicacion: string
+  ultimoMensaje?: string | null
+  ultimaVez: string
+  sinLeer: number
+}
+
+export type Mensaje = {
+  id: number
+  cuerpo: string
+  enviadoEn: string
+  mio: boolean
+  leido: boolean
+}

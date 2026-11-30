@@ -6,6 +6,7 @@ import { cerrarSesion } from '../lib/sesion'
 import { alternarTema, useTema } from '../lib/tema'
 import { Busqueda } from './Busqueda'
 import { CategoriasMenu } from './CategoriasMenu'
+import { MensajesNav } from './MensajesNav'
 
 export function Header() {
   const { pathname, search } = useLocation()
@@ -72,9 +73,6 @@ export function Header() {
                 <a href="#/mias" className={activo('/mias')}>
                   Mis publicaciones
                 </a>
-                <a href="#/mensajes" className={activo('/mensajes')}>
-                  Mensajes
-                </a>
                 <a href="#/perfil" className={activo('/perfil')}>
                   Perfil
                 </a>
@@ -94,6 +92,7 @@ export function Header() {
             )}
           </nav>
           <div className="barra__acciones">
+            {sesion && !sesion.esAdmin && <MensajesNav />}
             <button
               className="boton-tema"
               type="button"
