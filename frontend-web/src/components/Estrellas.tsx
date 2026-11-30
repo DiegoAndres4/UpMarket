@@ -19,6 +19,18 @@ export function EstrellaIcono({ llena = true, tamano = 16 }: { llena?: boolean; 
   )
 }
 
+/** Cinco estrellas con `n` llenas (para listar una reseña). */
+export function EstrellasDe({ n }: { n: number }) {
+  const llenas = Math.max(0, Math.min(5, Math.round(Number(n) || 0)))
+  return (
+    <>
+      {Array.from({ length: 5 }, (_, i) => (
+        <EstrellaIcono key={i} llena={i < llenas} />
+      ))}
+    </>
+  )
+}
+
 /** Selector de 1 a 5 estrellas (radios accesibles + etiquetas). */
 export function SelectorEstrellas({
   valor,
