@@ -6,11 +6,13 @@ import { cerrarSesion } from '../lib/sesion'
 import { alternarTema, useTema } from '../lib/tema'
 import { Busqueda } from './Busqueda'
 import { CategoriasMenu } from './CategoriasMenu'
+import { MenuPerfil } from './MenuPerfil'
 import { MensajesNav } from './MensajesNav'
 
 export function Header() {
   const { pathname, search } = useLocation()
   const sesion = leerSesion()
+  const esAdmin = Boolean(sesion && sesion.esAdmin)
   const tema = useTema()
   const oscuro = tema === 'oscuro'
   const [abierto, setAbierto] = useState(false)
@@ -67,18 +69,16 @@ export function Header() {
           <nav id="nav" aria-label="Principal">
             {sesion ? (
               <>
-                <a href="#/publicar" className={activo('/publicar')}>
-                  Publicar
+                <a href="#/" className={activo('/')}>
+                  Catálogo
                 </a>
-                <a href="#/mias" className={activo('/mias')}>
-                  Mis publicaciones
-                </a>
-                <a href="#/perfil" className={activo('/perfil')}>
-                  Perfil
-                </a>
-                <button type="button" onClick={cerrarSesion}>
-                  Cerrar sesión
-                </button>
+                {esAdmin ? (
+                  <a href="/admin/">Admin</a>
+                ) : (
+                  <a href="#/publicar" className="cta">
+                    Publicar
+                  </a>
+                )}
               </>
             ) : (
               <>
@@ -92,18 +92,24 @@ export function Header() {
             )}
           </nav>
           <div className="barra__acciones">
-            {sesion && !sesion.esAdmin && <MensajesNav />}
-            <button
-              className="boton-tema"
-              type="button"
-              onClick={alternarTema}
-              aria-label={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              aria-pressed={oscuro}
-              title={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-            >
-              <Moon className="icono-luna" />
-              <Sun className="icono-sol" />
-            </button>
+            {sesion ? (
+              <>
+                {!esAdmin && <MensajesNav />}
+                <MenuPerfil />
+              </>
+            ) : (
+              <button
+                className="boton-tema"
+                type="button"
+                onClick={alternarTema}
+                aria-label={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                aria-pressed={oscuro}
+                title={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              >
+                <Moon className="icono-luna" />
+                <Sun className="icono-sol" />
+              </button>
+            )}
             <button
               className="menu"
               type="button"
@@ -132,15 +138,26 @@ export function Header() {
           <Busqueda sufijo="movil" />
           {sesion ? (
             <>
-              <a href="#/publicar" className="menu-panel__cta">
-                Publicar
+              <a href="#/" className={activo('/')}>
+                Catálogo
               </a>
-              <a href="#/mias" className={activo('/mias')}>
-                Mis publicaciones
-              </a>
-              <a href="#/mensajes" className={activo('/mensajes')}>
-                Mensajes
-              </a>
+              {esAdmin ? (
+                <a href="/admin/">Admin</a>
+              ) : (
+                <a href="#/publicar" className="menu-panel__cta">
+                  Publicar
+                </a>
+              )}
+              {!esAdmin && (
+                <a href="#/mias" className={activo('/mias')}>
+                  Mis publicaciones
+                </a>
+              )}
+              {!esAdmin && (
+                <a href="#/mensajes" className={activo('/mensajes')}>
+                  Mensajes
+                </a>
+              )}
               <a href="#/perfil" className={activo('/perfil')}>
                 Perfil
               </a>
