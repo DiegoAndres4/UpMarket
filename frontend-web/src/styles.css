@@ -1031,3 +1031,11 @@ body.filtros-abiertos{overflow:hidden}
 .categorias-menu__boton:hover,.categorias-menu__boton[aria-expanded="true"]{background:var(--surface-2)}
 .categorias-menu__panel{min-width:220px}
 .categorias-menu__nota{padding:6px 10px;margin:0}
+
+/* Tema oscuro: el CTA del header (Publicar / Crear cuenta) conserva el hover del tema claro. */
+:root[data-tema="oscuro"] nav .cta:hover{background:#E0A600}
+:root[data-tema="oscuro"] .menu-panel .menu-panel__cta:hover{background:#E0A600;color:var(--on-primary)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="claro"]) nav .cta:hover{background:#E0A600}
+  :root:not([data-tema="claro"]) .menu-panel .menu-panel__cta:hover{background:#E0A600;color:var(--on-primary)}
+}
