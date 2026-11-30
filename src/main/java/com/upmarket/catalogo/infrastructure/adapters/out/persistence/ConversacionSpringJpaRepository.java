@@ -8,7 +8,14 @@ import org.springframework.data.repository.query.Param;
 
 interface ConversacionSpringJpaRepository extends JpaRepository<ConversacionJpaEntity, Long> {
 
-    Optional<ConversacionJpaEntity> findByPublicacionIdAndComprador(long publicacionId, String comprador);
+    /** El hilo de estas dos personas, en cualquier orden. */
+    @Query("""
+            select c from ConversacionJpaEntity c
+            where (c.comprador = :uno and c.vendedor = :otro)
+               or (c.comprador = :otro and c.vendedor = :uno)
+            order by c.id asc
+            """)
+    List<ConversacionJpaEntity> buscarPorPar(@Param("uno") String uno, @Param("otro") String otro);
 
     /**
      * Hilos con vida de una persona, el más reciente primero. «Tener mensajes» es tener fecha del
@@ -21,6 +28,4 @@ interface ConversacionSpringJpaRepository extends JpaRepository<ConversacionJpaE
             order by c.ultimoMensajeEn desc, c.id desc
             """)
     List<ConversacionJpaEntity> listarConMensajes(@Param("usuario") String usuario);
-
-    void deleteByPublicacionId(long publicacionId);
 }

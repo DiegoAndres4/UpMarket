@@ -19,9 +19,4 @@ class ChatRepositoryEnMemoriaContractTest extends ChatRepositoryContractTest {
     protected MensajeRepositoryPort mensajes() {
         return mensajes;
     }
-
-    @Override
-    protected long publicacionId() {
-        return 1;
-    }
 }

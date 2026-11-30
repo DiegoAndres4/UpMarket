@@ -951,11 +951,12 @@ body.filtros-abiertos{overflow:hidden}
    blanco no se leía. Con --surface-2 el fondo es oscuro y el texto claro en oscuro, y al revés
    en claro, sin duplicar bloques por tema. */
 .chats__items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.chat-fila{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);text-decoration:none}
+.chat-fila{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--text);text-decoration:none}
+.chat-fila__cuerpo{display:grid;gap:2px;min-width:0;flex:1}
 .chat-fila:hover,.chat-fila:focus-visible{background:var(--surface-2)}
 .chat-fila--nuevo{border-color:var(--accent)}
 .chat-fila__cab{display:flex;align-items:baseline;gap:8px}
-.chat-fila__nombre{flex:1}
+.chat-fila__nombre{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-fila__fecha{font-size:var(--text-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .chat-fila__badge{min-width:20px;padding:0 6px;border-radius:var(--radius-pill);text-align:center;background:var(--accent);color:var(--on-accent);font-size:var(--text-xs);font-weight:700}
 .chat-fila__aviso{font-size:var(--text-xs);color:var(--text-muted)}
@@ -967,9 +968,12 @@ body.filtros-abiertos{overflow:hidden}
 .burbuja--mia{background:var(--accent-soft);justify-self:end}
 .burbuja__texto{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .burbuja__meta{margin:4px 0 0;font-size:var(--text-xs);color:var(--text-muted)}
-.hilo__form{display:grid;gap:8px}
-.hilo__campo{min-height:72px;resize:vertical}
-.hilo__form .btn{justify-self:end}
+.hilo__dia{display:flex;justify-content:center;margin:4px 0}
+.hilo__dia span{padding:4px 10px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font-size:var(--text-xs);font-weight:600}
+.hilo__form{display:flex;align-items:flex-end;gap:8px}
+.hilo__campo{flex:1;min-height:44px;height:44px;max-height:120px;padding:10px 12px;resize:none;overflow-y:auto;line-height:1.4}
+.hilo__enviar{flex:none;width:44px;min-width:44px;height:44px;padding:0;border-radius:var(--radius-control)}
+.hilo__enviar svg{display:block}
 
 /* Mensajes en el encabezado: icono con área táctil cómoda y etiqueta solo para lectores. */
 /* Ajuste por la regla global a{color:var(--accent-text)}: este enlace es un icono, no un
@@ -1025,3 +1029,44 @@ body.filtros-abiertos{overflow:hidden}
 .categorias-menu__boton{width:auto;height:40px;padding:0 12px;gap:8px;border-radius:var(--radius-control);background:none;font:inherit;font-size:var(--text-sm);font-weight:600;white-space:nowrap}
 .categorias-menu__panel{left:0;right:auto;min-width:240px;max-height:60vh;overflow:auto}
 .categorias-menu__nota{margin:0;padding:10px 12px}
+
+/* Botón del desplegable de categorías del encabezado (texto, no solo icono). */
+.categorias-menu__boton{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:0;border-radius:var(--radius-control);background:none;color:var(--text);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
+.categorias-menu__boton:hover,.categorias-menu__boton[aria-expanded="true"]{background:var(--surface-2)}
+.categorias-menu__panel{min-width:220px}
+.categorias-menu__nota{padding:6px 10px;margin:0}
+
+/* Tema oscuro: el CTA del header (Publicar / Crear cuenta) conserva el hover del tema claro. */
+:root[data-tema="oscuro"] nav .cta:hover{background:#E0A600}
+:root[data-tema="oscuro"] .menu-panel .menu-panel__cta:hover{background:#E0A600;color:var(--on-primary)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="claro"]) nav .cta:hover{background:#E0A600}
+  :root:not([data-tema="claro"]) .menu-panel .menu-panel__cta:hover{background:#E0A600;color:var(--on-primary)}
+}
+
+/* Mensajería estilo WhatsApp: personas a la izquierda, conversación a la derecha. */
+.mensajes-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.mensajes-lista{display:flex;flex-direction:column;max-height:70vh;border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);overflow:hidden}
+.mensajes-lista__cab{padding:12px 14px;border-bottom:1px solid var(--border)}
+.mensajes-lista__cab h1{margin:0;font-size:var(--text-lg)}
+.mensajes-lista__nota{padding:12px 14px;margin:0}
+.mensajes-lista__items{list-style:none;margin:0;padding:8px;display:grid;gap:6px;overflow-y:auto}
+.mensajes-lista__items .chat-fila{background:var(--bg)}
+.mensajes-lista__items .chat-fila:hover{background:var(--surface-2)}
+.mensajes-lista__items .chat-fila--activo{background:var(--surface-2);border-color:var(--border-strong);box-shadow:inset 3px 0 0 var(--accent)}
+.mensajes-hilo{min-width:0}
+.mensajes-hilo__cab{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.mensajes-hilo__cab h2{margin:0;font-size:var(--text-lg)}
+.mensajes-hilo__persona{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;border-radius:var(--radius-control)}
+.mensajes-hilo__persona:hover,.mensajes-hilo__persona:focus-visible{color:var(--accent-text)}
+.mensajes-hilo__nombre{margin:0;font-size:var(--text-lg)}
+.mensajes-volver{display:none;font-size:1.4rem;line-height:1;text-decoration:none;color:var(--text)}
+.mensajes-vacio{min-height:320px;display:grid;place-content:center;text-align:center;color:var(--text-muted);border:1px dashed var(--border-strong);border-radius:var(--radius-panel);padding:24px}
+.mensajes-vacio p{margin:0}
+@media(max-width:900px){
+  .mensajes-app{grid-template-columns:1fr}
+  .mensajes-app[data-activo="true"] .mensajes-lista{display:none}
+  .mensajes-app[data-activo="false"] .mensajes-hilo{display:none}
+  .mensajes-volver{display:inline}
+  .mensajes-lista{max-height:none}
+}

@@ -5,13 +5,13 @@ import com.upmarket.catalogo.domain.exception.ValorInvalidoException;
 import java.time.Instant;
 
 /**
- * Hilo entre el comprador que pidió el contacto de una publicación y su vendedor. Hay uno solo por
- * pareja (publicación, comprador): volver a contactar retoma el mismo hilo en lugar de abrir otro.
+ * Hilo de mensajes entre dos personas. Hay uno solo por pareja, sin importar la publicación: volver a
+ * contactar (por cualquier aviso) retoma el mismo hilo en lugar de abrir otro.
  *
- * <p>El vendedor se copia aquí y no se resuelve contra la publicación en cada consulta: la bandeja
- * pregunta «¿participo en esto?» sobre una sola tabla, sin unir con el catálogo.
+ * <p>El vendedor/comprador son solo roles del momento en que se abrió; la identidad del hilo es la
+ * pareja de personas.
  */
-public record Conversacion(Long id, long publicacionId, String comprador, String vendedor,
+public record Conversacion(Long id, String comprador, String vendedor,
                            Instant creadaEn, Instant ultimoMensajeEn) {
 
     public static final int MAX_USUARIO = 120;
@@ -28,8 +28,8 @@ public record Conversacion(Long id, long publicacionId, String comprador, String
     }
 
     /** Un hilo recién abierto: todavía sin identificador y sin mensajes. */
-    public static Conversacion abrir(long publicacionId, String comprador, String vendedor, Instant ahora) {
-        return new Conversacion(null, publicacionId, comprador, vendedor, ahora, null);
+    public static Conversacion abrir(String comprador, String vendedor, Instant ahora) {
+        return new Conversacion(null, comprador, vendedor, ahora, null);
     }
 
     public boolean participa(String usuario) {
@@ -42,6 +42,12 @@ public record Conversacion(Long id, long publicacionId, String comprador, String
 
     public boolean esVendedor(String usuario) {
         return vendedor.equals(usuario);
+    }
+
+    /** ¿Es el hilo de estas dos personas, en cualquier orden? */
+    public boolean esParDe(String uno, String otro) {
+        return (comprador.equals(uno) && vendedor.equals(otro))
+                || (comprador.equals(otro) && vendedor.equals(uno));
     }
 
     /** La otra persona del hilo. Un tercero no puede ni preguntarlo. */
@@ -59,7 +65,7 @@ public record Conversacion(Long id, long publicacionId, String comprador, String
         if (cuando == null || (ultimoMensajeEn != null && !cuando.isAfter(ultimoMensajeEn))) {
             return this;
         }
-        return new Conversacion(id, publicacionId, comprador, vendedor, creadaEn, cuando);
+        return new Conversacion(id, comprador, vendedor, creadaEn, cuando);
     }
 
     private static String limpiar(String valor, String mensaje) {

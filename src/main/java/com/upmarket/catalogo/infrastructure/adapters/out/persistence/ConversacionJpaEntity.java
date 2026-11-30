@@ -7,22 +7,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 
-/** Fila de {@code conversacion}. La clave única impide un segundo hilo para el mismo aviso y comprador. */
+/** Fila de {@code conversacion}. Un hilo por pareja de personas (sin publicación). */
 @Entity
-@Table(name = "conversacion",
-        uniqueConstraints = @UniqueConstraint(name = "uk_conversacion_publicacion_comprador",
-                columnNames = {"publicacion_id", "comprador"}))
+@Table(name = "conversacion")
 public class ConversacionJpaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "publicacion_id", nullable = false)
-    private long publicacionId;
 
     @Column(nullable = false, length = 120)
     private String comprador;
@@ -41,7 +35,6 @@ public class ConversacionJpaEntity {
     }
 
     public ConversacionJpaEntity(Conversacion conversacion) {
-        this.publicacionId = conversacion.publicacionId();
         this.comprador = conversacion.comprador();
         this.vendedor = conversacion.vendedor();
         this.creadaEn = conversacion.creadaEn();
@@ -54,6 +47,6 @@ public class ConversacionJpaEntity {
     }
 
     public Conversacion aDominio() {
-        return new Conversacion(id, publicacionId, comprador, vendedor, creadaEn, ultimoMensajeEn);
+        return new Conversacion(id, comprador, vendedor, creadaEn, ultimoMensajeEn);
     }
 }

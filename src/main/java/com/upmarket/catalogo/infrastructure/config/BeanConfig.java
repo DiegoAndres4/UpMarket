@@ -151,10 +151,10 @@ public class BeanConfig {
     /** Chat interno. Toma la visibilidad de publicaciones por su puerto de entrada, sin duplicar la regla. */
     @Bean
     ChatUseCase chatUseCase(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
-                            PublicacionRepositoryPort publicaciones, InteresRepositoryPort interesados,
-                            PublicacionUseCase casosDePublicacion, PerfilPublicoPort perfiles,
-                            TransaccionPort transaccion, Clock reloj, PoliticaChat politica) {
-        return new ChatService(conversaciones, mensajes, publicaciones, interesados, casosDePublicacion,
+                            InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
+                            PerfilPublicoPort perfiles, TransaccionPort transaccion, Clock reloj,
+                            PoliticaChat politica) {
+        return new ChatService(conversaciones, mensajes, interesados, casosDePublicacion,
                 perfiles, transaccion, reloj, politica);
     }
 

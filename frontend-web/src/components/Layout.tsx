@@ -1,0 +1,82 @@
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { leerSesion } from '../lib/api'
+import { Footer } from './Footer'
+import { Header } from './Header'
+
+const TITULOS: Record<string, string> = {
+  '/login': 'Ingresar · UPMarket',
+  '/registro': 'Crear cuenta · UPMarket',
+  '/publicar': 'Publicar · UPMarket',
+  '/mias': 'Mis publicaciones · UPMarket',
+  '/perfil': 'Mi perfil · UPMarket',
+  '/mensajes': 'Mensajes · UPMarket',
+  '/verificar': 'Confirmar correo · UPMarket',
+  '/confirma-tu-correo': 'Confirma tu correo · UPMarket',
+}
+
+function tituloDe(pathname: string, haySesion: boolean): string {
+  if (pathname === '/') {
+    return haySesion ? 'Catálogo · UPMarket' : 'UPMarket · La cartelera de la sede'
+  }
+  if (pathname.startsWith('/p/')) return 'Detalle de publicación · UPMarket'
+  if (pathname.startsWith('/editar/')) return 'Editar publicación · UPMarket'
+  if (pathname.startsWith('/pagar/')) return 'Pagar publicación · UPMarket'
+  if (pathname.startsWith('/interesados/')) return 'Personas interesadas · UPMarket'
+  if (pathname.startsWith('/vendedor/')) return 'Vendedor · UPMarket'
+  if (pathname.startsWith('/mensajes/')) return 'Conversación · UPMarket'
+  return TITULOS[pathname] ?? 'UPMarket · Mercado de estudiantes'
+}
+
+export function Layout() {
+  const { pathname } = useLocation()
+  const sesion = leerSesion()
+  const haySesion = Boolean(sesion)
+
+  const acceso =
+    pathname === '/login' ||
+    pathname === '/registro' ||
+    pathname === '/confirma-tu-correo' ||
+    pathname === '/verificar'
+  const landing = pathname === '/' && !haySesion
+
+  useEffect(() => {
+    document.body.classList.toggle('pantalla-acceso', acceso)
+    document.body.classList.toggle('pantalla-landing', landing)
+    return () => {
+      document.body.classList.remove('pantalla-acceso', 'pantalla-landing')
+    }
+  }, [acceso, landing])
+
+  useEffect(() => {
+    document.title = tituloDe(pathname, haySesion)
+    window.scrollTo(0, 0)
+    // Al cambiar de vista el foco se pierde: devolverlo al título.
+    const h1 = document.querySelector<HTMLElement>('#app h1')
+    if (h1) {
+      h1.setAttribute('tabindex', '-1')
+      h1.focus({ preventScroll: true })
+    }
+  }, [pathname, haySesion])
+
+  return (
+    <>
+      <a
+        className="salto"
+        href="#app"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('app')?.focus()
+        }}
+      >
+        Saltar al contenido
+      </a>
+      <Header />
+      <main id="app" className="contenedor" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <div id="aviso" className="aviso" role="status" aria-atomic="true" hidden />
+      <Footer />
+    </>
+  )
+}

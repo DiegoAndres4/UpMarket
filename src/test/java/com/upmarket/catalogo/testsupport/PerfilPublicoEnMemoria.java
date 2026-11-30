@@ -22,4 +22,9 @@ public class PerfilPublicoEnMemoria implements PerfilPublicoPort {
         }
         return nombres;
     }
+
+    @Override
+    public Map<String, String> fotos(Collection<String> usuarios) {
+        return Map.of();
+    }
 }

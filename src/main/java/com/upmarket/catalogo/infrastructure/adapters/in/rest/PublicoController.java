@@ -5,6 +5,7 @@ import com.upmarket.catalogo.application.port.in.PublicacionUseCase;
 import com.upmarket.catalogo.application.port.in.command.BuscarQuery;
 import com.upmarket.catalogo.domain.exception.ValorInvalidoException;
 import com.upmarket.catalogo.infrastructure.adapters.in.rest.dto.AvisoPublicoResponse;
+import com.upmarket.catalogo.infrastructure.perfil.PerfilService;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,10 +24,20 @@ public class PublicoController {
 
     private final PublicacionUseCase publicaciones;
     private final CategoriaUseCase categorias;
+    private final PerfilService perfiles;
 
-    public PublicoController(PublicacionUseCase publicaciones, CategoriaUseCase categorias) {
+    public PublicoController(PublicacionUseCase publicaciones, CategoriaUseCase categorias, PerfilService perfiles) {
         this.publicaciones = publicaciones;
         this.categorias = categorias;
+        this.perfiles = perfiles;
+    }
+
+    public record TelefonoDisponible(boolean disponible) { }
+
+    /** Permite al formulario de registro comprobar el celular antes de crear la cuenta. */
+    @GetMapping("/telefono-disponible")
+    public TelefonoDisponible telefonoDisponible(@RequestParam String telefono) {
+        return new TelefonoDisponible(perfiles.telefonoDisponible(telefono));
     }
 
     @GetMapping("/cartelera")

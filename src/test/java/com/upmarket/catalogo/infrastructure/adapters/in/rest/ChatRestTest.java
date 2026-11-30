@@ -1,6 +1,7 @@
 package com.upmarket.catalogo.infrastructure.adapters.in.rest;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -166,12 +167,14 @@ class ChatRestTest {
 
         String deLaBandeja = mvc.perform(con(get("/api/conversaciones"), token(vendedor), null))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertFalse(deLaBandeja.contains(comprador), "la bandeja tampoco expone el usuario del comprador");
+        // La bandeja sí incluye el identificador del interlocutor: es con lo que el nombre enlaza a su perfil.
+        assertTrue(deLaBandeja.contains(comprador),
+                "la bandeja incluye el usuario del interlocutor para enlazar a su perfil");
     }
 
     @Test
-    @DisplayName("Al borrar la publicación desaparecen sus conversaciones")
-    void borrarLaPublicacionBorraElHilo() throws Exception {
+    @DisplayName("Al borrar la publicación el hilo se conserva (es por pareja de personas)")
+    void borrarLaPublicacionConservaElHilo() throws Exception {
         String vendedor = unico("vendedor"), comprador = unico("comprador");
         long aviso = publicar(vendedor);
         long hilo = abrirComoComprador(aviso, comprador);
@@ -181,11 +184,9 @@ class ChatRestTest {
         mvc.perform(con(delete("/api/publicaciones/" + aviso), token(vendedor), null))
                 .andExpect(status().is2xxSuccessful());
 
+        // El chat no depende de la publicación: sigue accesible para ambos.
         mvc.perform(con(get("/api/conversaciones/" + hilo + "/mensajes"), token(comprador), null))
-                .andExpect(status().isNotFound());
-        String bandeja = mvc.perform(con(get("/api/conversaciones"), token(comprador), null))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertEqualsNoHilo(bandeja, hilo);
+                .andExpect(status().isOk());
     }
 
     private static void assertEqualsNoHilo(String bandeja, long hilo) {
