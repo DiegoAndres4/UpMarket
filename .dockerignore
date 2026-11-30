@@ -8,3 +8,5 @@ odd/
 fotos/
 frontend-admin/node_modules/
 frontend-admin/dist/
+frontend-web/node_modules/
+frontend-web/dist/

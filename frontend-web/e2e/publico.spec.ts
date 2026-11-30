@@ -1,0 +1,73 @@
+import { test, expect } from '@playwright/test'
+import { fakeToken, mockApi, seedSesion } from './helpers'
+
+test('landing pública sin sesión', async ({ page }) => {
+  await mockApi(page, (method, url) => {
+    if (url.pathname === '/api/publico/cartelera') {
+      return {
+        body: [
+          {
+            id: 1,
+            titulo: 'Libro de Cálculo',
+            precio: 25000,
+            categoria: 'Libros',
+            estadoArticulo: 'USADO',
+            fotoUrl: null,
+          },
+          {
+            id: 2,
+            titulo: 'Portátil',
+            precio: 900000,
+            categoria: 'Tecnología',
+            estadoArticulo: 'NUEVO',
+            fotoUrl: null,
+          },
+        ],
+      }
+    }
+    if (url.pathname === '/api/publico/categorias') return { body: ['Libros', 'Tecnología'] }
+    if (url.pathname === '/api/conversaciones/no-leidos') return { body: { total: 0 } }
+    return { body: {} }
+  })
+
+  await page.goto('/#/')
+  await expect(page.getByRole('heading', { name: 'La cartelera de la sede.' })).toBeVisible()
+  await expect(page.getByText('Libro de Cálculo')).toBeVisible()
+  await expect(page.getByText('Portátil')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Libros' })).toBeVisible()
+})
+
+test('login renderiza y oculta la barra', async ({ page }) => {
+  await mockApi(page, () => ({ body: {} }))
+  await page.goto('/#/login')
+  await expect(page.getByRole('heading', { name: 'Ingresar a UPMarket' })).toBeVisible()
+  await expect(page.locator('header.barra')).toBeHidden()
+})
+
+test('sin sesión, /mias redirige a login', async ({ page }) => {
+  await mockApi(page, () => ({ body: {} }))
+  await page.goto('/#/mias')
+  await expect(page.getByRole('heading', { name: 'Ingresar a UPMarket' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/login/)
+})
+
+test('login exitoso navega al catálogo', async ({ page }) => {
+  await mockApi(page, (method, url) => {
+    if (url.pathname === '/api/auth/login' && method === 'POST') {
+      return { body: { token: fakeToken('ana@x.co') } }
+    }
+    if (url.pathname === '/api/perfil' && method === 'GET') {
+      return { body: { usuario: 'ana@x.co', nombre: 'Ana', telefono: null, fotoUrl: null } }
+    }
+    if (url.pathname === '/api/publicaciones') return { body: [] }
+    if (url.pathname === '/api/categorias') return { body: [] }
+    if (url.pathname === '/api/conversaciones/no-leidos') return { body: { total: 0 } }
+    return { body: {} }
+  })
+
+  await page.goto('/#/login')
+  await page.locator('#correo').fill('ana@x.co')
+  await page.locator('#clave').fill('secret123')
+  await page.getByRole('button', { name: 'Ingresar' }).click()
+  await expect(page.getByRole('heading', { name: 'Catálogo' })).toBeVisible()
+})

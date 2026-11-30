@@ -5,7 +5,9 @@ Mercado web para estudiantes. Este repositorio contiene **todo lo necesario para
 | Carpeta / archivo | Qué es |
 |---|---|
 | `src/`, `pom.xml` | Servicio de dominio (publicaciones, categorías, fotos), hexagonal, Spring Boot |
-| `frontend/` | Aplicación web (HTML/CSS/JS sin compilación) + `nginx.conf` que une todo bajo un solo origen |
+| `frontend-web/` | Sitio público: React 18 + Vite + TypeScript + Tailwind + React Router; se compila a `dist/` |
+| `frontend-admin/` | Panel de administración: React + Vite + TypeScript + Tailwind (shadcn/ui) |
+| `frontend/` | `nginx.conf` (puerta única) + fuentes que el panel carga desde `/css/fuentes/` |
 | `docker-compose.yml`, `Dockerfile` | Levanta web + AuthCore + dominio + MySQL con un comando |
 | `deploy/` | Generador de secretos y script SQL de las bases |
 | `DEPLOY_AWS.md` | Guía paso a paso para subirlo a AWS (EC2) |
@@ -117,17 +119,16 @@ Si `PAGOS_PROVEEDOR=paypal` y faltan las credenciales, el servicio de dominio **
 docker compose -f docker-compose.dev.yml up --build --watch
 ```
 
-Levanta web, AuthCore, dominio y MySQL sin necesitar `.env`. AuthCore se toma de `../Auth-Core-UpMarket`; si está en otra ruta, defina `AUTHCORE_DEV_PATH`. Al guardar en `src/main` de cualquiera de los dos servicios, ese servicio se recompila y reinicia solo. Los cambios del frontend se ven al recargar el navegador (Ctrl+F5).
+Levanta web, AuthCore, dominio y MySQL sin necesitar `.env`. AuthCore se toma de `../Auth-Core-UpMarket`; si está en otra ruta, defina `AUTHCORE_DEV_PATH`. Al guardar en `src/main` de cualquiera de los dos servicios, ese servicio se recompila y reinicia solo.
 
-El panel de administración (`frontend-admin/`) se sirve como archivos estáticos desde `frontend-admin/dist`. Antes de levantar el compose, compílelo una vez:
+El sitio público (`frontend-web/`) y el panel (`frontend-admin/`) se sirven como archivos estáticos desde sus `dist/`, que nginx monta. Antes de levantar el compose, compile los dos una vez:
 
 ```bash
-cd frontend-admin
-npm install
-npm run build          # o `npm run dev` con proxy a http://localhost:8084 mientras desarrolla
+(cd frontend-web && npm install && npm run build)
+(cd frontend-admin && npm install && npm run build)
 ```
 
-Sin ese `dist`, `http://localhost:8080/admin/` responde 404 hasta que lo compile (el resto del sitio funciona igual).
+Tras cambiar su código, vuelva a compilar (`npm run build`) y recargue. Sin esos `dist/`, `http://localhost:8080/` o `/admin/` responden 404 hasta que los compile.
 
 | Servicio | Dirección |
 |---|---|
@@ -206,7 +207,7 @@ El entorno de desarrollo siembra datos de demostración al arrancar el dominio: 
 
 ### Panel de administración (`/admin/`)
 
-- Aplicación aparte en `frontend-admin/` (Vite + React + TypeScript + Tailwind + componentes shadcn/ui). El sitio público sigue en JavaScript sin compilación.
+- Aplicación aparte en `frontend-admin/` (Vite + React + TypeScript + Tailwind + componentes shadcn/ui). El sitio público es una app React + Vite en `frontend-web/` (ya no es JavaScript sin compilación). Su paridad se verifica con la suite Playwright en `frontend-web/e2e/` (`npm run test:e2e`).
 - Comparte el origen y el token del sitio: lee `upmarket.token` de `localStorage`. Si no hay token o el rol no es `ADMIN`, redirige a `/`.
 - Se compila en la imagen Docker (`frontend/Dockerfile`, etapa Node) y nginx lo sirve bajo `/admin/` con respaldo de SPA.
 - Los administradores ven el enlace «Admin» en la barra del sitio público.
