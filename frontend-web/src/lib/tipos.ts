@@ -53,6 +53,19 @@ export type PerfilPublico = {
   fotoUrl?: string | null
 }
 
+export type Perfil = {
+  usuario: string
+  nombre: string
+  telefono: string | null
+  fotoUrl: string | null
+}
+
+export type FotoSubida = {
+  url: string
+  tipo?: string
+  tamanoBytes?: number
+}
+
 export type Resena = {
   autor: string
   autorNombre?: string

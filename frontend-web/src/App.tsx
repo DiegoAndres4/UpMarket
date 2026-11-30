@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import ConfirmaCorreo from './pages/ConfirmaCorreo'
 import Detalle from './pages/Detalle'
+import Formulario from './pages/Formulario'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import { Pendiente } from './pages/Pendiente'
@@ -19,13 +20,13 @@ export default function App() {
           <Route path="confirma-tu-correo" element={<ConfirmaCorreo />} />
           <Route path="verificar" element={<Verificar />} />
 
-          <Route path="publicar" element={<Pendiente titulo="Publicar" />} />
+          <Route path="publicar" element={<Formulario />} />
           <Route path="mias" element={<Pendiente titulo="Mis publicaciones" />} />
           <Route path="perfil" element={<Pendiente titulo="Mi perfil" />} />
           <Route path="mensajes" element={<Pendiente titulo="Mensajes" />} />
           <Route path="mensajes/:id" element={<Pendiente titulo="Conversación" />} />
           <Route path="p/:id" element={<Detalle />} />
-          <Route path="editar/:id" element={<Pendiente titulo="Editar publicación" />} />
+          <Route path="editar/:id" element={<Formulario />} />
           <Route path="pagar/:id" element={<Pendiente titulo="Pagar publicación" />} />
           <Route path="vendedor/:usuario" element={<Pendiente titulo="Vendedor" />} />
           <Route path="interesados/:id" element={<Pendiente titulo="Personas interesadas" />} />
