@@ -5,11 +5,11 @@ import type { FotoSubida } from './tipos'
  * Subida con progreso real: `fetch` no informa el avance de subida, `XMLHttpRequest` sí.
  * Portado de `subirArchivo` del sitio vainilla.
  */
-export function subirArchivo(
+export function subirArchivo<T = FotoSubida>(
   archivo: File,
   ruta: string,
   alProgreso?: (porcentaje: number) => void,
-): Promise<FotoSubida> {
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const sesion = leerSesion()
     const xhr = new XMLHttpRequest()
@@ -28,7 +28,7 @@ export function subirArchivo(
         datos = null
       }
       if (xhr.status >= 200 && xhr.status < 300) {
-        resolve(datos as FotoSubida)
+        resolve(datos as T)
       } else {
         const cuerpo = datos as { mensaje?: string; message?: string; error?: string } | null
         reject(
