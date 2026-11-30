@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
-import { fecha } from '../lib/formato'
+import { dia, hora } from '../lib/formato'
 import type { Chat, Mensaje } from '../lib/tipos'
 
 const INTERVALO_MENSAJES = 4000
@@ -158,15 +158,26 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
           ) : mensajes.length === 0 ? (
             <p className="meta hilo__vacio">Todavía no hay mensajes. Escribe el primero.</p>
           ) : (
-            mensajes.map((m) => (
-              <div className={'burbuja' + (m.mio ? ' burbuja--mia' : '')} key={m.id}>
-                <p className="burbuja__texto">{m.cuerpo}</p>
-                <p className="burbuja__meta">
-                  {fecha(m.enviadoEn)}
-                  {m.mio && m.leido ? ' · leído' : ''}
-                </p>
-              </div>
-            ))
+            mensajes.map((m, i) => {
+              const etiqueta = dia(m.enviadoEn)
+              const anterior = i > 0 ? dia(mensajes[i - 1].enviadoEn) : null
+              return (
+                <Fragment key={m.id}>
+                  {etiqueta !== anterior && (
+                    <div className="hilo__dia">
+                      <span>{etiqueta}</span>
+                    </div>
+                  )}
+                  <div className={'burbuja' + (m.mio ? ' burbuja--mia' : '')}>
+                    <p className="burbuja__texto">{m.cuerpo}</p>
+                    <p className="burbuja__meta">
+                      {hora(m.enviadoEn)}
+                      {m.mio && m.leido ? ' · leído' : ''}
+                    </p>
+                  </div>
+                </Fragment>
+              )
+            })
           )}
         </div>
         <form className="hilo__form" onSubmit={enviar}>

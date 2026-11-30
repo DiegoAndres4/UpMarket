@@ -11,11 +11,33 @@ const FECHA = new Intl.DateTimeFormat('es-CO', {
 
 const FECHA_CORTA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium' })
 
+const HORA = new Intl.DateTimeFormat('es-CO', { hour: '2-digit', minute: '2-digit' })
+
 const NUMERO = new Intl.NumberFormat('es-CO')
 
 export const precio = (valor: number): string => PESOS.format(valor)
 
 export const fecha = (iso: string): string => FECHA.format(new Date(iso))
+
+/** Solo la hora, como en el pie de cada burbuja del chat. */
+export const hora = (iso: string): string => HORA.format(new Date(iso))
+
+/**
+ * Etiqueta del día para los separadores del chat: «Hoy», «Ayer» o la fecha corta. Se compara por
+ * día local, no por diferencia de horas, para que un mensaje de ayer a las 23:00 no caiga en «Hoy».
+ */
+export const dia = (iso: string): string => {
+  const d = new Date(iso)
+  const hoy = new Date()
+  const ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1)
+  const mismoDia = (a: Date, b: Date): boolean =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  if (mismoDia(d, hoy)) return 'Hoy'
+  if (mismoDia(d, ayer)) return 'Ayer'
+  return FECHA_CORTA.format(d)
+}
 
 /** Fecha sin hora para columnas estrechas del panel. */
 export const fechaCorta = (iso: string): string => FECHA_CORTA.format(new Date(iso))
