@@ -1,6 +1,7 @@
 package com.upmarket.catalogo.infrastructure.adapters.in.rest;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -166,7 +167,9 @@ class ChatRestTest {
 
         String deLaBandeja = mvc.perform(con(get("/api/conversaciones"), token(vendedor), null))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertFalse(deLaBandeja.contains(comprador), "la bandeja tampoco expone el usuario del comprador");
+        // La bandeja sí incluye el identificador del interlocutor: es con lo que el nombre enlaza a su perfil.
+        assertTrue(deLaBandeja.contains(comprador),
+                "la bandeja incluye el usuario del interlocutor para enlazar a su perfil");
     }
 
     @Test

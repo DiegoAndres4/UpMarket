@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { Avatar } from '../components/Avatar'
 import { api, leerSesion } from '../lib/api'
 import { fecha } from '../lib/formato'
 import type { Chat } from '../lib/tipos'
@@ -78,16 +79,19 @@ export default function Conversaciones() {
                   }
                   href={'#/mensajes/' + c.id}
                 >
-                  <span className="chat-fila__cab">
-                    <strong className="chat-fila__nombre">{c.interlocutor}</strong>
-                    <span className="chat-fila__fecha">{fecha(c.ultimaVez)}</span>
-                    {c.sinLeer > 0 && (
-                      <span className="chat-fila__badge" aria-label={c.sinLeer + ' mensajes sin leer'}>
-                        {c.sinLeer}
-                      </span>
-                    )}
+                  <Avatar url={c.interlocutorFoto} nombre={c.interlocutor} alt={c.interlocutor} />
+                  <span className="chat-fila__cuerpo">
+                    <span className="chat-fila__cab">
+                      <strong className="chat-fila__nombre">{c.interlocutor}</strong>
+                      <span className="chat-fila__fecha">{fecha(c.ultimaVez)}</span>
+                      {c.sinLeer > 0 && (
+                        <span className="chat-fila__badge" aria-label={c.sinLeer + ' mensajes sin leer'}>
+                          {c.sinLeer}
+                        </span>
+                      )}
+                    </span>
+                    <span className="chat-fila__ultimo">{c.ultimoMensaje || 'Sin mensajes todavía'}</span>
                   </span>
-                  <span className="chat-fila__ultimo">{c.ultimoMensaje || 'Sin mensajes todavía'}</span>
                 </a>
               </li>
             ))}

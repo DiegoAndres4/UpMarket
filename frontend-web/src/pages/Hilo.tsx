@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
+import { Avatar } from '../components/Avatar'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { fecha } from '../lib/formato'
@@ -12,6 +13,8 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
   const location = useLocation()
   const [sesion] = useState(() => leerSesion())
   const [titulo, setTitulo] = useState('Conversación')
+  const [usuario, setUsuario] = useState('')
+  const [foto, setFoto] = useState<string | null>(null)
   const [mensajes, setMensajes] = useState<Mensaje[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -43,7 +46,11 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
       .then(([chats, msgs]) => {
         if (!vivo) return
         const conversacion = chats.find((c) => String(c.id) === String(conversacionId))
-        if (conversacion) setTitulo(conversacion.interlocutor)
+        if (conversacion) {
+          setTitulo(conversacion.interlocutor)
+          setUsuario(conversacion.interlocutorUsuario)
+          setFoto(conversacion.interlocutorFoto ?? null)
+        }
         setMensajes(msgs)
         msgs.forEach((m) => {
           if (m.id > ultimoVisto.current) ultimoVisto.current = m.id
@@ -125,7 +132,21 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
         <a className="volver mensajes-volver" href="#/mensajes" aria-label="Volver a conversaciones">
           ←
         </a>
-        <h2>{titulo}</h2>
+        {usuario ? (
+          <a
+            className="mensajes-hilo__persona"
+            href={'#/vendedor/' + encodeURIComponent(usuario)}
+            title={'Ver perfil de ' + titulo}
+          >
+            <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
+            <h2 className="mensajes-hilo__nombre">{titulo}</h2>
+          </a>
+        ) : (
+          <>
+            <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
+            <h2 className="mensajes-hilo__nombre">{titulo}</h2>
+          </>
+        )}
       </header>
 
       <section className="panel hilo-pagina" aria-label={'Conversación con ' + titulo}>

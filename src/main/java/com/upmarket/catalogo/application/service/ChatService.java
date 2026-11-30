@@ -96,12 +96,14 @@ public class ChatService implements ChatUseCase {
             // Tres consultas en total, no una por fila: última vista previa, pendientes y nombres.
             Map<Long, Mensaje> ultimos = mensajes.ultimosDe(ids);
             Map<Long, Long> pendientes = mensajes.contarSinLeerPorHilo(ids, actor.username());
-            Map<String, String> nombres = perfiles.nombres(recientes.stream()
+            List<String> interlocutores = recientes.stream()
                     .map(c -> c.interlocutorDe(actor.username()))
                     .distinct()
-                    .toList());
+                    .toList();
+            Map<String, String> nombres = perfiles.nombres(interlocutores);
+            Map<String, String> fotos = perfiles.fotos(interlocutores);
             return recientes.stream()
-                    .map(c -> deBandeja(c, actor.username(), ultimos, pendientes, nombres))
+                    .map(c -> deBandeja(c, actor.username(), ultimos, pendientes, nombres, fotos))
                     .toList();
         });
     }
@@ -157,22 +159,24 @@ public class ChatService implements ChatUseCase {
 
     /** Vista de un hilo suelto: la que devuelve abrir o abrirCon. */
     private ConversacionVista vista(Conversacion conversacion, String usuario) {
+        String interlocutor = conversacion.interlocutorDe(usuario);
+        List<String> interlocutores = List.of(interlocutor);
         List<Long> ids = List.of(conversacion.id());
         return deBandeja(conversacion, usuario, mensajes.ultimosDe(ids),
-                mensajes.contarSinLeerPorHilo(ids, usuario), nombresDe(conversacion, usuario));
-    }
-
-    private Map<String, String> nombresDe(Conversacion conversacion, String usuario) {
-        return perfiles.nombres(List.of(conversacion.interlocutorDe(usuario)));
+                mensajes.contarSinLeerPorHilo(ids, usuario),
+                perfiles.nombres(interlocutores), perfiles.fotos(interlocutores));
     }
 
     private ConversacionVista deBandeja(Conversacion conversacion, String usuario, Map<Long, Mensaje> ultimos,
-                                        Map<Long, Long> pendientes, Map<String, String> nombres) {
+                                        Map<Long, Long> pendientes, Map<String, String> nombres,
+                                        Map<String, String> fotos) {
         String interlocutor = conversacion.interlocutorDe(usuario);
         Mensaje ultimo = ultimos.get(conversacion.id());
         return new ConversacionVista(
                 conversacion.id(),
+                interlocutor,
                 nombres.getOrDefault(interlocutor, interlocutor),
+                fotos.get(interlocutor),
                 ultimo == null ? "" : ultimo.cuerpo(),
                 ultimo == null ? conversacion.creadaEn() : ultimo.enviadoEn(),
                 pendientes.getOrDefault(conversacion.id(), 0L));

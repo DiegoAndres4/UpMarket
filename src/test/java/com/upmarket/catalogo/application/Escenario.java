@@ -16,6 +16,7 @@ import com.upmarket.catalogo.testsupport.*;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 
 /** Arma los servicios con dobles en memoria: así se prueba la aplicación sin Spring ni base de datos. */
 final class Escenario {
@@ -34,8 +35,17 @@ final class Escenario {
     final ConversacionRepositoryEnMemoria conversaciones = new ConversacionRepositoryEnMemoria();
     final MensajeRepositoryEnMemoria mensajesChat = new MensajeRepositoryEnMemoria(conversaciones);
     /** En las pruebas el nombre visible es el propio usuario: aquí no se prueba la resolución de perfiles. */
-    final PerfilPublicoPort perfilesPublicos = usuarios -> usuarios.stream()
-            .collect(java.util.stream.Collectors.toMap(u -> u, u -> u));
+    final PerfilPublicoPort perfilesPublicos = new PerfilPublicoPort() {
+        @Override
+        public Map<String, String> nombres(java.util.Collection<String> usuarios) {
+            return usuarios.stream().collect(java.util.stream.Collectors.toMap(u -> u, u -> u));
+        }
+
+        @Override
+        public Map<String, String> fotos(java.util.Collection<String> usuarios) {
+            return Map.of();
+        }
+    };
     final PerfilContactoEnMemoria perfilesContacto = new PerfilContactoEnMemoria();
     final GestionFotosPort gestionFotosNula = new GestionFotosPort() {
         @Override
