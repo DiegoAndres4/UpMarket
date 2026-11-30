@@ -6,6 +6,7 @@ import Formulario from './pages/Formulario'
 import Inicio from './pages/Inicio'
 import Login from './pages/Login'
 import MisPublicaciones from './pages/MisPublicaciones'
+import Pago from './pages/Pago'
 import { Pendiente } from './pages/Pendiente'
 import Registro from './pages/Registro'
 import Verificar from './pages/Verificar'
@@ -28,7 +29,7 @@ export default function App() {
           <Route path="mensajes/:id" element={<Pendiente titulo="Conversación" />} />
           <Route path="p/:id" element={<Detalle />} />
           <Route path="editar/:id" element={<Formulario />} />
-          <Route path="pagar/:id" element={<Pendiente titulo="Pagar publicación" />} />
+          <Route path="pagar/:id" element={<Pago />} />
           <Route path="vendedor/:usuario" element={<Pendiente titulo="Vendedor" />} />
           <Route path="interesados/:id" element={<Pendiente titulo="Personas interesadas" />} />
 
