@@ -27,6 +27,8 @@ export type PublicacionResumen = {
   estadoArticulo: EstadoArticulo
   vistas?: number
   publicadaEn: string
+  vendidaEn?: string | null
+  tieneOrdenPaypal?: boolean
   fotos?: { url: string }[]
   estadoPago?: EstadoPago
 }
