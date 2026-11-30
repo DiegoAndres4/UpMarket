@@ -93,7 +93,6 @@ export default function Mensajes() {
                         </span>
                       )}
                     </span>
-                    <span className="chat-fila__aviso">{c.tituloPublicacion}</span>
                     <span className="chat-fila__ultimo">
                       {c.ultimoMensaje || 'Sin mensajes todavía'}
                     </span>

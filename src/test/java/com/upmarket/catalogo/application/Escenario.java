@@ -53,7 +53,7 @@ final class Escenario {
     final PagoService pagoServicePaypal = new PagoService(pagos, publicaciones, pasarela, paypal, tx, reloj, acceso,
             3000, "paypal", "cliente-publico", new BigDecimal("0.75"), true);
     final PoliticaChat politicaChat = new PoliticaChat(acceso);
-    final ChatService chatService = new ChatService(conversaciones, mensajesChat, publicaciones, interesados,
+    final ChatService chatService = new ChatService(conversaciones, mensajesChat, interesados,
             publicacionService, perfilesPublicos, tx, reloj, politicaChat);
 
     Escenario() {

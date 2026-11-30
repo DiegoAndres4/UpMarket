@@ -12,12 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConversacionRepositoryJpaAdapter implements ConversacionRepositoryPort {
 
     private final ConversacionSpringJpaRepository jpa;
-    private final MensajeSpringJpaRepository mensajes;
 
-    public ConversacionRepositoryJpaAdapter(ConversacionSpringJpaRepository jpa,
-                                             MensajeSpringJpaRepository mensajes) {
+    public ConversacionRepositoryJpaAdapter(ConversacionSpringJpaRepository jpa) {
         this.jpa = jpa;
-        this.mensajes = mensajes;
     }
 
     @Override
@@ -40,8 +37,8 @@ public class ConversacionRepositoryJpaAdapter implements ConversacionRepositoryP
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Conversacion> buscarPorPublicacionYComprador(long publicacionId, String comprador) {
-        return jpa.findByPublicacionIdAndComprador(publicacionId, comprador)
+    public Optional<Conversacion> buscarPorPar(String uno, String otro) {
+        return jpa.buscarPorPar(uno, otro).stream().findFirst()
                 .map(ConversacionJpaEntity::aDominio);
     }
 
@@ -49,14 +46,5 @@ public class ConversacionRepositoryJpaAdapter implements ConversacionRepositoryP
     @Transactional(readOnly = true)
     public List<Conversacion> listarConMensajes(String usuario) {
         return jpa.listarConMensajes(usuario).stream().map(ConversacionJpaEntity::aDominio).toList();
-    }
-
-    @Override
-    @Transactional
-    public void eliminarPorPublicacion(long publicacionId) {
-        // Las pruebas corren sobre H2 con el esquema generado, donde no hay clave foránea: se borran
-        // los hijos de forma explícita para que el comportamiento no dependa del motor.
-        mensajes.borrarPorPublicacion(publicacionId);
-        jpa.deleteByPublicacionId(publicacionId);
     }
 }

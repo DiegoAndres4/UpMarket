@@ -170,8 +170,8 @@ class ChatRestTest {
     }
 
     @Test
-    @DisplayName("Al borrar la publicación desaparecen sus conversaciones")
-    void borrarLaPublicacionBorraElHilo() throws Exception {
+    @DisplayName("Al borrar la publicación el hilo se conserva (es por pareja de personas)")
+    void borrarLaPublicacionConservaElHilo() throws Exception {
         String vendedor = unico("vendedor"), comprador = unico("comprador");
         long aviso = publicar(vendedor);
         long hilo = abrirComoComprador(aviso, comprador);
@@ -181,11 +181,9 @@ class ChatRestTest {
         mvc.perform(con(delete("/api/publicaciones/" + aviso), token(vendedor), null))
                 .andExpect(status().is2xxSuccessful());
 
+        // El chat no depende de la publicación: sigue accesible para ambos.
         mvc.perform(con(get("/api/conversaciones/" + hilo + "/mensajes"), token(comprador), null))
-                .andExpect(status().isNotFound());
-        String bandeja = mvc.perform(con(get("/api/conversaciones"), token(comprador), null))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertEqualsNoHilo(bandeja, hilo);
+                .andExpect(status().isOk());
     }
 
     private static void assertEqualsNoHilo(String bandeja, long hilo) {

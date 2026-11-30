@@ -26,11 +26,8 @@ public abstract class ChatRepositoryContractTest {
 
     protected abstract MensajeRepositoryPort mensajes();
 
-    /** Identificador de una publicación real: el hilo no puede existir sin aviso. */
-    protected abstract long publicacionId();
-
     private Conversacion hilo(String comprador, String vendedor) {
-        return conversaciones().guardar(Conversacion.abrir(publicacionId(), comprador, vendedor, Datos.AHORA));
+        return conversaciones().guardar(Conversacion.abrir(comprador, vendedor, Datos.AHORA));
     }
 
     private Mensaje enviar(Conversacion hilo, String autor, String cuerpo, Duration despues) {
@@ -44,19 +41,18 @@ public abstract class ChatRepositoryContractTest {
         assertNotNull(c.id());
         assertEquals("ana", c.comprador());
         assertEquals("maria", c.vendedor());
-        assertEquals(publicacionId(), c.publicacionId());
         assertEquals(Datos.AHORA, c.creadaEn());
         assertTrue(c.ultimoMensajeEn() == null);
         assertEquals(c, conversaciones().buscar(c.id()).orElseThrow());
     }
 
     @Test
-    @DisplayName("El hilo se encuentra por su aviso y su comprador, no por otra pareja")
-    void buscaPorPublicacionYComprador() {
+    @DisplayName("El hilo se encuentra por la pareja, en cualquier orden, y no por otra pareja")
+    void buscaPorPar() {
         Conversacion c = hilo("ana", "maria");
-        assertEquals(c.id(),
-                conversaciones().buscarPorPublicacionYComprador(publicacionId(), "ana").orElseThrow().id());
-        assertTrue(conversaciones().buscarPorPublicacionYComprador(publicacionId(), "pedro").isEmpty());
+        assertEquals(c.id(), conversaciones().buscarPorPar("ana", "maria").orElseThrow().id());
+        assertEquals(c.id(), conversaciones().buscarPorPar("maria", "ana").orElseThrow().id());
+        assertTrue(conversaciones().buscarPorPar("ana", "pedro").isEmpty());
     }
 
     @Test
@@ -72,14 +68,6 @@ public abstract class ChatRepositoryContractTest {
         assertEquals(List.of(nuevo.id(), viejo.id()), deMaria);
         assertTrue(conversaciones().listarConMensajes("luis").isEmpty());
         assertTrue(conversaciones().listarConMensajes("ajeno").isEmpty());
-    }
-
-    @Test
-    @DisplayName("Al borrar la publicación se van sus hilos")
-    void eliminarPorPublicacion() {
-        Conversacion c = hilo("ana", "maria");
-        conversaciones().eliminarPorPublicacion(publicacionId());
-        assertTrue(conversaciones().buscar(c.id()).isEmpty());
     }
 
     @Test

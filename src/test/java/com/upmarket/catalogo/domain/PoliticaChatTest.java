@@ -53,7 +53,7 @@ class PoliticaChatTest {
     @Test
     @DisplayName("El hilo es solo de sus dos participantes: un tercero autenticado no entra")
     void terceroNoParticipa() {
-        Conversacion hilo = Conversacion.abrir(9, "ana", "maria", AHORA);
+        Conversacion hilo = Conversacion.abrir("ana", "maria", AHORA);
         assertDoesNotThrow(() -> politica.asegurarParticipa(hilo, Datos.estudiante("ana")));
         assertDoesNotThrow(() -> politica.asegurarParticipa(hilo, Datos.estudiante("maria")));
         assertThrows(AccesoDenegadoException.class,

@@ -139,7 +139,9 @@ export default function Detalle() {
     setAccion('chat')
     try {
       const hilo = await api<{ id: number }>('POST', `/api/publicaciones/${p.id}/conversacion`)
-      navigate('/mensajes/' + hilo.id)
+      const enlace = window.location.origin + window.location.pathname + '#/p/' + p.id
+      const sugerencia = 'Hola, me interesa tu producto: ' + p.titulo + ', ' + enlace
+      navigate('/mensajes/' + hilo.id, { state: { sugerencia } })
     } catch (e) {
       aviso(e instanceof Error ? e.message : 'No se pudo abrir el chat', true)
       setAccion(null)

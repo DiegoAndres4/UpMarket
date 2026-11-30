@@ -39,11 +39,11 @@ public class ChatController {
         }
     }
 
-    public record ConversacionResponse(long id, long publicacionId, String tituloPublicacion, String interlocutor,
-                                       String ultimoMensaje, Instant ultimaVez, long sinLeer) {
+    public record ConversacionResponse(long id, String interlocutor, String ultimoMensaje,
+                                       Instant ultimaVez, long sinLeer) {
         static ConversacionResponse de(ConversacionVista vista) {
-            return new ConversacionResponse(vista.id(), vista.publicacionId(), vista.tituloPublicacion(),
-                    vista.interlocutor(), vista.ultimoMensaje(), vista.ultimaVez(), vista.sinLeer());
+            return new ConversacionResponse(vista.id(), vista.interlocutor(), vista.ultimoMensaje(),
+                    vista.ultimaVez(), vista.sinLeer());
         }
     }
 

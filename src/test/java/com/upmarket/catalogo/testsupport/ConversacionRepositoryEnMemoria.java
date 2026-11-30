@@ -2,7 +2,6 @@ package com.upmarket.catalogo.testsupport;
 
 import com.upmarket.catalogo.application.port.out.ConversacionRepositoryPort;
 import com.upmarket.catalogo.domain.model.Conversacion;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,8 +18,8 @@ public class ConversacionRepositoryEnMemoria implements ConversacionRepositoryPo
     public Conversacion guardar(Conversacion conversacion) {
         Conversacion guardada = conversacion;
         if (conversacion.id() == null) {
-            guardada = new Conversacion(siguienteId++, conversacion.publicacionId(), conversacion.comprador(),
-                    conversacion.vendedor(), conversacion.creadaEn(), conversacion.ultimoMensajeEn());
+            guardada = new Conversacion(siguienteId++, conversacion.comprador(), conversacion.vendedor(),
+                    conversacion.creadaEn(), conversacion.ultimoMensajeEn());
         }
         porId.put(guardada.id(), guardada);
         return guardada;
@@ -32,10 +31,8 @@ public class ConversacionRepositoryEnMemoria implements ConversacionRepositoryPo
     }
 
     @Override
-    public Optional<Conversacion> buscarPorPublicacionYComprador(long publicacionId, String comprador) {
-        return porId.values().stream()
-                .filter(c -> c.publicacionId() == publicacionId && c.esComprador(comprador))
-                .findFirst();
+    public Optional<Conversacion> buscarPorPar(String uno, String otro) {
+        return porId.values().stream().filter(c -> c.esParDe(uno, otro)).findFirst();
     }
 
     @Override
@@ -45,12 +42,5 @@ public class ConversacionRepositoryEnMemoria implements ConversacionRepositoryPo
                 .sorted(Comparator.comparing(Conversacion::ultimoMensajeEn).reversed()
                         .thenComparing(Conversacion::id, Comparator.reverseOrder()))
                 .toList();
-    }
-
-    @Override
-    public void eliminarPorPublicacion(long publicacionId) {
-        List<Long> aBorrar = new ArrayList<>();
-        porId.values().stream().filter(c -> c.publicacionId() == publicacionId).forEach(c -> aBorrar.add(c.id()));
-        aBorrar.forEach(porId::remove);
     }
 }

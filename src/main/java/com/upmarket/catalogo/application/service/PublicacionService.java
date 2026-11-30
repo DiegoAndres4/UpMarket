@@ -191,8 +191,7 @@ public class PublicacionService implements PublicacionUseCase {
             Publicacion p = cargarNoArchivada(id);
             acceso.asegurarPuedeEliminar(p, actor);
             interesadosRepo.eliminarPorPublicacion(id);
-            // El chat es parte de la publicación: sin aviso no quedan hilos huérfanos en ninguna bandeja.
-            conversaciones.eliminarPorPublicacion(id);
+            // El chat es por pareja de personas: eliminar un aviso no borra las conversaciones.
             publicaciones.eliminar(id);
             buscador.retirar(id);
             return null;

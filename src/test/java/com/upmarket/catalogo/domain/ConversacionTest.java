@@ -17,14 +17,14 @@ import org.junit.jupiter.api.Test;
 class ConversacionTest {
 
     private static Conversacion hilo() {
-        return Conversacion.abrir(9, "ana", "maria", AHORA);
+        return Conversacion.abrir("ana", "maria", AHORA);
     }
 
     @Test
     @DisplayName("Nadie abre un hilo consigo mismo, ni cambiando mayúsculas")
     void noSeAbreConsigoMismo() {
-        assertThrows(ValorInvalidoException.class, () -> Conversacion.abrir(9, "maria", "maria", AHORA));
-        assertThrows(ValorInvalidoException.class, () -> Conversacion.abrir(9, "maria", "MARIA ", AHORA));
+        assertThrows(ValorInvalidoException.class, () -> Conversacion.abrir("maria", "maria", AHORA));
+        assertThrows(ValorInvalidoException.class, () -> Conversacion.abrir("maria", "MARIA ", AHORA));
     }
 
     @Test
@@ -33,7 +33,6 @@ class ConversacionTest {
         Conversacion c = hilo();
         assertNull(c.id());
         assertNull(c.ultimoMensajeEn());
-        assertEquals(9, c.publicacionId());
         assertEquals(AHORA, c.creadaEn());
     }
 

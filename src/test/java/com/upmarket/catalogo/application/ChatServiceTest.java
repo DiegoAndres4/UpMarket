@@ -44,8 +44,6 @@ class ChatServiceTest {
 
         ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
 
-        assertEquals(aviso.getId(), hilo.publicacionId());
-        assertEquals("Calculadora científica", hilo.tituloPublicacion());
         assertEquals("maria", hilo.interlocutor());
         assertEquals("", hilo.ultimoMensaje());
         assertEquals(1, e.interesados.listar(aviso.getId()).size());
@@ -71,8 +69,19 @@ class ChatServiceTest {
 
         ConversacionVista hilo = e.chatService.abrirCon(maria, aviso.getId(), interesIdDe(aviso));
 
-        assertEquals(aviso.getId(), hilo.publicacionId());
         assertEquals("ana", hilo.interlocutor());
+    }
+
+    @Test
+    @DisplayName("Dos publicaciones del mismo vendedor comparten un solo hilo con el comprador")
+    void unSoloHiloPorPareja() {
+        Publicacion calculadora = e.publicar("maria", "Calculadora", "Casio fx-991", "50000", "Tecnología");
+        Publicacion monitor = e.publicar("maria", "Monitor", "LG de 24 pulgadas", "400000", "Tecnología");
+
+        ConversacionVista porCalculadora = e.chatService.abrir(ana, calculadora.getId());
+        ConversacionVista porMonitor = e.chatService.abrir(ana, monitor.getId());
+
+        assertEquals(porCalculadora.id(), porMonitor.id());
     }
 
     @Test

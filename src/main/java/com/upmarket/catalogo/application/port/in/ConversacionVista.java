@@ -4,8 +4,8 @@ import java.time.Instant;
 
 /**
  * Un hilo tal como se ve en la bandeja. {@code interlocutor} es el nombre visible de la otra persona,
- * no su usuario.
+ * no su usuario. El hilo es por pareja de personas, así que no se ata a ninguna publicación.
  */
-public record ConversacionVista(long id, long publicacionId, String tituloPublicacion, String interlocutor,
-                                String ultimoMensaje, Instant ultimaVez, long sinLeer) {
+public record ConversacionVista(long id, String interlocutor, String ultimoMensaje,
+                                Instant ultimaVez, long sinLeer) {
 }

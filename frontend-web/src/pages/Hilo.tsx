@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { Boton } from '../components/acceso'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
@@ -11,6 +11,7 @@ const INTERVALO_MENSAJES = 4000
 /** Hilo de una conversación (`#/mensajes/:id`) con sondeo cada 4 s. Portado de `vistaHilo`. */
 export default function Hilo() {
   const { id } = useParams()
+  const location = useLocation()
   const [sesion] = useState(() => leerSesion())
   const [titulo, setTitulo] = useState('Conversación')
   const [contexto, setContexto] = useState('')
@@ -46,7 +47,7 @@ export default function Hilo() {
         if (!vivo) return
         const conversacion = chats.find((c) => String(c.id) === String(id))
         if (conversacion) {
-          setContexto(conversacion.tituloPublicacion + ' · con ' + conversacion.interlocutor)
+          setContexto('Chat interno')
           setTitulo(conversacion.interlocutor)
         }
         setMensajes(msgs)
@@ -95,6 +96,12 @@ export default function Hilo() {
   useEffect(() => {
     if (listaRef.current) listaRef.current.scrollTop = listaRef.current.scrollHeight
   }, [mensajes])
+
+  // Mensaje inicial sugerido (producto + enlace) al venir desde una publicación.
+  useEffect(() => {
+    const sugerencia = (location.state as { sugerencia?: string } | null)?.sugerencia
+    if (sugerencia) setCuerpo(sugerencia)
+  }, [location.key])
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault()
