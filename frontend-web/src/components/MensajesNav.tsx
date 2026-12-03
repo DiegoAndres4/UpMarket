@@ -41,13 +41,15 @@ export function MensajesNav() {
       title="Mensajes"
       aria-label={noLeidos > 0 ? `Mensajes, ${noLeidos} sin leer` : 'Mensajes'}
     >
-      <Icono d={ICONO_MENSAJES} tamano={20} />
-      <span className="sr-only">Mensajes</span>
-      {noLeidos > 0 && (
-        <span className="nav-icono__badge" aria-hidden="true">
-          {noLeidos > 9 ? '9+' : noLeidos}
-        </span>
-      )}
+      <span className="nav-icono__icono">
+        <Icono d={ICONO_MENSAJES} tamano={20} />
+        {noLeidos > 0 && (
+          <span className="nav-icono__badge" aria-hidden="true">
+            {noLeidos > 9 ? '9+' : noLeidos}
+          </span>
+        )}
+      </span>
+      <span className="nav-icono__texto">Mensajes</span>
     </a>
   )
 }

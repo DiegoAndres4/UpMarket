@@ -93,4 +93,20 @@ test.describe('con sesión', () => {
     await expect(page.locator('#t')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Publicar' })).toBeVisible()
   })
+
+  test('el icono de mensajes muestra la palabra Mensajes al lado', async ({ page }) => {
+    await mockApi(page, (method, url) => {
+      if (url.pathname === '/api/conversaciones/no-leidos') return { body: { total: 0 } }
+      return { body: {} }
+    })
+
+    await page.goto('/#/')
+    const enlace = page.locator('header').getByRole('link', { name: /Mensajes/ })
+    await expect(enlace).toBeVisible()
+    await expect(enlace).toHaveCSS('text-decoration-line', 'none')
+    // Texto visible de verdad, no el «sr-only» de 1 px que solo leen los lectores de pantalla.
+    const texto = enlace.getByText('Mensajes', { exact: true })
+    const caja = await texto.boundingBox()
+    expect(caja?.width ?? 0).toBeGreaterThan(20)
+  })
 })

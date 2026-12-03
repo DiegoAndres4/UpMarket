@@ -978,8 +978,9 @@ body.filtros-abiertos{overflow:hidden}
 /* Mensajes en el encabezado: icono con área táctil cómoda y etiqueta solo para lectores. */
 /* Ajuste por la regla global a{color:var(--accent-text)}: este enlace es un icono, no un
    enlace de texto, y debe llevar el color de texto del tema (blanco en oscuro). */
-.nav-icono{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--radius-control);color:var(--text)}
+.nav-icono{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 12px;border-radius:var(--radius-control);color:var(--text);font-size:var(--text-sm);font-weight:600;white-space:nowrap;text-decoration:none}
 .nav-icono .icono{width:22px;height:22px}
+.nav-icono__icono{position:relative;display:inline-flex;align-items:center;justify-content:center}
 .nav-icono:hover{background:var(--surface-2);color:var(--text)}
 .nav-icono.activo{background:var(--surface-2);color:var(--text)}
 
@@ -1006,7 +1007,7 @@ body.filtros-abiertos{overflow:hidden}
 #nav-mensajes{display:flex;align-items:center;flex:none}
 
 /* Número de mensajes sin leer sobre el icono: el anillo del color de la barra lo separa del trazo. */
-.nav-icono__badge{position:absolute;top:1px;right:1px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.nav-icono__badge{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 
 /* Búsqueda del encabezado: entre la marca y la navegación, con la lupa pegada dentro del campo,
    a la derecha, en lugar de un botón "Buscar" aparte. */
@@ -1019,7 +1020,6 @@ body.filtros-abiertos{overflow:hidden}
 .buscar-campo__lupa:hover{background:var(--surface-2);color:var(--text)}
 .buscar-campo__lupa:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* Bajo 960px la navegación ya no cabe en la barra: la búsqueda vive en el panel móvil. */
-@media(max-width:959px){#buscar-nav,#categorias-nav{display:none}}
 .menu-panel__interior .buscar-form{margin-bottom:8px}
 /* El panel estira enlaces y botones a 52px; la lupa mantiene su tamaño de icono. */
 .menu-panel .buscar-campo__lupa{width:32px;min-height:32px;padding:0}
@@ -1035,6 +1035,10 @@ body.filtros-abiertos{overflow:hidden}
 .categorias-menu__boton:hover,.categorias-menu__boton[aria-expanded="true"]{background:var(--surface-2)}
 .categorias-menu__panel{min-width:220px}
 .categorias-menu__nota{padding:6px 10px;margin:0}
+
+/* Bajo 960px la navegación ya no cabe en la barra: búsqueda y categorías viven en el panel móvil.
+   Va después de las reglas de #categorias-nav para que el display:none no quede anulado. */
+@media(max-width:959px){#buscar-nav,#categorias-nav{display:none}}
 
 /* Tema oscuro: el CTA del header (Publicar / Crear cuenta) conserva el hover del tema claro. */
 :root[data-tema="oscuro"] nav .cta:hover{background:#E0A600}
