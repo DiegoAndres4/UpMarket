@@ -55,6 +55,8 @@ public class SecurityConfig {
                         "/api/pagos/**").authenticated()
                 // Chat interno: el hilo y su contenido son privados, pero quién participa lo decide el dominio.
                 .requestMatchers("/api/conversaciones/**").authenticated()
+                // Presencia: solo el usuario autenticado late por sí mismo; la identidad sale del token.
+                .requestMatchers(HttpMethod.POST, "/api/presencia").authenticated()
                 // Lo demás se niega por defecto.
                 .anyRequest().denyAll())
             .exceptionHandling(e -> e

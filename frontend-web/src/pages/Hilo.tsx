@@ -3,18 +3,15 @@ import { useLocation } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
-import { dia, hora } from '../lib/formato'
+import { dia, haceCuanto, hora } from '../lib/formato'
 import type { Chat, Mensaje } from '../lib/tipos'
 
 const INTERVALO_MENSAJES = 4000
 
 /** Conversación embebida en el panel derecho (lista a la izquierda, mensajes a la derecha). */
-export default function Hilo({ conversacionId }: { conversacionId: string }) {
+export default function Hilo({ conversacionId, chat }: { conversacionId: string; chat?: Chat }) {
   const location = useLocation()
   const [sesion] = useState(() => leerSesion())
-  const [titulo, setTitulo] = useState('Conversación')
-  const [usuario, setUsuario] = useState('')
-  const [foto, setFoto] = useState<string | null>(null)
   const [mensajes, setMensajes] = useState<Mensaje[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -23,6 +20,20 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
   const ultimoVisto = useRef(0)
   const listaRef = useRef<HTMLDivElement>(null)
   const campoRef = useRef<HTMLTextAreaElement>(null)
+
+  // La lista de conversaciones del panel ya sondea cada 4 s: de ahí sale la presencia del interlocutor.
+  const titulo = chat?.interlocutor || 'Conversación'
+  const usuario = chat?.interlocutorUsuario || ''
+  const foto = chat?.interlocutorFoto ?? null
+  const enLinea = chat?.interlocutorEnLinea ?? false
+  const ultimaConexion = chat?.interlocutorUltimaConexion ?? null
+  const estado = !chat
+    ? null
+    : enLinea
+      ? 'En línea'
+      : ultimaConexion
+        ? 'Última conexión ' + haceCuanto(ultimaConexion)
+        : 'Desconectado'
 
   useEffect(() => {
     if (!sesion) window.location.hash = '#/login'
@@ -39,18 +50,9 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
       })
     }
 
-    Promise.all([
-      api<Chat[]>('GET', '/api/conversaciones'),
-      api<Mensaje[]>('GET', `/api/conversaciones/${conversacionId}/mensajes?desde=0`),
-    ])
-      .then(([chats, msgs]) => {
+    api<Mensaje[]>('GET', `/api/conversaciones/${conversacionId}/mensajes?desde=0`)
+      .then((msgs) => {
         if (!vivo) return
-        const conversacion = chats.find((c) => String(c.id) === String(conversacionId))
-        if (conversacion) {
-          setTitulo(conversacion.interlocutor)
-          setUsuario(conversacion.interlocutorUsuario)
-          setFoto(conversacion.interlocutorFoto ?? null)
-        }
         setMensajes(msgs)
         msgs.forEach((m) => {
           if (m.id > ultimoVisto.current) ultimoVisto.current = m.id
@@ -130,6 +132,21 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
 
   if (!sesion) return null
 
+  const identidad = (
+    <>
+      <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
+      <span className="mensajes-hilo__identidad">
+        <h2 className="mensajes-hilo__nombre">{titulo}</h2>
+        {estado && (
+          <span className={'presencia' + (enLinea ? ' presencia--linea' : '')}>
+            {enLinea && <span className="presencia-punto" aria-hidden="true" />}
+            {estado}
+          </span>
+        )}
+      </span>
+    </>
+  )
+
   return (
     <>
       <header className="mensajes-hilo__cab">
@@ -142,14 +159,10 @@ export default function Hilo({ conversacionId }: { conversacionId: string }) {
             href={'#/vendedor/' + encodeURIComponent(usuario)}
             title={'Ver perfil de ' + titulo}
           >
-            <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
-            <h2 className="mensajes-hilo__nombre">{titulo}</h2>
+            {identidad}
           </a>
         ) : (
-          <>
-            <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
-            <h2 className="mensajes-hilo__nombre">{titulo}</h2>
-          </>
+          <span className="mensajes-hilo__persona">{identidad}</span>
         )}
       </header>
 

@@ -41,10 +41,12 @@ public class ChatController {
 
     public record ConversacionResponse(long id, String interlocutorUsuario, String interlocutor,
                                        String interlocutorFoto, String ultimoMensaje,
-                                       Instant ultimaVez, long sinLeer) {
+                                       Instant ultimaVez, long sinLeer, boolean interlocutorEnLinea,
+                                       Instant interlocutorUltimaConexion) {
         static ConversacionResponse de(ConversacionVista vista) {
             return new ConversacionResponse(vista.id(), vista.interlocutorUsuario(), vista.interlocutor(),
-                    vista.interlocutorFoto(), vista.ultimoMensaje(), vista.ultimaVez(), vista.sinLeer());
+                    vista.interlocutorFoto(), vista.ultimoMensaje(), vista.ultimaVez(), vista.sinLeer(),
+                    vista.interlocutorEnLinea(), vista.interlocutorUltimaConexion());
         }
     }
 

@@ -42,6 +42,18 @@ export const dia = (iso: string): string => {
 /** Fecha sin hora para columnas estrechas del panel. */
 export const fechaCorta = (iso: string): string => FECHA_CORTA.format(new Date(iso))
 
+/** «hace 3 min» para la última conexión del chat; en tiempos largos, la fecha corta. */
+export const haceCuanto = (iso: string): string => {
+  const minutos = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000)
+  if (minutos < 1) return 'hace un momento'
+  if (minutos < 60) return `hace ${minutos} min`
+  const horas = Math.floor(minutos / 60)
+  if (horas < 24) return `hace ${horas} h`
+  const dias = Math.floor(horas / 24)
+  if (dias < 7) return `hace ${dias} d`
+  return fechaCorta(iso)
+}
+
 export const numero = (valor: number): string => NUMERO.format(valor)
 
 /** «1 vista» / «N vistas» como en la cartelera. */

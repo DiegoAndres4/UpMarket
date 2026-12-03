@@ -2,6 +2,7 @@ package com.upmarket.catalogo.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -189,5 +190,46 @@ class ChatServiceTest {
         assertThrows(ConversacionNoEncontradaException.class, () -> e.chatService.mensajes(ana, 999, 0));
         assertThrows(ConversacionNoEncontradaException.class,
                 () -> e.chatService.enviar(ana, 999, new EnviarMensajeCommand("hola")));
+    }
+
+    @Test
+    @DisplayName("La bandeja marca en línea al interlocutor cuyo último latido tiene menos de un minuto")
+    void interlocutorEnLinea() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+        e.chatService.enviar(ana, hilo.id(), new EnviarMensajeCommand("Hola"));
+
+        e.presencia.marcar("maria", e.reloj.instant());
+
+        ConversacionVista vista = e.chatService.bandeja(ana).get(0);
+        assertTrue(vista.interlocutorEnLinea());
+        assertEquals(e.reloj.instant(), vista.interlocutorUltimaConexion());
+    }
+
+    @Test
+    @DisplayName("Pasado el minuto sin latido deja de estar en línea, pero se conserva la última conexión")
+    void presenciaVence() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+        e.chatService.enviar(ana, hilo.id(), new EnviarMensajeCommand("Hola"));
+        e.presencia.marcar("maria", e.reloj.instant());
+
+        e.pasar(Duration.ofSeconds(61));
+
+        ConversacionVista vista = e.chatService.bandeja(ana).get(0);
+        assertFalse(vista.interlocutorEnLinea());
+        assertEquals(e.reloj.instant().minusSeconds(61), vista.interlocutorUltimaConexion());
+    }
+
+    @Test
+    @DisplayName("Quien nunca latió aparece desconectado y sin última conexión")
+    void sinPresencia() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+        e.chatService.enviar(ana, hilo.id(), new EnviarMensajeCommand("Hola"));
+
+        ConversacionVista vista = e.chatService.bandeja(ana).get(0);
+        assertFalse(vista.interlocutorEnLinea());
+        assertNull(vista.interlocutorUltimaConexion());
     }
 }

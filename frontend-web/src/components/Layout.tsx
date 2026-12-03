@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { leerSesion } from '../lib/api'
+import { api, leerSesion } from '../lib/api'
 import { Footer } from './Footer'
 import { Header } from './Header'
+
+/** La presencia se refresca cada 30 s: con dos latidos de margen, el chat la da por viva un minuto. */
+const INTERVALO_PRESENCIA = 30_000
 
 const TITULOS: Record<string, string> = {
   '/login': 'Ingresar · UPMarket',
@@ -58,6 +61,26 @@ export function Layout() {
       h1.focus({ preventScroll: true })
     }
   }, [pathname, haySesion])
+
+  // Latido de presencia: vale para cualquier pantalla, no solo la de mensajes.
+  useEffect(() => {
+    if (!haySesion) return
+    const latir = () => {
+      api('POST', '/api/presencia').catch(() => {
+        /* si falla, el siguiente latido reintenta */
+      })
+    }
+    latir()
+    const intervalo = window.setInterval(latir, INTERVALO_PRESENCIA)
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') latir()
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => {
+      window.clearInterval(intervalo)
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [haySesion])
 
   return (
     <>

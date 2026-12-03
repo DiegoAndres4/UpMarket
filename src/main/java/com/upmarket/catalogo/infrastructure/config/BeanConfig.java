@@ -2,6 +2,7 @@ package com.upmarket.catalogo.infrastructure.config;
 
 import com.upmarket.catalogo.application.port.in.CategoriaUseCase;
 import com.upmarket.catalogo.application.port.in.ChatUseCase;
+import com.upmarket.catalogo.application.port.in.PresenciaUseCase;
 import com.upmarket.catalogo.application.port.in.PublicacionUseCase;
 import com.upmarket.catalogo.application.port.in.admin.AdminUseCase;
 import com.upmarket.catalogo.application.port.in.admin.DocumentosUseCase;
@@ -152,10 +153,16 @@ public class BeanConfig {
     @Bean
     ChatUseCase chatUseCase(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
                             InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
-                            PerfilPublicoPort perfiles, TransaccionPort transaccion, Clock reloj,
-                            PoliticaChat politica) {
+                            PerfilPublicoPort perfiles, PresenciaPort presencia, TransaccionPort transaccion,
+                            Clock reloj, PoliticaChat politica) {
         return new ChatService(conversaciones, mensajes, interesados, casosDePublicacion,
-                perfiles, transaccion, reloj, politica);
+                perfiles, presencia, transaccion, reloj, politica);
+    }
+
+    /** Presencia: el latido de la interfaz se guarda con el reloj del negocio. */
+    @Bean
+    PresenciaUseCase presenciaUseCase(PresenciaPort presencia, Clock reloj) {
+        return new PresenciaService(presencia, reloj);
     }
 
     @Bean

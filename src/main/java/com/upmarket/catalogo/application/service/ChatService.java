@@ -9,6 +9,7 @@ import com.upmarket.catalogo.application.port.out.ConversacionRepositoryPort;
 import com.upmarket.catalogo.application.port.out.InteresRepositoryPort;
 import com.upmarket.catalogo.application.port.out.MensajeRepositoryPort;
 import com.upmarket.catalogo.application.port.out.PerfilPublicoPort;
+import com.upmarket.catalogo.application.port.out.PresenciaPort;
 import com.upmarket.catalogo.application.port.out.TransaccionPort;
 import com.upmarket.catalogo.domain.exception.AccesoDenegadoException;
 import com.upmarket.catalogo.domain.exception.ConversacionNoEncontradaException;
@@ -19,6 +20,8 @@ import com.upmarket.catalogo.domain.model.Mensaje;
 import com.upmarket.catalogo.domain.model.Publicacion;
 import com.upmarket.catalogo.domain.service.PoliticaChat;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -32,24 +35,29 @@ public class ChatService implements ChatUseCase {
     /** La bandeja no crece sin límite: se muestran los hilos más recientes. */
     private static final int MAX_BANDEJA = 50;
 
+    /** Se considera en línea a quien latió en este margen: dos latidos de la interfaz (cada 30 s). */
+    public static final Duration VENTANA_EN_LINEA = Duration.ofSeconds(60);
+
     private final ConversacionRepositoryPort conversaciones;
     private final MensajeRepositoryPort mensajes;
     private final InteresRepositoryPort interesados;
     private final PublicacionUseCase casosDePublicacion;
     private final PerfilPublicoPort perfiles;
+    private final PresenciaPort presencia;
     private final TransaccionPort transaccion;
     private final Clock reloj;
     private final PoliticaChat politica;
 
     public ChatService(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
                        InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
-                       PerfilPublicoPort perfiles, TransaccionPort transaccion, Clock reloj,
-                       PoliticaChat politica) {
+                       PerfilPublicoPort perfiles, PresenciaPort presencia, TransaccionPort transaccion,
+                       Clock reloj, PoliticaChat politica) {
         this.conversaciones = conversaciones;
         this.mensajes = mensajes;
         this.interesados = interesados;
         this.casosDePublicacion = casosDePublicacion;
         this.perfiles = perfiles;
+        this.presencia = presencia;
         this.transaccion = transaccion;
         this.reloj = reloj;
         this.politica = politica;
@@ -102,8 +110,9 @@ public class ChatService implements ChatUseCase {
                     .toList();
             Map<String, String> nombres = perfiles.nombres(interlocutores);
             Map<String, String> fotos = perfiles.fotos(interlocutores);
+            Map<String, Instant> conexiones = presencia.ultimasConexiones(interlocutores);
             return recientes.stream()
-                    .map(c -> deBandeja(c, actor.username(), ultimos, pendientes, nombres, fotos))
+                    .map(c -> deBandeja(c, actor.username(), ultimos, pendientes, nombres, fotos, conexiones))
                     .toList();
         });
     }
@@ -164,14 +173,18 @@ public class ChatService implements ChatUseCase {
         List<Long> ids = List.of(conversacion.id());
         return deBandeja(conversacion, usuario, mensajes.ultimosDe(ids),
                 mensajes.contarSinLeerPorHilo(ids, usuario),
-                perfiles.nombres(interlocutores), perfiles.fotos(interlocutores));
+                perfiles.nombres(interlocutores), perfiles.fotos(interlocutores),
+                presencia.ultimasConexiones(interlocutores));
     }
 
     private ConversacionVista deBandeja(Conversacion conversacion, String usuario, Map<Long, Mensaje> ultimos,
                                         Map<Long, Long> pendientes, Map<String, String> nombres,
-                                        Map<String, String> fotos) {
+                                        Map<String, String> fotos, Map<String, Instant> conexiones) {
         String interlocutor = conversacion.interlocutorDe(usuario);
         Mensaje ultimo = ultimos.get(conversacion.id());
+        Instant ultimaConexion = conexiones.get(interlocutor);
+        boolean enLinea = ultimaConexion != null
+                && !ultimaConexion.plus(VENTANA_EN_LINEA).isBefore(reloj.instant());
         return new ConversacionVista(
                 conversacion.id(),
                 interlocutor,
@@ -179,7 +192,9 @@ public class ChatService implements ChatUseCase {
                 fotos.get(interlocutor),
                 ultimo == null ? "" : ultimo.cuerpo(),
                 ultimo == null ? conversacion.creadaEn() : ultimo.enviadoEn(),
-                pendientes.getOrDefault(conversacion.id(), 0L));
+                pendientes.getOrDefault(conversacion.id(), 0L),
+                enLinea,
+                ultimaConexion);
     }
 
     private static MensajeVista vistaMensaje(Mensaje mensaje, String usuario) {

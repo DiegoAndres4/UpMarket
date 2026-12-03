@@ -103,6 +103,10 @@ export type Chat = {
   ultimoMensaje?: string | null
   ultimaVez: string
   sinLeer: number
+  /** Verdadero si el último latido del interlocutor tiene menos de un minuto. */
+  interlocutorEnLinea: boolean
+  /** Último latido conocido; nulo si esa persona nunca abrió la aplicación. */
+  interlocutorUltimaConexion?: string | null
 }
 
 export type Mensaje = {

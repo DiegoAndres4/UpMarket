@@ -32,7 +32,7 @@ export default function Conversaciones() {
         if (!vivo) return
         // Solo se repinta si algo cambió: repintar cada 4 s robaría el foco y el scroll.
         const nueva = lista
-          .map((c) => [c.id, c.sinLeer, c.ultimaVez, c.ultimoMensaje].join('|'))
+          .map((c) => [c.id, c.sinLeer, c.ultimaVez, c.ultimoMensaje, c.interlocutorEnLinea].join('|'))
           .join(';')
         if (nueva === firma.current) return
         firma.current = nueva
@@ -83,6 +83,9 @@ export default function Conversaciones() {
                   <span className="chat-fila__cuerpo">
                     <span className="chat-fila__cab">
                       <strong className="chat-fila__nombre">{c.interlocutor}</strong>
+                      {c.interlocutorEnLinea && (
+                        <span className="presencia-punto" role="img" aria-label="En línea" title="En línea" />
+                      )}
                       <span className="chat-fila__fecha">{fecha(c.ultimaVez)}</span>
                       {c.sinLeer > 0 && (
                         <span className="chat-fila__badge" aria-label={c.sinLeer + ' mensajes sin leer'}>
@@ -101,7 +104,11 @@ export default function Conversaciones() {
 
       <section className="mensajes-hilo" aria-label="Conversación">
         {id ? (
-          <Hilo key={id} conversacionId={id} />
+          <Hilo
+            key={id}
+            conversacionId={id}
+            chat={chats?.find((c) => String(c.id) === String(id))}
+          />
         ) : (
           <div className="mensajes-vacio">
             <p>Elige una conversación</p>
