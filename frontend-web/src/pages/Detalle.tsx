@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Boton } from '../components/acceso'
@@ -7,9 +7,8 @@ import { IndicadoresPublicacion } from '../components/Indicador'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { fecha, precio } from '../lib/formato'
-import { enlaceWhatsApp, formatoCel, nombreCorto, soloDigitos } from '../lib/telefono'
+import { nombreCorto } from '../lib/telefono'
 import type {
-  Contacto,
   DatosResenas,
   PerfilPublico,
   PublicacionDetalle,
@@ -43,12 +42,14 @@ export default function Detalle() {
   const [perfil, setPerfil] = useState<PerfilPublico | null>(null)
   const [resenas, setResenas] = useState<DatosResenas | null>(null)
   const [fotoActual, setFotoActual] = useState(0)
-  const [contacto, setContacto] = useState<Contacto | null>(null)
   const [mostrarForm, setMostrarForm] = useState(false)
   const [accion, setAccion] = useState<string | null>(null)
   const [refresco, setRefresco] = useState(0)
   const [recargaResenas, setRecargaResenas] = useState(0)
   const sesion = leerSesion()
+  const usuarioActual = sesion?.usuario
+  // Evita registrar el interés dos veces para la misma publicación (StrictMode o recargas).
+  const interesRegistrado = useRef<string | null>(null)
 
   useEffect(() => {
     let vivo = true
@@ -82,6 +83,18 @@ export default function Detalle() {
       vivo = false
     }
   }, [p])
+
+  // El interés se registra al abrir la publicación: ya no existe el botón que pedía el contacto.
+  useEffect(() => {
+    if (!p || !usuarioActual || usuarioActual === p.vendedor) return
+    if (p.estadoPublicacion !== 'DISPONIBLE') return
+    if (interesRegistrado.current === String(p.id)) return
+    interesRegistrado.current = String(p.id)
+    api('POST', `/api/publicaciones/${p.id}/interes`).catch(() => {
+      // Se permite reintentar en la próxima entrada.
+      interesRegistrado.current = null
+    })
+  }, [p, usuarioActual])
 
   useEffect(() => {
     if (!p) return
@@ -121,18 +134,6 @@ export default function Detalle() {
   const esMia = Boolean(sesion && sesion.usuario === p.vendedor)
   const nombreVendedor = perfil?.nombre || nombreCorto(p.vendedor)
   const yaResene = Boolean(sesion && resenas?.resenas.some((r) => r.autor === sesion.usuario))
-
-  async function verContacto() {
-    if (!p) return
-    setAccion('contacto')
-    try {
-      setContacto(await api<Contacto>('GET', `/api/publicaciones/${p.id}/contacto`))
-    } catch (e) {
-      aviso(e instanceof Error ? e.message : 'No se pudo obtener el contacto', true)
-    } finally {
-      setAccion(null)
-    }
-  }
 
   async function escribir() {
     if (!p) return
@@ -267,18 +268,8 @@ export default function Detalle() {
           </div>
 
           <div className="vendedor-acciones">
-            {disponible && (
-              <Boton
-                onClick={verContacto}
-                cargando={accion === 'contacto'}
-                etiquetaCargando="Cargando…"
-              >
-                Ver WhatsApp o correo del vendedor
-              </Boton>
-            )}
             {disponible && sesion && !esMia && (
               <Boton
-                className="sec"
                 onClick={escribir}
                 cargando={accion === 'chat'}
                 etiquetaCargando="Abriendo…"
@@ -287,46 +278,6 @@ export default function Detalle() {
               </Boton>
             )}
           </div>
-
-          {contacto && (
-            <div className="contacto">
-              <strong className="contacto__titulo">Contacta a {nombreVendedor}</strong>
-              {contacto.whatsapp && (
-                <>
-                  <p>
-                    <strong>Celular: </strong>
-                    <a href={'tel:+57' + soloDigitos(contacto.whatsapp)}>
-                      +57 {formatoCel(contacto.whatsapp)}
-                    </a>
-                  </p>
-                  <p className="contacto__accion">
-                    <a
-                      className="btn sec"
-                      href={enlaceWhatsApp(contacto.whatsapp)}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      Abrir WhatsApp
-                    </a>
-                    <span className="meta">Se abre en una pestaña nueva.</span>
-                  </p>
-                </>
-              )}
-              {contacto.correo && (
-                <p>
-                  <strong>Correo: </strong>
-                  <a href={'mailto:' + contacto.correo}>{contacto.correo}</a>
-                </p>
-              )}
-              {!contacto.whatsapp && !contacto.correo && (
-                <p>El vendedor no registró datos de contacto.</p>
-              )}
-              <p className="confianza">
-                Acuerden la entrega en un lugar público del campus y revisen el artículo antes de
-                pagar.
-              </p>
-            </div>
-          )}
 
           <div className="zona-resena">
             {!esMia && !yaResene && !mostrarForm && (

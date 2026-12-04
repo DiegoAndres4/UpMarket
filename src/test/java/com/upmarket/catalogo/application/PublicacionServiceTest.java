@@ -225,6 +225,30 @@ class PublicacionServiceTest {
         assertEquals(0, e.interesados.total(p.getId()));
     }
 
+    @Test
+    @DisplayName("Abrir la publicación registra el interés; autor y ADMIN no cuentan; vendida no registra")
+    void registrarInteresAlAbrir() {
+        Publicacion p = e.publicar("maria", "Calculadora", "Casio fx-991 casi nueva", "50000", "Tecnología");
+        e.perfilesContacto.registrar("jose", "José Pérez", "3001234567");
+
+        e.publicacionService.registrarInteres(Datos.estudiante("jose"), p.getId());
+        List<InteresadoVista> lista = e.publicacionService.interesados(Datos.estudiante("maria"), p.getId());
+        assertEquals(1, lista.size());
+        assertEquals("José Pérez", lista.get(0).nombre());
+        assertEquals(1, lista.get(0).veces());
+
+        e.publicacionService.registrarInteres(Datos.estudiante("maria"), p.getId());
+        e.publicacionService.registrarInteres(e.admin(), p.getId());
+        assertEquals(1, e.publicacionService.interesados(Datos.estudiante("maria"), p.getId()).size());
+
+        assertThrows(PublicacionNoEncontradaException.class,
+                () -> e.publicacionService.registrarInteres(Datos.estudiante("jose"), 999));
+
+        e.publicacionService.marcarVendida(Datos.estudiante("maria"), p.getId());
+        assertThrows(EstadoInvalidoException.class,
+                () -> e.publicacionService.registrarInteres(Datos.estudiante("jose"), p.getId()));
+    }
+
     // ---- HU-12 ----
 
     @Test

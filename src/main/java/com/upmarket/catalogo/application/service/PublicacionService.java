@@ -134,6 +134,16 @@ public class PublicacionService implements PublicacionUseCase {
     }
 
     @Override
+    public void registrarInteres(Actor actor, long id) {
+        Publicacion p = cargarVisible(actor, id);
+        // La publicación debe seguir disponible: una vendida ya no recibe interesados.
+        p.contactoDisponible();
+        if (!acceso.esAutor(p, actor) && !actor.esAdmin()) {
+            interesadosRepo.registrar(id, actor.username(), reloj.instant());
+        }
+    }
+
+    @Override
     public List<InteresadoVista> interesados(Actor actor, long id) {
         return transaccion.ejecutar(() -> {
             Publicacion p = cargarNoArchivada(id);

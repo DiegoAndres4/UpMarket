@@ -80,6 +80,16 @@ public class PublicacionController {
         return ContactoResponse.de(publicaciones.contacto(ActorActual.obtener(), id));
     }
 
+    /**
+     * Registra el interés al abrir la publicación, sin entregar el contacto del vendedor. Lo llama el
+     * detalle público; el autor y los ADMIN no cuentan como interesados.
+     */
+    @PostMapping("/{id}/interes")
+    public ResponseEntity<Void> interes(@PathVariable long id) {
+        publicaciones.registrarInteres(ActorActual.obtener(), id);
+        return ResponseEntity.noContent().build();
+    }
+
     /** Personas que pidieron el contacto. Solo el autor de la publicación. */
     @GetMapping("/{id}/interesados")
     public List<InteresadoResponse> interesados(@PathVariable long id) {

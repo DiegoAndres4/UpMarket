@@ -24,6 +24,12 @@ public interface PublicacionUseCase {
     /** «Contactar al vendedor»: entrega el contacto de una publicación disponible. */
     Contacto contacto(Actor actor, long id);
 
+    /**
+     * Registra que la persona abrió la publicación, sin revelar el contacto del vendedor. Sustituye al
+     * registro que antes ocurría al pedir el contacto. El autor y los ADMIN no cuentan.
+     */
+    void registrarInteres(Actor actor, long id);
+
     /** Personas que pidieron el contacto de una publicación. Solo el autor puede verlas. */
     List<InteresadoVista> interesados(Actor actor, long id);
 

@@ -79,7 +79,7 @@ export default function Interesados() {
 
       <section className="panel interesados-pagina" aria-label="Personas interesadas">
         <p className="meta">
-          Solo aparecen quienes pidieron tu contacto; las visitas no se registran.
+          Aparecen las personas que abrieron tu publicación y las que te escribieron.
         </p>
 
         {error ? (
@@ -89,7 +89,7 @@ export default function Interesados() {
             Cargando personas interesadas…
           </p>
         ) : personas.length === 0 ? (
-          <p className="meta">Todavía no hay personas que hayan pedido tu contacto.</p>
+          <p className="meta">Todavía no hay personas interesadas en tu publicación.</p>
         ) : (
           <ul className="interesados-lista__items">
             {personas.map((persona) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Avatar } from '../components/Avatar'
 import { Boton, CampoCelular } from '../components/acceso'
-import { api, CLAVE_TOKEN, leerSesion } from '../lib/api'
+import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { cerrarSesion } from '../lib/sesion'
 import { subirArchivo } from '../lib/subirArchivo'
@@ -21,11 +21,9 @@ export default function Perfil() {
   const [subiendo, setSubiendo] = useState<number | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [quitando, setQuitando] = useState(false)
-  const [borrando, setBorrando] = useState(false)
 
   const [error, setError] = useState<string | null>(null)
   const [errorFoto, setErrorFoto] = useState<string | null>(null)
-  const [confirmacion, setConfirmacion] = useState('')
 
   const inputFoto = useRef<HTMLInputElement>(null)
   const errorFotoRef = useRef<HTMLParagraphElement>(null)
@@ -170,21 +168,6 @@ export default function Perfil() {
     }
   }
 
-  async function eliminarCuenta() {
-    setBorrando(true)
-    try {
-      await api('DELETE', '/api/perfil')
-      localStorage.removeItem(CLAVE_TOKEN)
-      window.location.hash = '#/login'
-      aviso('Tu cuenta fue eliminada')
-    } catch (e) {
-      aviso(e instanceof Error ? e.message : 'No se pudo eliminar la cuenta', true)
-      setBorrando(false)
-    }
-  }
-
-  const puedeBorrar = confirmacion.trim() === 'ELIMINAR' && !borrando
-
   return (
     <>
       <h1>Mi perfil</h1>
@@ -322,40 +305,6 @@ export default function Perfil() {
             <div className="acciones">
               <button className="btn sec" type="button" onClick={cerrarSesion}>
                 Cerrar sesión
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="ajustes-seccion">
-          <div className="ajustes-info">
-            <h2>Eliminar cuenta</h2>
-            <p>
-              Se borrarán todas tus publicaciones, tus fotos y tu perfil. No se puede deshacer. Tu
-              correo no podrá volver a registrarse.
-            </p>
-          </div>
-          <div className="ajustes-panel">
-            <label htmlFor="conf">Escribe ELIMINAR para confirmar</label>
-            <input
-              id="conf"
-              autoComplete="off"
-              placeholder="ELIMINAR"
-              aria-describedby="ayuda-conf"
-              value={confirmacion}
-              onChange={(e) => setConfirmacion(e.target.value)}
-            />
-            <p className="ayuda" id="ayuda-conf">
-              Esta acción elimina tu cuenta de forma definitiva.
-            </p>
-            <div className="acciones">
-              <button
-                className="btn peligro"
-                type="button"
-                disabled={!puedeBorrar}
-                onClick={eliminarCuenta}
-              >
-                {borrando ? 'Eliminando…' : 'Eliminar mi cuenta definitivamente'}
               </button>
             </div>
           </div>

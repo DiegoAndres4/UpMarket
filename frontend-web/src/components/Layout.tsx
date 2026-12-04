@@ -42,14 +42,16 @@ export function Layout() {
     pathname === '/confirma-tu-correo' ||
     pathname === '/verificar'
   const landing = pathname === '/' && !haySesion
+  const mensajes = pathname === '/mensajes' || pathname.startsWith('/mensajes/')
 
   useEffect(() => {
     document.body.classList.toggle('pantalla-acceso', acceso)
     document.body.classList.toggle('pantalla-landing', landing)
+    document.body.classList.toggle('pantalla-mensajes', mensajes)
     return () => {
-      document.body.classList.remove('pantalla-acceso', 'pantalla-landing')
+      document.body.classList.remove('pantalla-acceso', 'pantalla-landing', 'pantalla-mensajes')
     }
-  }, [acceso, landing])
+  }, [acceso, landing, mensajes])
 
   useEffect(() => {
     document.title = tituloDe(pathname, haySesion)
@@ -99,7 +101,7 @@ export function Layout() {
         <Outlet />
       </main>
       <div id="aviso" className="aviso" role="status" aria-atomic="true" hidden />
-      <Footer />
+      {!mensajes && <Footer />}
     </>
   )
 }

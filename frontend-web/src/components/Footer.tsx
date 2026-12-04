@@ -16,16 +16,11 @@ export function Footer() {
           <p className="pie__lema">
             El mercado de los estudiantes de la Universidad de Pamplona, sede Villa del Rosario.
           </p>
-          <a
-            className="btn pie__accion"
-            href={esAdmin ? '/admin/' : sesion ? '#/publicar' : '#/registro'}
-          >
-            {esAdmin
-              ? 'Ir al panel de administración'
-              : sesion
-                ? 'Publicar un artículo'
-                : 'Crear cuenta'}
-          </a>
+          {(!sesion || esAdmin) && (
+            <a className="btn pie__accion" href={esAdmin ? '/admin/' : '#/registro'}>
+              {esAdmin ? 'Ir al panel de administración' : 'Crear cuenta'}
+            </a>
+          )}
         </div>
         <nav className="pie__nav" aria-label="Pie de página">
           <div className="pie__grupo">

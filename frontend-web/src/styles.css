@@ -54,7 +54,7 @@
     --text-muted:#C2BBAE;
     --placeholder:#9A9385;
     --primary:#F5B700;
-    --primary-hover:#FFC933;
+    --primary-hover:#E0A600;
     --primary-soft:#3A300F;
     --primary-ink:#FFE08A;
     --accent:#D62828;
@@ -91,7 +91,7 @@
   --text-muted:#C2BBAE;
   --placeholder:#9A9385;
   --primary:#F5B700;
-  --primary-hover:#FFC933;
+  --primary-hover:#E0A600;
   --primary-soft:#3A300F;
   --primary-ink:#FFE08A;
   --accent:#D62828;
@@ -141,7 +141,7 @@ nav a,nav button{font:inherit;font-size:var(--text-sm);padding:9px 12px;border-r
 nav a:hover,nav button:hover{background:var(--surface);color:var(--text)}
 nav a.activo{background:var(--surface-2);color:var(--text);font-weight:600}
 nav .cta{background:var(--primary);color:var(--on-primary);font-weight:700}
-nav .cta:hover{background:var(--primary-hover)}
+nav .cta:hover{background:var(--primary-hover);color:var(--on-primary)}
 .menu{display:none;background:none;border:0;color:var(--text);border-radius:var(--radius-control);width:44px;height:44px;cursor:pointer;align-items:center;justify-content:center;flex:none}
 .menu:hover{background:var(--surface)}
 .menu svg{width:22px;height:22px;display:block}
@@ -1073,10 +1073,36 @@ body.filtros-abiertos{overflow:hidden}
 .mensajes-volver{display:none;font-size:1.4rem;line-height:1;text-decoration:none;color:var(--text)}
 .mensajes-vacio{min-height:320px;display:grid;place-content:center;text-align:center;color:var(--text-muted);border:1px dashed var(--border-strong);border-radius:var(--radius-panel);padding:24px}
 .mensajes-vacio p{margin:0}
-@media(max-width:900px){
+@media(max-width:640px){
   .mensajes-app{grid-template-columns:1fr}
   .mensajes-app[data-activo="true"] .mensajes-lista{display:none}
   .mensajes-app[data-activo="false"] .mensajes-hilo{display:none}
   .mensajes-volver{display:inline}
   .mensajes-lista{max-height:none}
+}
+
+/* Chat interno a pantalla completa: bandeja pegada a la izquierda y conversación ocupando el resto. */
+body.pantalla-mensajes{overflow:hidden}
+/* React monta todo dentro de #root: debe ser el flex que reparte la altura del viewport. */
+body.pantalla-mensajes #root{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.pantalla-mensajes #app{flex:1;min-height:0;max-width:none;padding:0;overflow:hidden}
+body.pantalla-mensajes .mensajes-app{height:100%;grid-template-columns:340px minmax(0,1fr);gap:0;align-items:stretch}
+body.pantalla-mensajes .mensajes-lista{height:100%;max-height:none;border:0;border-right:1px solid var(--border);border-radius:0}
+body.pantalla-mensajes .mensajes-lista__items{flex:1;min-height:0;padding:0;gap:0;align-content:start;grid-auto-rows:max-content}
+/* Filas pegadas estilo WhatsApp: ancho completo, sin tarjetas, separadas por una línea. */
+body.pantalla-mensajes .mensajes-lista__items .chat-fila{border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--surface);padding:11px 14px}
+body.pantalla-mensajes .mensajes-lista__items li:last-child .chat-fila{border-bottom:0}
+body.pantalla-mensajes .mensajes-lista__items .chat-fila:hover,
+body.pantalla-mensajes .mensajes-lista__items .chat-fila:focus-visible{background:var(--surface-2)}
+body.pantalla-mensajes .mensajes-lista__items .chat-fila--activo{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent)}
+body.pantalla-mensajes .mensajes-lista__items .chat-fila--nuevo .chat-fila__ultimo{font-weight:600;color:var(--text)}
+body.pantalla-mensajes .mensajes-hilo{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0}
+body.pantalla-mensajes .mensajes-hilo__cab{margin:0;padding:12px 16px;border-bottom:1px solid var(--border);flex:none}
+body.pantalla-mensajes .mensajes-hilo .hilo-pagina{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto;border:0;border-radius:0;padding:16px;overflow:hidden}
+body.pantalla-mensajes .hilo{max-height:none;min-height:0;height:100%}
+body.pantalla-mensajes .mensajes-vacio{flex:1;margin:16px}
+/* Solo en pantallas de teléfono se alterna entre lista e hilo. */
+@media(max-width:640px){
+  body.pantalla-mensajes .mensajes-app{grid-template-columns:1fr}
+  body.pantalla-mensajes .mensajes-lista{border-right:0}
 }
