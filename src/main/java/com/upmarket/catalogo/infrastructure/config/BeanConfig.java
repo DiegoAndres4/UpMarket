@@ -153,10 +153,10 @@ public class BeanConfig {
     @Bean
     ChatUseCase chatUseCase(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
                             InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
-                            PerfilPublicoPort perfiles, PresenciaPort presencia, TransaccionPort transaccion,
-                            Clock reloj, PoliticaChat politica) {
+                            PerfilPublicoPort perfiles, PresenciaPort presencia, GestionFotosPort gestionFotos,
+                            TransaccionPort transaccion, Clock reloj, PoliticaChat politica) {
         return new ChatService(conversaciones, mensajes, interesados, casosDePublicacion,
-                perfiles, presencia, transaccion, reloj, politica);
+                perfiles, presencia, gestionFotos, transaccion, reloj, politica);
     }
 
     /** Presencia: el latido de la interfaz se guarda con el reloj del negocio. */

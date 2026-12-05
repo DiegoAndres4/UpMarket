@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -36,10 +38,12 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
-        "seguridad.jwt.secret-base64=Lu7e1SCfczRWZpilqgAQVZqNiJopaxOzxiu9UaLENKGTeGeBtIyfpBegmsIKQS3D6pmEiahNszQXjzxmhjabaw=="})
+        "seguridad.jwt.secret-base64=Lu7e1SCfczRWZpilqgAQVZqNiJopaxOzxiu9UaLENKGTeGeBtIyfpBegmsIKQS3D6pmEiahNszQXjzxmhjabaw==",
+        "fotos.directorio=target/fotos-chat-prueba"})
 class ChatRestTest {
 
     private static final String SECRETO = "Lu7e1SCfczRWZpilqgAQVZqNiJopaxOzxiu9UaLENKGTeGeBtIyfpBegmsIKQS3D6pmEiahNszQXjzxmhjabaw==";
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
     private static final AtomicInteger SECUENCIA = new AtomicInteger(0);
 
     @Autowired
@@ -147,6 +151,56 @@ class ChatRestTest {
                 .andExpect(jsonPath("$.mensaje").value("El mensaje no puede superar los 2000 caracteres"));
         mvc.perform(con(post("/api/conversaciones/" + hilo + "/mensajes"), token(comprador),
                 "{\"cuerpo\":\"" + "a".repeat(2000) + "\"}")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Una imagen subida por quien escribe se envía como mensaje y la ve el otro")
+    void mensajeConImagen() throws Exception {
+        String vendedor = unico("vendedor"), comprador = unico("comprador");
+        long aviso = publicar(vendedor);
+        long hilo = abrirComoComprador(aviso, comprador);
+
+        var subida = mvc.perform(multipart("/api/fotos")
+                        .file(new MockMultipartFile("archivo", "chat.png", "image/png", PNG))
+                        .header("Authorization", "Bearer " + token(comprador)))
+                .andExpect(status().isCreated()).andReturn();
+        String url = JsonPath.read(subida.getResponse().getContentAsString(), "$.url");
+
+        mvc.perform(con(post("/api/conversaciones/" + hilo + "/mensajes"), token(comprador),
+                        "{\"cuerpo\":\"\",\"adjunto\":\"" + url + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cuerpo").value(""))
+                .andExpect(jsonPath("$.adjunto").value(url));
+
+        mvc.perform(con(get("/api/conversaciones/" + hilo + "/mensajes"), token(vendedor), null))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].adjunto").value(url));
+    }
+
+    @Test
+    @DisplayName("Una imagen ajena o no registrada se rechaza con un 400 explicativo")
+    void adjuntoNoRegistradoEs400() throws Exception {
+        String vendedor = unico("vendedor"), comprador = unico("comprador");
+        long aviso = publicar(vendedor);
+        long hilo = abrirComoComprador(aviso, comprador);
+
+        mvc.perform(con(post("/api/conversaciones/" + hilo + "/mensajes"), token(comprador),
+                        "{\"cuerpo\":\"\",\"adjunto\":\"/api/fotos/00000000-0000-0000-0000-000000000000.png\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("La imagen no está registrada para esta cuenta"));
+    }
+
+    @Test
+    @DisplayName("Sin texto ni imagen el mensaje no se envía")
+    void mensajeSinContenidoEs400() throws Exception {
+        String vendedor = unico("vendedor"), comprador = unico("comprador");
+        long aviso = publicar(vendedor);
+        long hilo = abrirComoComprador(aviso, comprador);
+
+        mvc.perform(con(post("/api/conversaciones/" + hilo + "/mensajes"), token(comprador),
+                        "{\"cuerpo\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("El mensaje no puede estar vacío"));
     }
 
     @Test

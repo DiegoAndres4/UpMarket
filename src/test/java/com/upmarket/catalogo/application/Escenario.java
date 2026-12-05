@@ -47,11 +47,20 @@ final class Escenario {
         }
     };
     final PerfilContactoEnMemoria perfilesContacto = new PerfilContactoEnMemoria();
+    /** Fotos que la cuenta puede adjuntar; las pruebas de chat agregan aquí la URL que usan. */
+    final java.util.Set<String> fotosPermitidas = new java.util.HashSet<>();
     final GestionFotosPort gestionFotosNula = new GestionFotosPort() {
         @Override
         public void verificar(Actor actor, List<Foto> fotos, List<Foto> anteriores) { }
         @Override
         public void retirar(Actor actor, List<Foto> anteriores, List<Foto> actuales) { }
+        @Override
+        public void verificarAdjunto(Actor actor, String url) {
+            if (!fotosPermitidas.contains(url)) {
+                throw new com.upmarket.catalogo.domain.exception.ValorInvalidoException(
+                        "La imagen no está registrada para esta cuenta");
+            }
+        }
     };
 
     final CategoriaService categoriaService = new CategoriaService(categorias, publicaciones, tx, acceso);
@@ -65,7 +74,7 @@ final class Escenario {
     final PoliticaChat politicaChat = new PoliticaChat(acceso);
     final PresenciaEnMemoria presencia = new PresenciaEnMemoria();
     final ChatService chatService = new ChatService(conversaciones, mensajesChat, interesados,
-            publicacionService, perfilesPublicos, presencia, tx, reloj, politicaChat);
+            publicacionService, perfilesPublicos, presencia, gestionFotosNula, tx, reloj, politicaChat);
 
     Escenario() {
         categoriaService.asegurarIniciales();

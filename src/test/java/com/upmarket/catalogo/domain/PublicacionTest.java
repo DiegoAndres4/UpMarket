@@ -79,9 +79,10 @@ class PublicacionTest {
         assertThrows(ValorInvalidoException.class, () -> new Foto("https://x/a.png", "image/png", 0));
         assertThrows(ValorInvalidoException.class, () -> new Foto(" ", "image/png", 10));
         assertEquals("image/png", new Foto("https://x/a.png", " IMAGE/PNG ", 5L * 1024 * 1024).tipo());
-        Publicacion sinFotos = Publicacion.publicar("Título", "Descripción válida", "100", EstadoArticulo.NUEVO,
-                Datos.categoria("Libros"), null, Datos.contacto(), "maria", Datos.AHORA);
-        assertEquals(0, sinFotos.getFotos().size());
+        assertThrows(ValorInvalidoException.class, () -> Publicacion.publicar("Título", "Descripción válida", "100",
+                EstadoArticulo.NUEVO, Datos.categoria("Libros"), null, Datos.contacto(), "maria", Datos.AHORA));
+        assertThrows(ValorInvalidoException.class, () -> Publicacion.publicar("Título", "Descripción válida", "100",
+                EstadoArticulo.NUEVO, Datos.categoria("Libros"), List.of(), Datos.contacto(), "maria", Datos.AHORA));
     }
 
     @Test

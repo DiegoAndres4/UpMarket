@@ -48,7 +48,8 @@ class CorreoDeContactoTest {
         mvc.perform(post("/api/categorias").header("Authorization", token("admin", "ADMIN", "USER"))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"Categoria correo\"}"));
         String cuerpo = "{\"titulo\":\"Libro de prueba\",\"descripcion\":\"Descripcion de prueba\",\"precio\":\"5000\","
-                + "\"estado\":\"usado\",\"categoria\":\"Categoria correo\",\"fotos\":[],"
+                + "\"estado\":\"usado\",\"categoria\":\"Categoria correo\","
+                + "\"fotos\":[{\"url\":\"https://archivos.example/a.jpg\",\"tipo\":\"image/jpeg\",\"tamanoBytes\":200000}],"
                 + "\"whatsapp\":\"3001234567\",\"correo\":\"otro@falso.com\"}";
         var r = mvc.perform(post("/api/publicaciones").header("Authorization", token("duena@correo.com", "USER"))
                         .contentType(MediaType.APPLICATION_JSON).content(cuerpo))

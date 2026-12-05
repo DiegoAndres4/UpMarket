@@ -117,6 +117,20 @@ public abstract class ChatRepositoryContractTest {
     }
 
     @Test
+    @DisplayName("El adjunto de la imagen se conserva al guardar y al listar")
+    void conservaElAdjunto() {
+        Conversacion c = hilo("ana", "maria");
+        String url = "/api/fotos/3f1c0000-0000-0000-0000-000000000000.png";
+
+        Mensaje guardado = mensajes().guardar(Mensaje.nuevo(c.id(), "ana", "", url, Datos.AHORA));
+
+        assertEquals(url, guardado.adjunto());
+        assertEquals("", guardado.cuerpo());
+        assertEquals(url, mensajes().listar(c.id()).get(0).adjunto());
+        assertEquals("Imagen", mensajes().listar(c.id()).get(0).resumen());
+    }
+
+    @Test
     @DisplayName("El total pendiente suma todos los hilos de la persona")
     void totalPendienteDeLaPersona() {
         Conversacion primero = hilo("ana", "maria");

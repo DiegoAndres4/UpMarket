@@ -7,6 +7,7 @@ import com.upmarket.catalogo.application.port.out.AlmacenFotosPort;
 import com.upmarket.catalogo.domain.exception.ValorInvalidoException;
 import com.upmarket.catalogo.domain.model.Actor;
 import com.upmarket.catalogo.domain.model.Foto;
+import com.upmarket.catalogo.infrastructure.adapters.out.persistence.MensajeSpringJpaRepository;
 import com.upmarket.catalogo.infrastructure.adapters.out.persistence.PublicacionSpringJpaRepository;
 import java.util.List;
 import java.util.Optional;
@@ -20,8 +21,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 class GestionFotosJpaTest {
     private final FotoSubidaRepository fotos = mock(FotoSubidaRepository.class);
     private final PublicacionSpringJpaRepository publicaciones = mock(PublicacionSpringJpaRepository.class);
+    private final MensajeSpringJpaRepository mensajes = mock(MensajeSpringJpaRepository.class);
     private final AlmacenFotosPort almacen = mock(AlmacenFotosPort.class);
-    private final GestionFotosJpa gestion = new GestionFotosJpa(fotos, publicaciones, almacen,
+    private final GestionFotosJpa gestion = new GestionFotosJpa(fotos, publicaciones, mensajes, almacen,
             mock(PlatformTransactionManager.class));
     private final String url = "https://res.cloudinary.com/demo/image/upload/v1/upmarket/publicaciones/a.png";
     private final Foto foto = new Foto(url, "image/png", 12);
@@ -45,6 +47,16 @@ class GestionFotosJpaTest {
         when(publicaciones.referenciasFotoParaActualizar(url)).thenReturn(List.of(123L));
         gestion.retirar(autor, List.of(foto), List.of());
         gestion.retirar(autor, List.of(foto), List.of());
+        verifyNoInteractions(almacen);
+    }
+
+    @Test
+    void noBorraUnaFotoQueUnMensajeDelChatTodaviaUsa() {
+        when(fotos.bloquear(url)).thenReturn(Optional.of(new FotoSubida(url, 1L)));
+        when(mensajes.existsByAdjunto(url)).thenReturn(true);
+
+        gestion.retirar(autor, List.of(foto), List.of());
+
         verifyNoInteractions(almacen);
     }
 

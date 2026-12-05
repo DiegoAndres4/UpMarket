@@ -5,6 +5,7 @@ import com.upmarket.catalogo.application.port.out.GestionFotosPort;
 import com.upmarket.catalogo.domain.exception.ValorInvalidoException;
 import com.upmarket.catalogo.domain.model.Actor;
 import com.upmarket.catalogo.domain.model.Foto;
+import com.upmarket.catalogo.infrastructure.adapters.out.persistence.MensajeSpringJpaRepository;
 import com.upmarket.catalogo.infrastructure.adapters.out.persistence.PublicacionSpringJpaRepository;
 import java.util.List;
 import java.util.Objects;
@@ -25,13 +26,16 @@ public class GestionFotosJpa implements GestionFotosPort {
     private static final Logger LOG = LoggerFactory.getLogger(GestionFotosJpa.class);
     private final FotoSubidaRepository fotos;
     private final PublicacionSpringJpaRepository publicaciones;
+    private final MensajeSpringJpaRepository mensajes;
     private final AlmacenFotosPort almacen;
     private final TransactionTemplate nuevaTransaccion;
 
     public GestionFotosJpa(FotoSubidaRepository fotos, PublicacionSpringJpaRepository publicaciones,
-                           AlmacenFotosPort almacen, PlatformTransactionManager gestor) {
+                           MensajeSpringJpaRepository mensajes, AlmacenFotosPort almacen,
+                           PlatformTransactionManager gestor) {
         this.fotos = fotos;
         this.publicaciones = publicaciones;
+        this.mensajes = mensajes;
         this.almacen = almacen;
         this.nuevaTransaccion = new TransactionTemplate(gestor);
         this.nuevaTransaccion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -55,13 +59,23 @@ public class GestionFotosJpa implements GestionFotosPort {
     }
 
     @Override
+    public void verificarAdjunto(Actor actor, String url) {
+        var registro = fotos.bloquear(url);
+        if (registro.isEmpty() || !registro.get().activa()
+                || !Objects.equals(registro.get().usuarioId(), actor.uid())) {
+            throw new ValorInvalidoException("La imagen no está registrada para esta cuenta");
+        }
+    }
+
+    @Override
     public void retirar(Actor actor, List<Foto> anteriores, List<Foto> actuales) {
         var conservadas = actuales.stream().map(Foto::url).collect(java.util.stream.Collectors.toSet());
         for (String url : anteriores.stream().map(Foto::url).distinct().sorted().toList()) {
             if (conservadas.contains(url)) continue;
             fotos.bloquear(url).ifPresent(f -> {
                 if (!f.activa() || !Objects.equals(f.usuarioId(), actor.uid())
-                        || !publicaciones.referenciasFotoParaActualizar(url).isEmpty()) return;
+                        || !publicaciones.referenciasFotoParaActualizar(url).isEmpty()
+                        || mensajes.existsByAdjunto(url)) return;
                 f.pendiente();
                 TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                     @Override public void afterCommit() { borrar(url); }

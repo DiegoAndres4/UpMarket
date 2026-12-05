@@ -27,6 +27,10 @@ public class MensajeJpaEntity {
     @Column(nullable = false, length = 2000)
     private String cuerpo;
 
+    /** URL de la imagen adjunta; nula en los mensajes de solo texto. */
+    @Column(length = 500)
+    private String adjunto;
+
     @Column(name = "enviado_en", nullable = false)
     private Instant enviadoEn;
 
@@ -41,6 +45,7 @@ public class MensajeJpaEntity {
         this.conversacionId = mensaje.conversacionId();
         this.autor = mensaje.autor();
         this.cuerpo = mensaje.cuerpo();
+        this.adjunto = mensaje.adjunto();
         this.enviadoEn = mensaje.enviadoEn();
         this.leidoEn = mensaje.leidoEn();
     }
@@ -56,6 +61,6 @@ public class MensajeJpaEntity {
     }
 
     public Mensaje aDominio() {
-        return new Mensaje(id, conversacionId, autor, cuerpo, enviadoEn, leidoEn);
+        return new Mensaje(id, conversacionId, autor, cuerpo, adjunto, enviadoEn, leidoEn);
     }
 }

@@ -51,8 +51,9 @@ class VerificacionModeracionTest {
     private String u(String base) { return base + SEQ.incrementAndGet(); }
     private String json(String titulo) {
         return "{\"titulo\":\"" + titulo + "\",\"descripcion\":\"Descripción de sonda\",\"precio\":\"12345\","
-                + "\"estado\":\"usado\",\"categoria\":\"Otros\",\"fotos\":[],\"whatsapp\":\"3001234567\","
-                + "\"correo\":\"sonda@correo.com\"}";
+                + "\"estado\":\"usado\",\"categoria\":\"Otros\","
+                + "\"fotos\":[{\"url\":\"https://archivos.example/a.jpg\",\"tipo\":\"image/jpeg\",\"tamanoBytes\":200000}],"
+                + "\"whatsapp\":\"3001234567\",\"correo\":\"sonda@correo.com\"}";
     }
     private long publicar(String quien, String titulo) throws Exception {
         MvcResult r = mvc.perform(con(post("/api/publicaciones"), user(quien), json(titulo)))

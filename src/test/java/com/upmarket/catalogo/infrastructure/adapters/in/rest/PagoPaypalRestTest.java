@@ -85,7 +85,8 @@ class PagoPaypalRestTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titulo\":\"Bicicleta " + marca + "\",\"descripcion\":\"Descripción de prueba\","
                                 + "\"precio\":\"300000\",\"estado\":\"usado\",\"categoria\":\"Otros\","
-                                + "\"fotos\":[],\"whatsapp\":\"3001234567\",\"correo\":\"vendedor@correo.com\"}"))
+                                + "\"fotos\":[{\"url\":\"https://archivos.example/a.jpg\",\"tipo\":\"image/jpeg\",\"tamanoBytes\":200000}],"
+                                + "\"whatsapp\":\"3001234567\",\"correo\":\"vendedor@correo.com\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(cuerpo, "$.id")).longValue();
     }

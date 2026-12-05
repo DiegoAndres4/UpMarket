@@ -85,8 +85,11 @@ public abstract class PublicacionRepositoryContractTest {
 
     @Test
     void sinFotosYConUnSoloMedioDeContacto() {
-        Publicacion g = repo().guardar(Publicacion.publicar("Título", "Descripción válida", "100", EstadoArticulo.NUEVO,
-                Datos.categoria("Libros"), List.of(), new Contacto(null, "a@b.co"), "maria", Datos.AHORA));
+        // Se reconstruye para verificar el guardado de datos heredados: crear una publicación nueva
+        // exige al menos una foto, pero el repositorio debe conservar registros sin fotos.
+        Publicacion g = repo().guardar(Publicacion.reconstruir(null, "Título", "Descripción válida",
+                new BigDecimal("100.00"), EstadoArticulo.NUEVO, "Libros", List.of(), new Contacto(null, "a@b.co"),
+                "maria", Datos.AHORA, EstadoPublicacion.DISPONIBLE, null, EstadoPago.PENDIENTE, 0L));
         Publicacion r = repo().buscarPorId(g.getId()).orElseThrow();
         assertEquals(0, r.getFotos().size());
         assertNull(r.getContacto().whatsapp());

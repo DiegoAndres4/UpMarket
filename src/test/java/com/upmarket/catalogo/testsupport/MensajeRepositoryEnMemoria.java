@@ -30,7 +30,7 @@ public class MensajeRepositoryEnMemoria implements MensajeRepositoryPort {
         Mensaje guardado = mensaje;
         if (mensaje.id() == null) {
             guardado = new Mensaje(siguienteId++, mensaje.conversacionId(), mensaje.autor(), mensaje.cuerpo(),
-                    mensaje.enviadoEn(), mensaje.leidoEn());
+                    mensaje.adjunto(), mensaje.enviadoEn(), mensaje.leidoEn());
         }
         porId.put(guardado.id(), guardado);
         return guardado;

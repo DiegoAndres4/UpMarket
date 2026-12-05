@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-interface MensajeSpringJpaRepository extends JpaRepository<MensajeJpaEntity, Long> {
+public interface MensajeSpringJpaRepository extends JpaRepository<MensajeJpaEntity, Long> {
 
+    /** Una foto adjunta a un mensaje no se puede borrar desde la edición de una publicación. */
+    boolean existsByAdjunto(String adjunto);
     List<MensajeJpaEntity> findByConversacionIdOrderByIdAsc(long conversacionId);
 
     List<MensajeJpaEntity> findByConversacionIdAndIdGreaterThanOrderByIdAsc(long conversacionId, long despuesDeId);

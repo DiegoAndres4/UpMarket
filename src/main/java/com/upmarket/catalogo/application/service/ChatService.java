@@ -6,6 +6,7 @@ import com.upmarket.catalogo.application.port.in.MensajeVista;
 import com.upmarket.catalogo.application.port.in.PublicacionUseCase;
 import com.upmarket.catalogo.application.port.in.command.EnviarMensajeCommand;
 import com.upmarket.catalogo.application.port.out.ConversacionRepositoryPort;
+import com.upmarket.catalogo.application.port.out.GestionFotosPort;
 import com.upmarket.catalogo.application.port.out.InteresRepositoryPort;
 import com.upmarket.catalogo.application.port.out.MensajeRepositoryPort;
 import com.upmarket.catalogo.application.port.out.PerfilPublicoPort;
@@ -44,20 +45,22 @@ public class ChatService implements ChatUseCase {
     private final PublicacionUseCase casosDePublicacion;
     private final PerfilPublicoPort perfiles;
     private final PresenciaPort presencia;
+    private final GestionFotosPort gestionFotos;
     private final TransaccionPort transaccion;
     private final Clock reloj;
     private final PoliticaChat politica;
 
     public ChatService(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
                        InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
-                       PerfilPublicoPort perfiles, PresenciaPort presencia, TransaccionPort transaccion,
-                       Clock reloj, PoliticaChat politica) {
+                       PerfilPublicoPort perfiles, PresenciaPort presencia, GestionFotosPort gestionFotos,
+                       TransaccionPort transaccion, Clock reloj, PoliticaChat politica) {
         this.conversaciones = conversaciones;
         this.mensajes = mensajes;
         this.interesados = interesados;
         this.casosDePublicacion = casosDePublicacion;
         this.perfiles = perfiles;
         this.presencia = presencia;
+        this.gestionFotos = gestionFotos;
         this.transaccion = transaccion;
         this.reloj = reloj;
         this.politica = politica;
@@ -135,8 +138,13 @@ public class ChatService implements ChatUseCase {
         return transaccion.ejecutar(() -> {
             Conversacion conversacion = cargar(conversacionId);
             politica.asegurarParticipa(conversacion, actor);
-            Mensaje guardado = mensajes.guardar(
-                    Mensaje.nuevo(conversacionId, actor.username(), comando.cuerpo(), reloj.instant()));
+            Mensaje nuevo = Mensaje.nuevo(conversacionId, actor.username(), comando.cuerpo(),
+                    comando.adjunto(), reloj.instant());
+            // El adjunto solo puede ser una foto propia y activa, igual que al publicar.
+            if (!nuevo.adjunto().isEmpty()) {
+                gestionFotos.verificarAdjunto(actor, nuevo.adjunto());
+            }
+            Mensaje guardado = mensajes.guardar(nuevo);
             conversaciones.guardar(conversacion.conUltimoMensaje(guardado.enviadoEn()));
             return vistaMensaje(guardado, actor.username());
         });
@@ -190,7 +198,7 @@ public class ChatService implements ChatUseCase {
                 interlocutor,
                 nombres.getOrDefault(interlocutor, interlocutor),
                 fotos.get(interlocutor),
-                ultimo == null ? "" : ultimo.cuerpo(),
+                ultimo == null ? "" : ultimo.resumen(),
                 ultimo == null ? conversacion.creadaEn() : ultimo.enviadoEn(),
                 pendientes.getOrDefault(conversacion.id(), 0L),
                 enLinea,
@@ -199,6 +207,6 @@ public class ChatService implements ChatUseCase {
 
     private static MensajeVista vistaMensaje(Mensaje mensaje, String usuario) {
         return new MensajeVista(mensaje.id(), mensaje.esDe(usuario), mensaje.cuerpo(),
-                mensaje.enviadoEn(), mensaje.leidoEn() != null);
+                mensaje.adjunto(), mensaje.enviadoEn(), mensaje.leidoEn() != null);
     }
 }

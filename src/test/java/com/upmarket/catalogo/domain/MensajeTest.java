@@ -29,6 +29,29 @@ class MensajeTest {
     }
 
     @Test
+    @DisplayName("Un mensaje puede ser solo una imagen; sin texto ni imagen no se envía")
+    void imagenSinTextoEsValida() {
+        Mensaje soloImagen = Mensaje.nuevo(1, "ana", "", "/api/fotos/foto.png", AHORA);
+        assertEquals("/api/fotos/foto.png", soloImagen.adjunto());
+        assertEquals("", soloImagen.cuerpo());
+        assertEquals("Imagen", soloImagen.resumen());
+
+        Mensaje conPie = Mensaje.nuevo(1, "ana", "Mira", "/api/fotos/foto.png", AHORA);
+        assertEquals("Mira", conPie.resumen());
+
+        assertThrows(ValorInvalidoException.class, () -> Mensaje.nuevo(1, "ana", "   ", "   ", AHORA));
+    }
+
+    @Test
+    @DisplayName("El adjunto admite 500 caracteres y rechaza 501")
+    void limiteDeAdjunto() {
+        String justo = "/api/fotos/" + "a".repeat(489);
+        assertEquals(500, Mensaje.nuevo(1, "ana", "", justo, AHORA).adjunto().length());
+        assertThrows(ValorInvalidoException.class,
+                () -> Mensaje.nuevo(1, "ana", "", "/api/fotos/" + "a".repeat(490), AHORA));
+    }
+
+    @Test
     @DisplayName("Quien escribe no ve su propio mensaje como pendiente")
     void elAutorNoTienePendientes() {
         Mensaje m = Mensaje.nuevo(1, "ana", "hola", AHORA);

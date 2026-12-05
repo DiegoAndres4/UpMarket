@@ -173,6 +173,32 @@ class ChatServiceTest {
     }
 
     @Test
+    @DisplayName("Un mensaje puede ser solo una imagen ya subida por quien escribe")
+    void mensajeSoloImagen() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+        String url = "/api/fotos/foto-de-ana.png";
+        e.fotosPermitidas.add(url);
+
+        MensajeVista enviado = e.chatService.enviar(ana, hilo.id(), new EnviarMensajeCommand("", url));
+
+        assertEquals(url, enviado.adjunto());
+        assertEquals("", enviado.cuerpo());
+        assertEquals("Imagen", e.chatService.bandeja(maria).get(0).ultimoMensaje());
+    }
+
+    @Test
+    @DisplayName("No se puede adjuntar una imagen que no subió quien escribe")
+    void adjuntoAjeno() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+
+        assertThrows(ValorInvalidoException.class,
+                () -> e.chatService.enviar(ana, hilo.id(),
+                        new EnviarMensajeCommand("", "/api/fotos/de-otra-cuenta.png")));
+    }
+
+    @Test
     @DisplayName("Un mensaje vacío no se envía")
     void cuerpoObligatorio() {
         Publicacion aviso = avisoDeMaria();

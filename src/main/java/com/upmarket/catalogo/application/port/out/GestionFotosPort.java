@@ -8,4 +8,10 @@ import java.util.List;
 public interface GestionFotosPort {
     void verificar(Actor actor, List<Foto> fotos, List<Foto> anteriores);
     void retirar(Actor actor, List<Foto> anteriores, List<Foto> actuales);
+
+    /**
+     * Comprueba que una foto exista, siga activa y sea de quien la quiere usar como adjunto del chat.
+     * No toca el almacén: solo el registro de propiedad de las fotos subidas.
+     */
+    void verificarAdjunto(Actor actor, String url);
 }

@@ -29,13 +29,14 @@ public class ChatController {
 
     public record AbrirRequest(Long interes) { }
 
-    public record EnviarRequest(String cuerpo) { }
+    public record EnviarRequest(String cuerpo, String adjunto) { }
 
     /** Sin el usuario del autor: la interfaz solo necesita saber si el mensaje es propio. */
-    public record MensajeResponse(long id, boolean mio, String cuerpo, Instant enviadoEn, boolean leido) {
+    public record MensajeResponse(long id, boolean mio, String cuerpo, String adjunto, Instant enviadoEn,
+                                  boolean leido) {
         static MensajeResponse de(MensajeVista vista) {
-            return new MensajeResponse(vista.id(), vista.mio(), vista.cuerpo(), vista.enviadoEn(),
-                    vista.leido());
+            return new MensajeResponse(vista.id(), vista.mio(), vista.cuerpo(), vista.adjunto(),
+                    vista.enviadoEn(), vista.leido());
         }
     }
 
@@ -84,7 +85,8 @@ public class ChatController {
     @PostMapping("/api/conversaciones/{id}/mensajes")
     public MensajeResponse enviar(@PathVariable long id, @RequestBody EnviarRequest peticion) {
         return MensajeResponse.de(
-                chat.enviar(ActorActual.obtener(), id, new EnviarMensajeCommand(peticion.cuerpo())));
+                chat.enviar(ActorActual.obtener(), id,
+                        new EnviarMensajeCommand(peticion.cuerpo(), peticion.adjunto())));
     }
 
     @PostMapping("/api/conversaciones/{id}/leido")

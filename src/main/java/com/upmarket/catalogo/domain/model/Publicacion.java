@@ -65,6 +65,9 @@ public class Publicacion {
             throw new ValorInvalidoException("No se pudo identificar al vendedor");
         }
         List<Foto> lista = fotos == null ? List.of() : fotos;
+        if (lista.isEmpty()) {
+            throw new ValorInvalidoException("Debes subir al menos una foto para publicar");
+        }
         if (lista.size() > Foto.MAXIMO_POR_PUBLICACION) {
             throw new ValorInvalidoException(Foto.mensajeDeLimites());
         }

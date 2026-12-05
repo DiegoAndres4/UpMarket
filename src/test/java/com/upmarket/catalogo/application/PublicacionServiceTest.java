@@ -46,6 +46,21 @@ class PublicacionServiceTest {
     }
 
     @Test
+    @DisplayName("Publicar exige al menos una foto: se rechaza y no se guarda nada")
+    void publicarSinFotos() {
+        var sinFotos = new PublicarCommand("Calculadora", "Casio fx-991 casi nueva", "50000", "usado", "Tecnología",
+                java.util.Collections.emptyList(), "3001234567", "maria@correo.com");
+        ValorInvalidoException ex = assertThrows(ValorInvalidoException.class,
+                () -> e.publicacionService.publicar(Datos.estudiante("maria"), sinFotos));
+        assertTrue(ex.getMessage().contains("foto"));
+        var fotosNulas = new PublicarCommand("Calculadora", "Casio fx-991 casi nueva", "50000", "usado", "Tecnología",
+                null, "3001234567", "maria@correo.com");
+        assertThrows(ValorInvalidoException.class,
+                () -> e.publicacionService.publicar(Datos.estudiante("maria"), fotosNulas));
+        assertEquals(0, e.publicacionService.mias(Datos.estudiante("maria")).size());
+    }
+
+    @Test
     @DisplayName("Precio inválido: mensaje claro y nada guardado")
     void precioInvalido() {
         for (String malo : new String[]{"0", "-3", "abc"}) {

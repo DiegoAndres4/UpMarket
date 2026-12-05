@@ -65,7 +65,8 @@ class VerificadorIndependienteTest {
 
     private String json(String titulo) {
         return "{\"titulo\":\"" + titulo + "\",\"descripcion\":\"Descripción de prueba\",\"precio\":\"50000\","
-                + "\"estado\":\"usado\",\"categoria\":\"Otros\",\"fotos\":[],"
+                + "\"estado\":\"usado\",\"categoria\":\"Otros\","
+                + "\"fotos\":[{\"url\":\"https://archivos.example/a.jpg\",\"tipo\":\"image/jpeg\",\"tamanoBytes\":200000}],"
                 + "\"whatsapp\":\"3001234567\",\"correo\":\"vendedor@correo.com\"}";
     }
 
