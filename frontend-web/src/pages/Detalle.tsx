@@ -323,7 +323,7 @@ export default function Detalle() {
           {esMia && (
             <div className="detalle-acciones">
               <a className="btn sec" href={'#/interesados/' + p.id}>
-                Ver personas interesadas
+                Personas interesadas
               </a>
               {p.estadoPago === 'PENDIENTE' && (
                 <Boton

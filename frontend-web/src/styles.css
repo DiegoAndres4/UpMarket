@@ -175,7 +175,6 @@ nav .cta:hover{background:var(--primary-hover);color:var(--on-primary)}
 .menu-panel__perfil-texto{display:flex;flex-direction:column;gap:1px;min-width:0}
 .menu-panel__perfil-nombre{overflow-wrap:anywhere;line-height:1.3}
 .menu-panel__perfil-nota{font-size:var(--text-sm);font-weight:400;color:var(--text-muted)}
-.menu-panel .menu-panel__salir{color:var(--text-muted);font-weight:600;margin-top:4px}
 .menu-scrim{position:fixed;inset:0;z-index:24;background:var(--text);opacity:.35}
 body.menu-abierto{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.menu-panel{transition:none}}
@@ -206,16 +205,6 @@ input,select,textarea{caret-color:var(--caret)}
 input:focus,select:focus,textarea:focus{border-color:var(--text)}
 .fila{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:16px}
 .fila label{margin-top:0}
-.opcion{border:2px solid var(--border-strong);border-radius:var(--radius-control);margin-top:12px;background:var(--bg);overflow:hidden}
-.opcion.on{border-color:var(--text);background:var(--primary-soft)}
-.opcion__cab{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px;margin:0;cursor:pointer}
-.opcion__cab input[type=checkbox]{width:20px;height:20px}
-.opcion__texto{flex:1;min-width:0}
-.opcion__titulo{display:block;font-weight:600;font-size:var(--text-md)}
-.opcion__nota{display:block;font-weight:400;color:var(--text-muted);font-size:var(--text-sm)}
-.opcion.on .opcion__nota{color:var(--primary-ink)}
-.opcion .campo{padding:0 14px 14px}
-.opcion .campo label{margin:0 0 6px;font-weight:500;font-size:var(--text-sm)}
 
 /* Acciones */
 .btn{font:inherit;font-weight:700;font-size:var(--text-sm);padding:11px 18px;border-radius:var(--radius-control);border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
@@ -233,7 +222,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--text)}
 .detalle-acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:10px;margin-top:18px}
 .detalle-acciones .btn{text-align:center}
 @media(max-width:639px){
-  .vendedor-acciones .btn{width:100%}
   .detalle-acciones{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:14px;border-top:1px solid var(--border)}
   .detalle-acciones .btn{min-width:0;padding-inline:12px;overflow-wrap:anywhere}
 }
@@ -347,6 +335,9 @@ input[readonly]{background:var(--surface-2);color:var(--text-muted);cursor:defau
    como inline-flex sueltos que solo se separan cuando el ancho los obliga a saltar de línea. */
 .vendedor-acciones{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:12px}
 .vendedor-acciones:empty{display:none}
+/* «Escribir al vendedor» y «Dejar reseña» comparten ancho: el mismo botón, distinto color. */
+.vendedor-acciones .btn,
+.zona-resena > .btn{width:100%}
 .zona-contacto:empty{display:none}
 .zona-resena{margin-top:12px}
 .zona-resena:empty{display:none}
@@ -393,7 +384,6 @@ input[readonly]{background:var(--surface-2);color:var(--text-muted);cursor:defau
 .subida__ayuda{font-size:var(--text-sm);color:var(--text-muted)}
 .previas__cuenta{margin:12px 0 0;font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .previas__cuenta strong{color:var(--text)}
-.contacto-opciones{border:0;padding:0;margin:0;min-width:0}
 .vista-previa{position:sticky;top:88px;margin-top:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-panel);padding:20px}
 .vista-previa__cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 12px}
 .vista-previa__cab p{margin:0;font-size:var(--text-sm);font-weight:600;color:var(--text-muted)}
@@ -402,9 +392,6 @@ input[readonly]{background:var(--surface-2);color:var(--text-muted);cursor:defau
 .vista-previa__titulo{font-size:var(--text-lg);line-height:1.3;font-weight:700;margin:12px 0 2px;overflow-wrap:anywhere}
 .vista-previa__precio{margin:0 0 8px;font-size:var(--text-xl);font-weight:800;font-variant-numeric:tabular-nums}
 .vista-previa__desc{margin:8px 0 0;color:var(--text-muted);font-size:var(--text-sm);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:9.6em;overflow:hidden}
-.vista-previa__contacto{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:var(--text-sm)}
-.vista-previa__contacto p{margin:4px 0;overflow-wrap:anywhere}
-.vista-previa__contacto .meta{color:var(--text-muted)}
 .vista-previa .vendedor{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .texto-vacio{color:var(--text-muted);font-weight:400}
 @media(max-width:1020px){
@@ -464,6 +451,9 @@ td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
 @media(max-width:960px){
   .menu{display:inline-flex}
   #nav{display:none}
+  /* El acceso a Mensajes queda solo como icono, como el resto de la barra. */
+  .nav-icono{padding:0}
+  .nav-icono__texto{display:none}
 }
 /* Celulares */
 @media(max-width:760px){
@@ -574,6 +564,8 @@ a{text-decoration:underline;text-underline-offset:2px}
 .btn-mini--primario:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary)}
 .btn-mini--peligro{color:var(--accent-text)}
 .btn-mini--peligro:hover{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-text)}
+.btn-mini--ok{color:var(--ok)}
+.btn-mini--ok:hover{background:var(--surface-2);border-color:var(--border);color:var(--ok)}
 .btn-texto-peligro{font:inherit;font-size:var(--text-sm);font-weight:600;min-height:40px;padding:8px 12px;border:0;border-radius:var(--radius-control);background:none;color:var(--accent-text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn-texto-peligro:hover{background:var(--accent-soft)}
 
@@ -982,8 +974,20 @@ body.filtros-abiertos{overflow:hidden}
 .burbuja__meta{margin:4px 0 0;font-size:var(--text-xs);color:var(--text-muted)}
 .hilo__dia{display:flex;justify-content:center;margin:4px 0}
 .hilo__dia span{padding:4px 10px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font-size:var(--text-xs);font-weight:600}
-.hilo__form{display:flex;align-items:flex-end;gap:8px}
+.hilo__form{display:grid;gap:8px}
+.hilo__fila{display:flex;align-items:flex-end;gap:8px}
 .hilo__campo{flex:1;min-height:44px;height:44px;max-height:120px;padding:10px 12px;resize:none;overflow-y:auto;line-height:1.4}
+.hilo__archivo{display:none}
+.hilo__adjuntar{flex:none;width:44px;min-width:44px;height:44px;padding:0;border-radius:var(--radius-control)}
+.hilo__adjuntar svg{display:block}
+.hilo__adjunto{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;padding:6px;border:1px dashed var(--border-strong);border-radius:var(--radius-control);background:var(--surface-2)}
+.hilo__adjunto-imagen{flex:none;width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--surface);border:1px solid var(--border)}
+.hilo__adjunto-texto{font-size:var(--text-xs);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hilo__adjunto-quitar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text-muted);cursor:pointer}
+.hilo__adjunto-quitar:hover,.hilo__adjunto-quitar:focus-visible{color:var(--text);border-color:var(--border-strong)}
+.burbuja__imagen{display:block;max-width:100%;margin:0 0 4px;padding:0;border:0;background:none;cursor:zoom-in}
+.burbuja__imagen img{display:block;max-width:min(260px,62vw);max-height:320px;border-radius:10px;object-fit:cover;background:var(--surface-2)}
+.burbuja__imagen:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hilo__enviar{flex:none;width:44px;min-width:44px;height:44px;padding:0;border-radius:var(--radius-control)}
 .hilo__enviar svg{display:block}
 
@@ -1021,21 +1025,48 @@ body.filtros-abiertos{overflow:hidden}
 /* Número de mensajes sin leer sobre el icono: el anillo del color de la barra lo separa del trazo. */
 .nav-icono__badge{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 
-/* Búsqueda del encabezado: entre la marca y la navegación, con la lupa pegada dentro del campo,
-   a la derecha, en lugar de un botón "Buscar" aparte. */
+/* Búsqueda del encabezado: la lupa (o la flecha de regreso) va a la izquierda, dentro
+   del campo, en lugar de un botón "Buscar" aparte. */
 #buscar-nav{display:flex;flex:0 1 340px;min-width:0}
 .buscar-form{display:flex;flex:1;min-width:0}
-.buscar-form input{width:100%;min-width:0;font:inherit;font-size:var(--text-sm);min-height:40px;padding:8px 42px 8px 14px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--text)}
+.buscar-form input{width:100%;min-width:0;font:inherit;font-size:var(--text-sm);min-height:40px;padding:8px 14px 8px 42px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface);color:var(--text)}
 .buscar-form input::placeholder{color:var(--placeholder);opacity:1}
-.buscar-form input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.buscar-campo__lupa{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--radius-control);background:none;color:var(--text-muted);cursor:pointer}
-.buscar-campo__lupa:hover{background:var(--surface-2);color:var(--text)}
-.buscar-campo__lupa:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-/* Bajo 960px la navegación ya no cabe en la barra: la búsqueda vive en el panel móvil. */
-.menu-panel__interior .buscar-form{margin-bottom:8px}
-/* El panel estira enlaces y botones a 52px; la lupa mantiene su tamaño de icono. */
-.menu-panel .buscar-campo__lupa{width:32px;min-height:32px;padding:0}
+/* Mismo foco que el buscador de chats: el borde se oscurece, sin anillo alrededor. */
+.buscar-form input:focus,
+.buscar-form input:focus-visible{outline:none;border-color:var(--text)}
+/* El botón nativo de limpiar duplica la flecha de regreso: se oculta. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+/* Sin texto: lupa decorativa (los toques pasan al campo). Con texto: flecha para volver. */
+.buscar-campo__lupa{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);pointer-events:none}
+.buscar-campo__atras{position:absolute;left:5px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);cursor:pointer}
+/* Solo con puntero real: en táctil el :hover se queda pegado después del toque. */
+@media(hover:hover){
+  .buscar-campo__atras:hover{background:var(--surface-2)}
+}
+.buscar-campo__atras:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
+/* En táctil, al tocar la barra se dibujaba un anillo de foco alrededor (y quedaba pegado
+   al teclado). Se quita solo ahí; el borde sí cambia para indicar dónde está el cursor.
+   Con teclado o ratón se conserva el anillo. */
+@media(hover:none){
+  .buscar-form input:focus,
+  .buscar-form input:focus-visible,
+  .buscar-campo__atras:focus-visible,
+  .mensajes-lista__buscar:focus{
+    outline:none;
+  }
+}
+/* Bajo 960px la búsqueda y las categorías se agrupan bajo la marca (ver media query). */
+.barra__busqueda{display:contents}
+/* Accesos rápidos (Catálogo / Publicar) que en móvil viven en la fila superior. */
+.barra__accesos{display:none}
+/* En escritorio la fila desaparece como caja: sus hijos son hijos directos de la barra. */
+.barra__fila{display:contents}
+/* Orden de la barra en escritorio: marca, buscador, categorías y acciones. */
+#buscar-nav{order:1}
+#categorias-nav{order:2}
+.barra__fin{order:3}
 /* Categorías junto al buscador: botón de texto con su desplegable. */
 #categorias-nav{display:flex;flex:none}
 .categorias-menu__boton{width:auto;height:40px;padding:0 12px;gap:8px;border-radius:var(--radius-control);background:none;font:inherit;font-size:var(--text-sm);font-weight:600;white-space:nowrap}
@@ -1048,9 +1079,81 @@ body.filtros-abiertos{overflow:hidden}
 .categorias-menu__panel{min-width:220px}
 .categorias-menu__nota{padding:6px 10px;margin:0}
 
-/* Bajo 960px la navegación ya no cabe en la barra: búsqueda y categorías viven en el panel móvil.
-   Va después de las reglas de #categorias-nav para que el display:none no quede anulado. */
-@media(max-width:959px){#buscar-nav,#categorias-nav{display:none}}
+/* Bajo 960px la barra pasa a dos filas: marca, accesos compactos y acciones arriba;
+   buscador con categorías debajo, a todo el ancho. Va después de las reglas
+   anteriores para que estos display/flex ganen. */
+@media(max-width:960px){
+  .barra{flex-direction:column;align-items:stretch;gap:8px;padding-left:12px;padding-right:12px}
+  .barra__fila{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .barra__busqueda{display:flex;gap:8px;min-width:0}
+  #buscar-nav{display:flex;flex:1 1 auto;min-width:0}
+  #categorias-nav{display:flex;flex:none}
+  .barra__busqueda .buscar-form input{min-height:38px}
+  .barra__busqueda .categorias-menu__boton{height:38px;padding:0 10px;font-size:13px;gap:4px}
+  /* Catálogo y Publicar, compactos, en el hueco entre la marca y los iconos. */
+  .barra__accesos{display:flex;flex:none;order:1;gap:4px;min-width:0;margin-left:auto}
+  .barra__accesos .barra__acceso{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:32px;padding:0 5px;border-radius:var(--radius-control);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none}
+  .barra__accesos .barra__acceso svg{flex:none}
+  .barra__accesos .barra__acceso:hover{background:var(--surface-2);color:var(--text)}
+  .barra__accesos .barra__acceso.activo{background:var(--surface-2);font-weight:700}
+  .barra__accesos .barra__acceso--cta{background:var(--primary);color:var(--on-primary);font-weight:700}
+  .barra__accesos .barra__acceso--cta:hover{background:var(--primary-hover);color:var(--on-primary)}
+  .barra__fin{flex:none;order:2}
+  /* El desplegable se ancla al borde derecho del botón (no a su izquierda) y se
+     limita al ancho y alto visibles: en un celular se salía de la pantalla. */
+  .categorias-menu__panel{
+    left:auto;
+    right:0;
+    width:min(280px, calc(100vw - 32px));
+    min-width:0;
+    max-height:min(60vh, calc(100dvh - var(--barra-alto, 117px) - 16px));
+  }
+  /* Barra compacta: al bajar se pliega la fila superior (marca, Inicio/Publicar e iconos
+     de mensajes/perfil) y al subir vuelve. Se pliega por altura, no desplazando el
+     header: así el buscador y el botón de categorías se quedan siempre dentro de la
+     barra, sin posibilidad de quedar cortados. `--fila-alto` la mide Header.tsx.
+     `overflow-anchor:none` evita que el navegador compense el cambio de alto moviendo el
+     scroll (eso hacía que la barra se abriera y cerrara en bucle). */
+  /* Sin anclaje de scroll: el navegador movía el scroll al plegar la barra y eso abría y
+     cerraba la fila en bucle. */
+  html{overflow-anchor:none}
+  .barra{overflow-anchor:none}
+  .barra__fila{overflow:hidden;max-height:var(--fila-alto,200px);transition:max-height .18s ease,opacity .14s ease}
+  .barra--compacta .barra__fila{max-height:0;opacity:0;visibility:hidden}  /* Opciones con altura táctil cómoda. */
+  .categorias-menu__panel .perfil-menu__item{min-height:44px}
+}
+
+/* Pantallas muy angostas: los accesos ya no caben junto a la marca y bajan a su fila. */
+@media(max-width:351px){
+  .barra__fila{flex-wrap:wrap;row-gap:6px}
+  .barra__fin{order:1}
+  .barra__accesos{flex:1 1 100%;order:2;gap:6px}
+  .barra__accesos .barra__acceso{flex:1;min-height:40px;padding:0 10px;font-size:var(--text-sm)}
+}
+
+/* Visitantes (sin sesión): Ingresar y Crear cuenta suben a la fila superior, entre la
+   marca y el botón de tema; el tema queda un poco más pequeño y al extremo derecho. */
+.barra__acciones .boton-tema{width:38px;height:38px}
+.barra__acciones .boton-tema svg{width:18px;height:18px}
+@media(max-width:960px){
+  .barra__fin--invitado{flex:1 1 auto;justify-content:flex-end;gap:4px}
+  #nav.nav-invitado{display:flex;gap:2px;min-width:0}
+  #nav.nav-invitado a{font-size:var(--text-sm);padding:0 8px;min-height:36px;white-space:nowrap}
+  #nav.nav-invitado a.cta{padding:0 10px}
+}
+@media(max-width:400px){
+  #nav.nav-invitado a{font-size:12px;padding:0 6px;gap:6px}
+  #nav.nav-invitado a.cta{padding:0 8px}
+}
+@media(max-width:351px){
+  .barra__fin--invitado{flex:1 1 100%;order:2;margin-top:2px}
+  #nav.nav-invitado{flex:1 1 auto}
+  #nav.nav-invitado a{flex:1;justify-content:center}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .barra__fila{transition:none}
+}
 
 /* Tema oscuro: el CTA del header (Publicar / Crear cuenta) conserva el hover del tema claro. */
 :root[data-tema="oscuro"] nav .cta:hover{background:#E0A600}
@@ -1063,8 +1166,18 @@ body.filtros-abiertos{overflow:hidden}
 /* Mensajería estilo WhatsApp: personas a la izquierda, conversación a la derecha. */
 .mensajes-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
 .mensajes-lista{display:flex;flex-direction:column;max-height:70vh;border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);overflow:hidden}
-.mensajes-lista__cab{padding:12px 14px;border-bottom:1px solid var(--border)}
+.mensajes-lista__cab{display:grid;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
 .mensajes-lista__cab h1{margin:0;font-size:var(--text-lg)}
+/* Buscador de chats: misma píldora que el del catálogo, con la lupa o la flecha de regreso. */
+.mensajes-lista__campo{display:flex;align-items:center;gap:6px;padding:0 12px 0 6px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface)}
+.mensajes-lista__campo:focus-within{border-color:var(--text)}
+.mensajes-lista__lupa{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--text-muted)}
+.mensajes-lista__atras{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);cursor:pointer}
+@media(hover:hover){
+  .mensajes-lista__atras:hover{background:var(--surface-2)}
+}
+.mensajes-lista__buscar{flex:1;min-width:0;width:auto;min-height:38px;padding:8px 0;border:0;border-radius:0;background:none;font-size:var(--text-sm)}
+.mensajes-lista__buscar:focus,.mensajes-lista__buscar:focus-visible{outline:none}
 .mensajes-lista__nota{padding:12px 14px;margin:0}
 .mensajes-lista__items{list-style:none;margin:0;padding:8px;display:grid;gap:6px;overflow-y:auto}
 .mensajes-lista__items .chat-fila{background:var(--bg)}
@@ -1073,8 +1186,12 @@ body.filtros-abiertos{overflow:hidden}
 .mensajes-hilo{min-width:0}
 .mensajes-hilo__cab{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .mensajes-hilo__cab h2{margin:0;font-size:var(--text-lg)}
-.mensajes-hilo__persona{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;border-radius:var(--radius-control)}
-.mensajes-hilo__persona:hover,.mensajes-hilo__persona:focus-visible{color:var(--accent-text)}
+.mensajes-hilo__persona{display:inline-flex;align-items:center;gap:10px;min-width:0}
+/* El avatar es un botón que amplía la foto; el nombre y la presencia llevan al perfil. */
+.mensajes-hilo__foto{display:inline-flex;flex:none;padding:0;border:0;border-radius:50%;background:none;cursor:zoom-in}
+.mensajes-hilo__foto:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mensajes-hilo__enlace{display:inline-flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none;border-radius:var(--radius-control)}
+.mensajes-hilo__enlace:hover,.mensajes-hilo__enlace:focus-visible{color:var(--accent-text)}
 .mensajes-hilo__nombre{margin:0;font-size:var(--text-lg)}
 .mensajes-hilo__identidad{display:grid;gap:1px;min-width:0}
 /* Presencia: punto verde y «En línea» / «Última conexión hace…». Solo tokens del tema. */
@@ -1083,6 +1200,12 @@ body.filtros-abiertos{overflow:hidden}
 .presencia-punto{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .chat-fila__cab .presencia-punto{align-self:center}
 .mensajes-volver{display:none;font-size:1.4rem;line-height:1;text-decoration:none;color:var(--text)}
+/* Foto de perfil ampliada: visor a pantalla completa sobre un fondo oscuro. */
+.foto-ampliada{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.82)}
+.foto-ampliada__imagen{max-width:min(92vw,720px);max-height:86vh;border-radius:var(--radius-panel);background:var(--surface);object-fit:contain}
+.foto-ampliada__cerrar{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.foto-ampliada__cerrar:hover{background:rgba(255,255,255,.24)}
+.foto-ampliada__cerrar:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mensajes-vacio{min-height:320px;display:grid;place-content:center;text-align:center;color:var(--text-muted);border:1px dashed var(--border-strong);border-radius:var(--radius-panel);padding:24px}
 .mensajes-vacio p{margin:0}
 @media(max-width:640px){
@@ -1095,8 +1218,22 @@ body.filtros-abiertos{overflow:hidden}
 
 /* Chat interno a pantalla completa: bandeja pegada a la izquierda y conversación ocupando el resto. */
 body.pantalla-mensajes{overflow:hidden}
-/* React monta todo dentro de #root: debe ser el flex que reparte la altura del viewport. */
-body.pantalla-mensajes #root{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+/* En el chat no se buscan productos: fuera la fila de búsqueda y el botón de categorías. */
+body.pantalla-mensajes .barra__busqueda{display:none}
+/* Solo en móvil y en la lista de contactos: al bajarla, la barra del sitio se pliega para
+   dejar más alto a la lista y al subir reaparece (ver Conversaciones.tsx). Dentro de una
+   conversación no se mueve. */
+@media(max-width:960px){
+  body.pantalla-mensajes .barra{overflow:hidden;min-height:0;max-height:var(--barra-normal,65px);transition:max-height .2s ease,padding .2s ease}
+  body.pantalla-mensajes.chats-cabecera-oculta .barra{max-height:0;padding-top:0;padding-bottom:0;border-bottom-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  body.pantalla-mensajes .barra{transition:none}
+}
+/* React monta todo dentro de #root: debe ser el flex que reparte la altura del viewport.
+   Se usa la altura visible real (`--vv-alto`, ver Layout) para que el teclado del celular
+   no tape la barra de escritura; `100dvh` queda como respaldo. */
+body.pantalla-mensajes #root{height:var(--vv-alto,100dvh);transform:translateY(var(--vv-arriba,0px));display:flex;flex-direction:column;overflow:hidden}
 body.pantalla-mensajes #app{flex:1;min-height:0;max-width:none;padding:0;overflow:hidden}
 body.pantalla-mensajes .mensajes-app{height:100%;grid-template-columns:340px minmax(0,1fr);gap:0;align-items:stretch}
 body.pantalla-mensajes .mensajes-lista{height:100%;max-height:none;border:0;border-right:1px solid var(--border);border-radius:0}
@@ -1118,3 +1255,9 @@ body.pantalla-mensajes .mensajes-vacio{flex:1;margin:16px}
   body.pantalla-mensajes .mensajes-app{grid-template-columns:1fr}
   body.pantalla-mensajes .mensajes-lista{border-right:0}
 }
+
+/* Con el menú de cuenta abierto, la barra y su fila superior no pueden recortarlo:
+   en el celular se pliegan con `overflow:hidden` y el desplegable caería debajo.
+   Va al final para ganarle a las reglas del plegado. */
+body.perfil-menu-abierto .barra,
+body.perfil-menu-abierto .barra__fila{overflow:visible}

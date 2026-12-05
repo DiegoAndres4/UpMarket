@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Check, Eye, Pencil, Receipt, Trash2, Users } from 'lucide-react'
 import { IndicadoresPublicacion } from '../components/Indicador'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { fecha, precio } from '../lib/formato'
-import { abrirRecibo, descargarRecibo } from '../lib/recibo'
+import { abrirRecibo } from '../lib/recibo'
 import type { PublicacionResumen } from '../lib/tipos'
 import { urlFoto } from '../lib/url'
 
@@ -26,44 +27,27 @@ function EsqueletoMias() {
 }
 
 function ReciboBotones({ id }: { id: number }) {
-  const [cargando, setCargando] = useState<'ver' | 'descargar' | null>(null)
+  const [cargando, setCargando] = useState(false)
   return (
-    <>
-      <button
-        className="btn-mini"
-        type="button"
-        disabled={cargando !== null}
-        onClick={async () => {
-          setCargando('ver')
-          try {
-            await abrirRecibo(id)
-          } catch (e) {
-            aviso(e instanceof Error ? e.message : 'No se pudo abrir el recibo', true)
-          } finally {
-            setCargando(null)
-          }
-        }}
-      >
-        {cargando === 'ver' ? 'Abriendo…' : 'Ver recibo'}
-      </button>
-      <button
-        className="btn-mini"
-        type="button"
-        disabled={cargando !== null}
-        onClick={async () => {
-          setCargando('descargar')
-          try {
-            await descargarRecibo(id)
-          } catch (e) {
-            aviso(e instanceof Error ? e.message : 'No se pudo descargar el recibo', true)
-          } finally {
-            setCargando(null)
-          }
-        }}
-      >
-        {cargando === 'descargar' ? 'Descargando…' : 'Descargar'}
-      </button>
-    </>
+    <button
+      className="btn-mini"
+      type="button"
+      disabled={cargando}
+      onClick={async () => {
+        setCargando(true)
+        try {
+          // El visor del recibo ya trae su propio botón de descarga.
+          await abrirRecibo(id)
+        } catch (e) {
+          aviso(e instanceof Error ? e.message : 'No se pudo abrir el recibo', true)
+        } finally {
+          setCargando(false)
+        }
+      }}
+    >
+      <Receipt size={16} aria-hidden="true" />
+      {cargando ? 'Abriendo…' : 'Ver recibo'}
+    </button>
   )
 }
 
@@ -123,6 +107,7 @@ function FilaMia({ p, onCambio }: { p: PublicacionResumen; onCambio: () => void 
           </button>
         ) : (
           <a className="btn-mini btn-mini--primario" href={'#/p/' + p.id}>
+            <Eye size={16} aria-hidden="true" />
             Ver
           </a>
         )}
@@ -143,7 +128,8 @@ function FilaMia({ p, onCambio }: { p: PublicacionResumen; onCambio: () => void 
           </button>
         )}
         <a className="btn-mini" href={'#/interesados/' + p.id}>
-          Ver personas interesadas
+          <Users size={16} aria-hidden="true" />
+          Personas interesadas
         </a>
         {!vendida && (
           <button
@@ -153,12 +139,13 @@ function FilaMia({ p, onCambio }: { p: PublicacionResumen; onCambio: () => void 
               window.location.hash = '#/editar/' + p.id
             }}
           >
+            <Pencil size={16} aria-hidden="true" />
             Editar
           </button>
         )}
         {!vendida && (
           <button
-            className="btn-mini"
+            className="btn-mini btn-mini--ok"
             type="button"
             disabled={accion !== null}
             onClick={() =>
@@ -169,6 +156,7 @@ function FilaMia({ p, onCambio }: { p: PublicacionResumen; onCambio: () => void 
               )
             }
           >
+            <Check size={16} aria-hidden="true" />
             {accion === 'vender' ? 'Guardando…' : 'Marcar como vendido'}
           </button>
         )}
@@ -186,6 +174,7 @@ function FilaMia({ p, onCambio }: { p: PublicacionResumen; onCambio: () => void 
             )
           }}
         >
+          <Trash2 size={16} aria-hidden="true" />
           {accion === 'eliminar' ? 'Eliminando…' : 'Eliminar'}
         </button>
       </div>

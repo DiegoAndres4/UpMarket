@@ -55,6 +55,14 @@ export function MenuPerfil() {
     }
   }, [abierto])
 
+  // Mientras el menú está abierto, la barra no debe recortarlo: en el celular la fila
+  // superior se pliega con `overflow:hidden` y el desplegable cae por debajo de ella.
+  useEffect(() => {
+    if (!abierto) return
+    document.body.classList.add('perfil-menu-abierto')
+    return () => document.body.classList.remove('perfil-menu-abierto')
+  }, [abierto])
+
   if (!sesion) return null
 
   const nombre = perfil?.nombre || nombreCorto(sesion.usuario)

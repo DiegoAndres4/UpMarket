@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
-import { Boton, CampoCelular } from '../components/acceso'
+import { Boton } from '../components/acceso'
 import { Icono } from '../components/Icono'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { precio } from '../lib/formato'
 import { subirArchivo } from '../lib/subirArchivo'
-import { esCelularCO, esCorreo, formatoCel, MSG_CEL, nombreCorto, telParaApi } from '../lib/telefono'
+import { nombreCorto } from '../lib/telefono'
 import type { Categoria, FotoSubida, Perfil, PublicacionDetalle } from '../lib/tipos'
 import { urlFoto } from '../lib/url'
 
@@ -59,19 +59,10 @@ export default function Formulario() {
   const [subidas, setSubidas] = useState<Subida[]>([])
   const idSubida = useRef(0)
 
-  const [usarTel, setUsarTel] = useState(false)
-  const [usarMail, setUsarMail] = useState(true)
-  const [telefono, setTelefono] = useState('')
-  const [mail, setMail] = useState(() =>
-    sesion && sesion.usuario.includes('@') ? sesion.usuario : '',
-  )
-
   const [error, setError] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
   const [sobre, setSobre] = useState(false)
   const errorRef = useRef<HTMLParagraphElement>(null)
-
-  const correoFijo = Boolean(sesion && sesion.usuario.includes('@'))
 
   useEffect(() => {
     if (!sesion) window.location.hash = '#/login'
@@ -100,10 +91,9 @@ export default function Formulario() {
           setPrecioTexto(String(pub.precio))
           setEstado(pub.estadoArticulo)
           setCategoria(pub.categoria)
-          setFotos((pub.fotos || []).map(({ url }) => ({ url })))
-        } else {
-          setUsarTel(Boolean(pf?.telefono))
-          setTelefono(pf?.telefono ? formatoCel(pf.telefono) : '')
+          // Se conservan url, tipo y tamanoBytes: el backend vuelve a validar cada foto
+          // existente al guardar, y sin esos datos la rechaza como no permitida.
+          setFotos(pub.fotos || [])
         }
         setListo(true)
       })
@@ -189,19 +179,9 @@ export default function Formulario() {
       setError('Elige una categoría')
       return
     }
-    if (!actual) {
-      if (!usarTel && !usarMail) {
-        setError('Elige al menos una forma de contacto: celular o correo')
-        return
-      }
-      if (usarTel && !esCelularCO(telefono)) {
-        setError(MSG_CEL)
-        return
-      }
-      if (usarMail && !esCorreo(mail.trim())) {
-        setError('Escribe un correo de contacto válido')
-        return
-      }
+    if (!actual && fotos.length === 0) {
+      setError('Sube al menos una foto para publicar')
+      return
     }
 
     setCargando(true)
@@ -214,8 +194,11 @@ export default function Formulario() {
         const nueva = await api<{ id: number }>('POST', '/api/publicaciones', {
           ...base,
           fotos,
-          whatsapp: usarTel ? telParaApi(telefono) : null,
-          correo: usarMail ? mail.trim() : null,
+          // El contacto por WhatsApp/correo se retiró del formulario: el chat interno lo
+          // reemplaza. El dominio aún exige un medio, así que se guarda el correo de la
+          // cuenta (visible solo para quien pida el contacto).
+          whatsapp: null,
+          correo: sesion && sesion.usuario.includes('@') ? sesion.usuario : null,
         })
         aviso('¡Publicación creada!')
         navigate('/pagar/' + nueva.id)
@@ -344,11 +327,11 @@ export default function Formulario() {
           </div>
         </div>
 
-        <h2>Fotos</h2>
+        <h2>Fotos {actual ? null : <Req />}</h2>
         <p className="publicar__nota">
           {actual
             ? 'Puedes agregar o quitar fotos. La primera se usa como portada en el catálogo.'
-            : 'Opcional. La primera foto se usa como portada en el catálogo.'}
+            : 'Obligatorio: sube al menos una foto. La primera se usa como portada en el catálogo.'}
         </p>
 
         <label
@@ -419,74 +402,6 @@ export default function Formulario() {
               : ' · fotos agregadas'}
         </p>
 
-        {actual ? (
-          <p className="publicar__nota">El contacto no se edita desde aquí.</p>
-        ) : (
-          <>
-            <h2>Contacto</h2>
-            <p className="ayuda">
-              Elige una o las dos formas. Solo se muestran a quien pida tu contacto mientras el
-              artículo esté disponible.
-            </p>
-            <fieldset className="contacto-opciones">
-              <legend className="sr-only">Medios de contacto</legend>
-
-              <div className={'opcion' + (usarTel ? ' on' : '')}>
-                <label className="opcion__cab" htmlFor="usarTel">
-                  <input
-                    id="usarTel"
-                    type="checkbox"
-                    checked={usarTel}
-                    onChange={(e) => setUsarTel(e.target.checked)}
-                  />
-                  <span className="opcion__texto">
-                    <span className="opcion__titulo">Celular / WhatsApp</span>
-                    <span className="opcion__nota">Te escriben por WhatsApp o llamada</span>
-                  </span>
-                </label>
-                <div className="campo" hidden={!usarTel}>
-                  <label htmlFor="ws">Número de celular</label>
-                  <CampoCelular id="ws" value={telefono} onChange={setTelefono} />
-                </div>
-              </div>
-
-              <div className={'opcion' + (usarMail ? ' on' : '')}>
-                <label className="opcion__cab" htmlFor="usarMail">
-                  <input
-                    id="usarMail"
-                    type="checkbox"
-                    checked={usarMail}
-                    onChange={(e) => setUsarMail(e.target.checked)}
-                  />
-                  <span className="opcion__texto">
-                    <span className="opcion__titulo">Correo</span>
-                    <span className="opcion__nota">Te escriben a tu correo</span>
-                  </span>
-                </label>
-                <div className="campo" hidden={!usarMail}>
-                  <label htmlFor="mail">Correo electrónico</label>
-                  <input
-                    id="mail"
-                    type="email"
-                    maxLength={120}
-                    autoComplete="email"
-                    placeholder="tucorreo@ejemplo.com"
-                    readOnly={correoFijo}
-                    aria-readonly={correoFijo}
-                    value={mail}
-                    onChange={(e) => setMail(e.target.value)}
-                  />
-                  {correoFijo && (
-                    <p className="ayuda">
-                      Es el correo con el que ingresaste; no se puede cambiar.
-                    </p>
-                  )}
-                </div>
-              </div>
-            </fieldset>
-          </>
-        )}
-
         <p className="error" id="error-publicar" role="alert" tabIndex={-1} ref={errorRef} hidden={!error}>
           {error}
         </p>
@@ -534,28 +449,6 @@ export default function Formulario() {
         <p className={'vista-previa__desc' + (descripcion.trim() ? '' : ' texto-vacio')}>
           {descripcion.trim() || 'Aquí aparecerá la descripción que escribas.'}
         </p>
-        {!actual && (
-          <div className="vista-previa__contacto">
-            {usarTel || usarMail ? (
-              <>
-                {usarTel && (
-                  <p>
-                    <strong>WhatsApp: </strong>
-                    {telefono.trim() ? '+57 ' + formatoCel(telefono) : 'sin número'}
-                  </p>
-                )}
-                {usarMail && (
-                  <p>
-                    <strong>Correo: </strong>
-                    {mail.trim() || 'sin correo'}
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="meta">Sin medio de contacto elegido.</p>
-            )}
-          </div>
-        )}
         <div className="vendedor">
           <Avatar url={perfil?.fotoUrl} nombre={nombreVendedor} clase="mediano" />
           <div>

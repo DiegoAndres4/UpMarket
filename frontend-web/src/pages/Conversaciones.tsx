@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Search } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { api, leerSesion } from '../lib/api'
-import { fecha } from '../lib/formato'
+import { hora } from '../lib/formato'
 import type { Chat } from '../lib/tipos'
 import Hilo from './Hilo'
 
 const INTERVALO_MENSAJES = 4000
+
+/** Texto en minúsculas y sin tildes, para comparar búsquedas. */
+const sinTildes = (texto: string): string =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 
 /**
  * Mensajería estilo WhatsApp: a la izquierda las personas que escriben, a la derecha la conversación.
@@ -17,7 +25,42 @@ export default function Conversaciones() {
   const [sesion] = useState(() => leerSesion())
   const [chats, setChats] = useState<Chat[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [filtro, setFiltro] = useState('')
   const firma = useRef<string | null>(null)
+  const buscadorRef = useRef<HTMLInputElement>(null)
+  const listaChatsRef = useRef<HTMLUListElement>(null)
+
+  // Solo en la lista de contactos (sin conversación abierta) y solo en móvil (lo decide el
+  // CSS): al bajar se pliega la cabecera del sitio y al subir vuelve.
+  useEffect(() => {
+    const lista = listaChatsRef.current
+    if (!lista || id) return
+    const cuerpo = document.body
+    let ultimo = lista.scrollTop
+    let acumulado = 0
+    const alDesplazar = () => {
+      const y = lista.scrollTop
+      acumulado = Math.max(-60, Math.min(60, acumulado + (y - ultimo)))
+      ultimo = y
+      if (y <= 8) {
+        acumulado = 0
+        cuerpo.classList.remove('chats-cabecera-oculta')
+        return
+      }
+      if (acumulado >= 12) {
+        acumulado = 0
+        cuerpo.classList.add('chats-cabecera-oculta')
+      } else if (acumulado <= -12) {
+        acumulado = 0
+        cuerpo.classList.remove('chats-cabecera-oculta')
+      }
+    }
+    lista.addEventListener('scroll', alDesplazar, { passive: true })
+    return () => {
+      lista.removeEventListener('scroll', alDesplazar)
+      cuerpo.classList.remove('chats-cabecera-oculta')
+    }
+  }, [id, chats])
 
   useEffect(() => {
     if (!sesion) window.location.hash = '#/login'
@@ -55,11 +98,49 @@ export default function Conversaciones() {
 
   if (!sesion) return null
 
+  // Filtro por nombre: sin distinguir mayúsculas ni tildes («josue» encuentra «Josué»).
+  const buscar = sinTildes(filtro.trim())
+  const visibles = chats
+    ? chats.filter(
+        (c) => !buscar || sinTildes(c.interlocutor).includes(buscar) || sinTildes(c.interlocutorUsuario).includes(buscar),
+      )
+    : []
+
   return (
     <div className="mensajes-app" data-activo={id ? 'true' : 'false'}>
       <aside className="mensajes-lista" aria-label="Conversaciones">
         <div className="mensajes-lista__cab">
-          <h1>Mensajes</h1>
+          <h1>Chats</h1>
+          <div className="mensajes-lista__campo">
+            {filtro.trim() ? (
+              <button
+                type="button"
+                className="mensajes-lista__atras"
+                onClick={() => {
+                  setFiltro('')
+                  buscadorRef.current?.focus()
+                }}
+                title="Volver a todos los chats"
+                aria-label="Volver a todos los chats"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              <span className="mensajes-lista__lupa" aria-hidden="true">
+                <Search size={16} />
+              </span>
+            )}
+            <input
+              ref={buscadorRef}
+              className="mensajes-lista__buscar"
+              type="search"
+              placeholder="Buscar chats…"
+              aria-label="Buscar chats"
+              autoComplete="off"
+              value={filtro}
+              onChange={(e) => setFiltro(e.target.value)}
+            />
+          </div>
         </div>
         {error ? (
           <p className="meta mensajes-lista__nota">{error}</p>
@@ -67,9 +148,11 @@ export default function Conversaciones() {
           <p className="meta mensajes-lista__nota">Cargando…</p>
         ) : chats.length === 0 ? (
           <p className="meta mensajes-lista__nota">Aún no tienes conversaciones.</p>
+        ) : visibles.length === 0 ? (
+          <p className="meta mensajes-lista__nota">Ningún chat coincide con «{filtro.trim()}».</p>
         ) : (
-          <ul className="mensajes-lista__items">
-            {chats.map((c) => (
+          <ul className="mensajes-lista__items" ref={listaChatsRef}>
+            {visibles.map((c) => (
               <li key={c.id}>
                 <a
                   className={
@@ -86,7 +169,7 @@ export default function Conversaciones() {
                       {c.interlocutorEnLinea && (
                         <span className="presencia-punto" role="img" aria-label="En línea" title="En línea" />
                       )}
-                      <span className="chat-fila__fecha">{fecha(c.ultimaVez)}</span>
+                      <span className="chat-fila__fecha">{hora(c.ultimaVez)}</span>
                       {c.sinLeer > 0 && (
                         <span className="chat-fila__badge" aria-label={c.sinLeer + ' mensajes sin leer'}>
                           {c.sinLeer}

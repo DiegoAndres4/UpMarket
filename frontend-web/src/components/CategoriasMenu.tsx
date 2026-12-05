@@ -18,7 +18,10 @@ export function CategoriasMenu() {
     if (categorias.length || cargando) return
     setCargando(true)
     try {
-      setCategorias(await api<Categoria[]>('GET', '/api/categorias'))
+      // Endpoint público: la cartelera de bienvenida también ofrece este menú y, sin
+      // sesión, `/api/categorias` responde 401 y el cliente mandaba a iniciar sesión.
+      const nombres = await api<string[]>('GET', '/api/publico/categorias')
+      setCategorias(nombres.map((nombre, i) => ({ id: i + 1, nombre })))
     } catch {
       /* el menú sigue funcionando sin categorías */
     } finally {

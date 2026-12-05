@@ -39,6 +39,37 @@ test('landing pública sin sesión', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Categorías' })).toBeVisible()
 })
 
+test('en móvil, Ingresar y Crear cuenta quedan junto a la marca y el tema, sin menú hamburguesa', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await mockApi(page, (method, url) => {
+    if (url.pathname === '/api/publico/cartelera') return { body: [] }
+    if (url.pathname === '/api/conversaciones/no-leidos') return { body: { total: 0 } }
+    return { body: {} }
+  })
+
+  await page.goto('/#/')
+  const header = page.locator('header.barra')
+  const ingresar = header.getByRole('link', { name: 'Ingresar' })
+  const crear = header.getByRole('link', { name: 'Crear cuenta' })
+  const tema = header.getByRole('button', { name: /Cambiar a modo/ })
+
+  await expect(ingresar).toBeVisible()
+  await expect(crear).toBeVisible()
+  await expect(tema).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Abrir menú' })).toHaveCount(0)
+
+  const marca = await header.getByRole('link', { name: 'UPMarket' }).boundingBox()
+  const cajaIngresar = await ingresar.boundingBox()
+  const cajaCrear = await crear.boundingBox()
+  const cajaTema = await tema.boundingBox()
+  expect(marca!.x).toBeLessThan(cajaIngresar!.x)
+  expect(cajaIngresar!.x).toBeLessThan(cajaCrear!.x)
+  expect(cajaCrear!.x).toBeLessThan(cajaTema!.x)
+  expect(cajaTema!.width).toBeLessThanOrEqual(40)
+  // Los accesos quedan pegados al botón de tema, no junto a la marca.
+  expect(cajaTema!.x - (cajaCrear!.x + cajaCrear!.width)).toBeLessThanOrEqual(8)
+})
+
 test('login renderiza y oculta la barra', async ({ page }) => {
   await mockApi(page, () => ({ body: {} }))
   await page.goto('/#/login')

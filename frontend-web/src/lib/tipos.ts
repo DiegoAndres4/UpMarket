@@ -46,7 +46,7 @@ export type PublicacionCartelera = {
 /** Detalle (`GET /api/publicaciones/:id`). */
 export type PublicacionDetalle = PublicacionResumen & {
   descripcion: string
-  fotos: { url: string }[]
+  fotos: FotoSubida[]
 }
 
 export type PerfilPublico = {
@@ -112,6 +112,8 @@ export type Chat = {
 export type Mensaje = {
   id: number
   cuerpo: string
+  /** URL de la imagen adjunta; nula o vacía en los mensajes de solo texto. */
+  adjunto?: string | null
   enviadoEn: string
   mio: boolean
   leido: boolean

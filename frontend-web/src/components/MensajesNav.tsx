@@ -38,8 +38,8 @@ export function MensajesNav() {
     <a
       className={'nav-icono' + (activo ? ' activo' : '')}
       href="#/mensajes"
-      title="Mensajes"
-      aria-label={noLeidos > 0 ? `Mensajes, ${noLeidos} sin leer` : 'Mensajes'}
+      title="Chats"
+      aria-label={noLeidos > 0 ? `Chats, ${noLeidos} sin leer` : 'Chats'}
     >
       <span className="nav-icono__icono">
         <Icono d={ICONO_MENSAJES} tamano={20} />
@@ -49,7 +49,7 @@ export function MensajesNav() {
           </span>
         )}
       </span>
-      <span className="nav-icono__texto">Mensajes</span>
+      <span className="nav-icono__texto">Chats</span>
     </a>
   )
 }

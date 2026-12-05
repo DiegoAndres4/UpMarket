@@ -1,13 +1,17 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Paperclip, X } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import MensajeCuerpo from '../components/MensajeCuerpo'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { dia, haceCuanto, hora } from '../lib/formato'
-import type { Chat, Mensaje } from '../lib/tipos'
+import { subirArchivo } from '../lib/subirArchivo'
+import { urlFoto } from '../lib/url'
+import type { Chat, FotoSubida, Mensaje } from '../lib/tipos'
 
 const INTERVALO_MENSAJES = 4000
+const MAXIMO_BYTES = 5 * 1024 * 1024
 
 /** Conversación embebida en el panel derecho (lista a la izquierda, mensajes a la derecha). */
 export default function Hilo({ conversacionId, chat }: { conversacionId: string; chat?: Chat }) {
@@ -17,10 +21,16 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [cuerpo, setCuerpo] = useState('')
+  const [adjunto, setAdjunto] = useState<string | null>(null)
+  const [subiendo, setSubiendo] = useState(false)
+  const [progreso, setProgreso] = useState(0)
   const [enviando, setEnviando] = useState(false)
+  const [fotoAmpliada, setFotoAmpliada] = useState<{ url: string; alt: string } | null>(null)
   const ultimoVisto = useRef(0)
   const listaRef = useRef<HTMLDivElement>(null)
   const campoRef = useRef<HTMLTextAreaElement>(null)
+  const archivoRef = useRef<HTMLInputElement>(null)
+  const cerrarFotoRef = useRef<HTMLButtonElement>(null)
 
   // La lista de conversaciones del panel ya sondea cada 4 s: de ahí sale la presencia del interlocutor.
   const titulo = chat?.interlocutor || 'Conversación'
@@ -101,23 +111,61 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
     if (listaRef.current) listaRef.current.scrollTop = listaRef.current.scrollHeight
   }, [mensajes])
 
+  // Visor de la foto: al abrir, el foco va al botón de cerrar; Escape también cierra.
+  useEffect(() => {
+    if (!fotoAmpliada) return
+    cerrarFotoRef.current?.focus()
+    const alPulsar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFotoAmpliada(null)
+    }
+    document.addEventListener('keydown', alPulsar)
+    return () => document.removeEventListener('keydown', alPulsar)
+  }, [fotoAmpliada])
+
   // Mensaje inicial sugerido (producto + enlace) al venir desde una publicación.
   useEffect(() => {
     const sugerencia = (location.state as { sugerencia?: string } | null)?.sugerencia
     if (sugerencia) setCuerpo(sugerencia)
   }, [location.key])
 
+  async function elegirImagen(archivo: File | undefined) {
+    if (!archivo) return
+    if (!/^image\/(jpeg|png)$/.test(archivo.type)) {
+      aviso('Usa una imagen JPG o PNG', true)
+      return
+    }
+    if (archivo.size > MAXIMO_BYTES) {
+      aviso('La imagen pesa más de 5 MB', true)
+      return
+    }
+    setSubiendo(true)
+    setProgreso(0)
+    try {
+      const subida = await subirArchivo<FotoSubida>(archivo, '/api/fotos', setProgreso)
+      setAdjunto(subida.url)
+      // Al elegir el archivo el foco queda en el botón del clip: devolverlo al campo hace que
+      // Enter envíe el mensaje sin tener que hacer clic en la barra.
+      campoRef.current?.focus()
+    } catch (e) {
+      aviso(e instanceof Error ? e.message : 'No se pudo subir la imagen', true)
+    } finally {
+      setSubiendo(false)
+    }
+  }
+
   async function enviarMensaje() {
     const texto = cuerpo.trim()
-    if (!texto || enviando) return // el vacío no se envía
+    if ((!texto && !adjunto) || enviando || subiendo) return // el vacío no se envía
     setEnviando(true)
     try {
       const m = await api<Mensaje>('POST', `/api/conversaciones/${conversacionId}/mensajes`, {
         cuerpo: texto,
+        adjunto,
       })
       setMensajes((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]))
       if (m.id > ultimoVisto.current) ultimoVisto.current = m.id
       setCuerpo('')
+      setAdjunto(null)
       campoRef.current?.focus()
     } catch (e) {
       aviso(e instanceof Error ? e.message : 'No se pudo enviar el mensaje', true)
@@ -133,19 +181,17 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
 
   if (!sesion) return null
 
-  const identidad = (
-    <>
-      <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
-      <span className="mensajes-hilo__identidad">
-        <h2 className="mensajes-hilo__nombre">{titulo}</h2>
-        {estado && (
-          <span className={'presencia' + (enLinea ? ' presencia--linea' : '')}>
-            {enLinea && <span className="presencia-punto" aria-hidden="true" />}
-            {estado}
-          </span>
-        )}
-      </span>
-    </>
+  const avatar = <Avatar url={foto} nombre={titulo} clase="mediano" alt={titulo} />
+  const nombreYEstado = (
+    <span className="mensajes-hilo__identidad">
+      <h2 className="mensajes-hilo__nombre">{titulo}</h2>
+      {estado && (
+        <span className={'presencia' + (enLinea ? ' presencia--linea' : '')}>
+          {enLinea && <span className="presencia-punto" aria-hidden="true" />}
+          {estado}
+        </span>
+      )}
+    </span>
   )
 
   return (
@@ -154,17 +200,32 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
         <a className="volver mensajes-volver" href="#/mensajes" aria-label="Volver a conversaciones">
           ←
         </a>
-        {usuario ? (
-          <a
-            className="mensajes-hilo__persona"
-            href={'#/vendedor/' + encodeURIComponent(usuario)}
-            title={'Ver perfil de ' + titulo}
-          >
-            {identidad}
-          </a>
-        ) : (
-          <span className="mensajes-hilo__persona">{identidad}</span>
-        )}
+        <div className="mensajes-hilo__persona">
+          {foto ? (
+            <button
+              type="button"
+              className="mensajes-hilo__foto"
+              onClick={() => setFotoAmpliada({ url: urlFoto(foto), alt: titulo })}
+              title="Ver la foto"
+              aria-label={'Ampliar la foto de ' + titulo}
+            >
+              {avatar}
+            </button>
+          ) : (
+            avatar
+          )}
+          {usuario ? (
+            <a
+              className="mensajes-hilo__enlace"
+              href={'#/vendedor/' + encodeURIComponent(usuario)}
+              title={'Ver perfil de ' + titulo}
+            >
+              {nombreYEstado}
+            </a>
+          ) : (
+            <span className="mensajes-hilo__enlace">{nombreYEstado}</span>
+          )}
+        </div>
       </header>
 
       <section className="panel hilo-pagina" aria-label={'Conversación con ' + titulo}>
@@ -187,7 +248,19 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
                     </div>
                   )}
                   <div className={'burbuja' + (m.mio ? ' burbuja--mia' : '')}>
-                    <MensajeCuerpo texto={m.cuerpo} />
+                    {m.adjunto && (
+                      <button
+                        type="button"
+                        className="burbuja__imagen"
+                        onClick={() =>
+                          setFotoAmpliada({ url: urlFoto(m.adjunto), alt: 'Imagen del mensaje' })
+                        }
+                        aria-label="Ampliar la imagen del mensaje"
+                      >
+                        <img src={urlFoto(m.adjunto)} alt="Imagen del mensaje" loading="lazy" />
+                      </button>
+                    )}
+                    {m.cuerpo && <MensajeCuerpo texto={m.cuerpo} />}
                     <p className="burbuja__meta">
                       {hora(m.enviadoEn)}
                       {m.mio && m.leido ? ' · leído' : ''}
@@ -199,51 +272,135 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
           )}
         </div>
         <form className="hilo__form" onSubmit={enviar}>
-          <textarea
-            className="hilo__campo"
-            rows={1}
-            maxLength={2000}
-            placeholder="Escribe tu mensaje…"
-            aria-label="Mensaje"
-            value={cuerpo}
-            onChange={(e) => setCuerpo(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter envía el mensaje; Shift+Enter inserta un salto de línea.
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                void enviarMensaje()
-              }
-            }}
-            ref={campoRef}
-          />
-          <button
-            type="submit"
-            className="btn hilo__enviar"
-            aria-label="Enviar mensaje"
-            aria-busy={enviando}
-            disabled={enviando || !cuerpo.trim()}
-          >
-            {enviando ? (
-              <span className="spinner" aria-hidden="true" />
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M22 2 11 13" />
-                <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
-              </svg>
-            )}
-          </button>
+          {(adjunto || subiendo) && (
+            <div className="hilo__adjunto" aria-live="polite">
+              {adjunto ? (
+                <>
+                  <img className="hilo__adjunto-imagen" src={urlFoto(adjunto)} alt="Imagen lista para enviar" />
+                  <span className="hilo__adjunto-texto">Imagen lista para enviar</span>
+                  <button
+                    type="button"
+                    className="hilo__adjunto-quitar"
+                    onClick={() => setAdjunto(null)}
+                    aria-label="Quitar la imagen"
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <span className="hilo__adjunto-texto">Subiendo imagen… {progreso}%</span>
+              )}
+            </div>
+          )}
+          <div className="hilo__fila">
+            <textarea
+              className="hilo__campo"
+              rows={1}
+              maxLength={2000}
+              enterKeyHint="send"
+              placeholder="Escribe tu mensaje…"
+              aria-label="Mensaje"
+              value={cuerpo}
+              onChange={(e) => setCuerpo(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter envía el mensaje; Shift+Enter inserta un salto de línea.
+                // 229 es el código de un IME que todavía está componiendo (no un Enter real).
+                if (e.key === 'Enter' && !e.shiftKey && e.nativeEvent.keyCode !== 229) {
+                  e.preventDefault()
+                  void enviarMensaje()
+                }
+              }}
+              ref={campoRef}
+            />
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              className="hilo__archivo"
+              ref={archivoRef}
+              onChange={(e) => {
+                const archivo = e.target.files?.[0]
+                e.target.value = ''
+                // El foco vuelve al campo de inmediato: así Enter envía aunque la subida tarde.
+                campoRef.current?.focus()
+                void elegirImagen(archivo)
+              }}
+            />
+            <button
+              type="button"
+              className="btn hilo__adjuntar"
+              aria-label="Adjuntar imagen"
+              title="Adjuntar imagen"
+              aria-busy={subiendo}
+              disabled={subiendo}
+              // No le quita el foco al campo (en celular mantiene el teclado y Enter a mano).
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => archivoRef.current?.click()}
+            >
+              {subiendo ? (
+                <span className="spinner" aria-hidden="true" />
+              ) : (
+                <Paperclip size={20} aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="submit"
+              className="btn hilo__enviar"
+              aria-label="Enviar mensaje"
+              aria-busy={enviando}
+              disabled={enviando || subiendo || (!cuerpo.trim() && !adjunto)}
+              // Evita que el toque quite el foco del campo: en Android el teclado se cerraba y
+              // volvía a abrir al enviar, y la barra de escribir bajaba bajo el teclado.
+              onPointerDown={(e) => e.preventDefault()}
+            >
+              {enviando ? (
+                <span className="spinner" aria-hidden="true" />
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M22 2 11 13" />
+                  <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+                </svg>
+              )}
+            </button>
+          </div>
         </form>
       </section>
+
+      {/* Foto ampliada: avatar del chat o imagen de un mensaje. */}
+      {fotoAmpliada && (
+        <div
+          className="foto-ampliada"
+          role="dialog"
+          aria-modal="true"
+          aria-label={fotoAmpliada.alt}
+          onClick={() => setFotoAmpliada(null)}
+        >
+          <button
+            type="button"
+            className="foto-ampliada__cerrar"
+            onClick={() => setFotoAmpliada(null)}
+            aria-label="Cerrar la imagen"
+            ref={cerrarFotoRef}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+          <img
+            className="foto-ampliada__imagen"
+            src={fotoAmpliada.url}
+            alt={fotoAmpliada.alt}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </>
   )
 }

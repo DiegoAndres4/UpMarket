@@ -13,7 +13,7 @@ const TITULOS: Record<string, string> = {
   '/publicar': 'Publicar · UPMarket',
   '/mias': 'Mis publicaciones · UPMarket',
   '/perfil': 'Mi perfil · UPMarket',
-  '/mensajes': 'Mensajes · UPMarket',
+  '/mensajes': 'Chats · UPMarket',
   '/verificar': 'Confirmar correo · UPMarket',
   '/confirma-tu-correo': 'Confirma tu correo · UPMarket',
 }
@@ -52,6 +52,34 @@ export function Layout() {
       document.body.classList.remove('pantalla-acceso', 'pantalla-landing', 'pantalla-mensajes')
     }
   }, [acceso, landing, mensajes])
+
+  // El teclado del celular no encoge `100dvh` en iOS (y en Android lo hace a saltos), así
+  // que la pantalla de mensajes se ata a la altura visible real del `visualViewport`: el
+  // campo de escritura queda siempre justo encima del teclado y no debajo.
+  useEffect(() => {
+    if (!mensajes) return
+    const vv = window.visualViewport
+    const raiz = document.documentElement
+    const aplicar = () => {
+      if (vv) {
+        raiz.style.setProperty('--vv-alto', vv.height + 'px')
+        raiz.style.setProperty('--vv-arriba', vv.offsetTop + 'px')
+      }
+      // iOS desplaza la página al enfocar el campo y a veces no vuelve al cerrar el teclado.
+      if (window.scrollY !== 0) window.scrollTo(0, 0)
+    }
+    aplicar()
+    vv?.addEventListener('resize', aplicar)
+    vv?.addEventListener('scroll', aplicar)
+    window.addEventListener('resize', aplicar)
+    return () => {
+      vv?.removeEventListener('resize', aplicar)
+      vv?.removeEventListener('scroll', aplicar)
+      window.removeEventListener('resize', aplicar)
+      raiz.style.removeProperty('--vv-alto')
+      raiz.style.removeProperty('--vv-arriba')
+    }
+  }, [mensajes])
 
   useEffect(() => {
     document.title = tituloDe(pathname, haySesion)
