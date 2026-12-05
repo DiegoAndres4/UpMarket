@@ -967,6 +967,18 @@ body.filtros-abiertos{overflow:hidden}
 .burbuja{max-width:78%;padding:8px 12px;border-radius:14px;justify-self:start;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
 .burbuja--mia{background:var(--accent-soft);justify-self:end}
 .burbuja__texto{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.burbuja__enlace{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.burbuja__enlace:hover,.burbuja__enlace:focus-visible{opacity:.85}
+.burbuja-producto{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px;border-radius:var(--radius-control);background:var(--surface);border:1px solid var(--border);color:var(--text);text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
+.burbuja-producto:hover,.burbuja-producto:focus-visible{border-color:var(--border-strong);background:var(--surface-2)}
+.burbuja-producto__foto{flex:none;width:60px;height:60px;border-radius:8px;object-fit:cover;background:var(--surface-2);border:1px solid var(--border)}
+.burbuja-producto__foto--vacia{display:grid;place-content:center;font-size:1.35rem}
+.burbuja-producto__info{display:grid;gap:2px;min-width:0}
+.burbuja-producto__titulo{font-size:var(--text-sm);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.burbuja-producto__precio{font-size:var(--text-sm);font-weight:700;color:var(--accent-text)}
+.burbuja-producto__meta{display:flex;align-items:center;gap:8px;font-size:var(--text-xs);color:var(--text-muted)}
+.burbuja-producto__estado{font-weight:600;color:var(--ok)}
+.burbuja-producto__estado--vendida{color:var(--text-muted)}
 .burbuja__meta{margin:4px 0 0;font-size:var(--text-xs);color:var(--text-muted)}
 .hilo__dia{display:flex;justify-content:center;margin:4px 0}
 .hilo__dia span{padding:4px 10px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font-size:var(--text-xs);font-weight:600}

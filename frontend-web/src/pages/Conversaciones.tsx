@@ -17,7 +17,7 @@ export default function Conversaciones() {
   const [sesion] = useState(() => leerSesion())
   const [chats, setChats] = useState<Chat[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const firma = useRef('')
+  const firma = useRef<string | null>(null)
 
   useEffect(() => {
     if (!sesion) window.location.hash = '#/login'
@@ -40,7 +40,7 @@ export default function Conversaciones() {
         setError(null)
       } catch (e) {
         if (!vivo) return
-        if (!firma.current) {
+        if (firma.current === null) {
           setError(e instanceof Error ? e.message : 'No se pudieron cargar tus conversaciones.')
         }
       }

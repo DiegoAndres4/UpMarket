@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import MensajeCuerpo from '../components/MensajeCuerpo'
 import { api, leerSesion } from '../lib/api'
 import { aviso } from '../lib/aviso'
 import { dia, haceCuanto, hora } from '../lib/formato'
@@ -186,7 +187,7 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
                     </div>
                   )}
                   <div className={'burbuja' + (m.mio ? ' burbuja--mia' : '')}>
-                    <p className="burbuja__texto">{m.cuerpo}</p>
+                    <MensajeCuerpo texto={m.cuerpo} />
                     <p className="burbuja__meta">
                       {hora(m.enviadoEn)}
                       {m.mio && m.leido ? ' · leído' : ''}
