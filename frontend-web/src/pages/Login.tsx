@@ -109,7 +109,7 @@ export default function Login() {
         setError('El código venció. Vuelve a ingresar.')
       } else if (e instanceof ErrorApi && e.codigo === 'DEMASIADOS_INTENTOS') {
         setDesafio(null)
-        setError('Demasiados intentos. Vuelve a ingresar.')
+        setError('Demasiados intentos. Espera un minuto y vuelve a ingresar.')
       } else {
         setError(e instanceof Error ? e.message : 'No pudimos verificar el código.')
         codigoRef.current?.focus()
