@@ -3,18 +3,46 @@ import {
   CLAVE_PERFIL_PENDIENTE,
   CLAVE_VOLVER,
   CLAVE_CORREO_PENDIENTE,
+  ErrorApi,
   guardarToken,
 } from './api'
+import { obtenerDispositivo } from './dispositivo'
 
 type PerfilPendiente = { usuario: string; nombre: string; telefono: string | null }
 
-/** Inicia sesión: guarda el token, carga el perfil y aplica el perfil pendiente del registro. */
-export async function iniciarSesion(correo: string, clave: string): Promise<void> {
-  const r = await api<{ token: string }>('POST', '/api/auth/login', {
-    username: correo,
-    password: clave,
+export type ResultadoAcceso =
+  | { tipo: 'token'; token: string }
+  | { tipo: 'codigo'; challengeId: string }
+
+/**
+ * Inicia sesión enviando el id del dispositivo. Si la cuenta ya tiene una
+ * sesión activa en otro dispositivo, el backend responde con un reto en lugar
+ * de un token.
+ */
+export async function solicitarAcceso(correo: string, clave: string): Promise<ResultadoAcceso> {
+  const r = await api<{ token?: string; requiereCodigo?: boolean; challengeId?: string }>(
+    'POST',
+    '/api/auth/login',
+    { username: correo, password: clave, deviceId: obtenerDispositivo() },
+  )
+  if (r.requiereCodigo && r.challengeId) return { tipo: 'codigo', challengeId: r.challengeId }
+  if (!r.token) throw new ErrorApi('No pudimos ingresar.', 0)
+  return { tipo: 'token', token: r.token }
+}
+
+/** Valida el código enviado al correo y devuelve el JWT del dispositivo. */
+export async function verificarCodigoAcceso(challengeId: string, codigo: string): Promise<string> {
+  const r = await api<{ token: string }>('POST', '/api/auth/login/verificar-dispositivo', {
+    challengeId,
+    deviceId: obtenerDispositivo(),
+    code: codigo,
   })
-  guardarToken(r.token)
+  return r.token
+}
+
+/** Guarda el token, carga el perfil y navega al destino pendiente. */
+export async function completarAcceso(token: string, correo: string): Promise<void> {
+  guardarToken(token)
   try {
     await api('GET', '/api/perfil')
   } catch (e) {
@@ -78,6 +106,9 @@ export function destinoPendiente(): string {
 }
 
 export function cerrarSesion(): void {
+  api('POST', '/api/auth/logout', { deviceId: obtenerDispositivo() }).catch(() => {
+    /* si falla, el token local se borra igual */
+  })
   try {
     localStorage.removeItem('upmarket.token')
   } catch {
