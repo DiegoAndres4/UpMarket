@@ -187,6 +187,8 @@ type ReenviarProps = {
   esCampo: boolean
   mensajeExito?: string
   iniciarEspera?: boolean
+  /** Endpoint de reenvío; por defecto, el de verificación de correo. */
+  ruta?: string
 }
 
 /** Botón «Reenviar correo» con cuenta atrás de 60 s. */
@@ -195,6 +197,7 @@ export function ReenviarCorreo({
   esCampo,
   mensajeExito,
   iniciarEspera = false,
+  ruta = '/api/auth/resend-verification',
 }: ReenviarProps) {
   const [restante, setRestante] = useState(0)
   const [estado, setEstado] = useState<string | null>(null)
@@ -235,7 +238,7 @@ export function ReenviarCorreo({
     }
     setCargando(true)
     try {
-      await api('POST', '/api/auth/resend-verification', { username: destino })
+      await api('POST', ruta, { username: destino })
       setEstado(mensajeExito || 'Te enviamos otro enlace a ' + destino + '.')
       esperar()
     } catch {

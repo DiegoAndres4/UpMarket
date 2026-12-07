@@ -81,6 +81,34 @@ test('restablecer cambia la contraseña y muestra el acceso', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Ingresar' })).toBeVisible()
 })
 
+test('el correo de recuperación se puede reenviar cada 60 segundos', async ({ page }) => {
+  await page.clock.install()
+  let envios = 0
+  await mockApi(page, (method, url) => {
+    if (url.pathname === '/api/auth/forgot-password' && method === 'POST') {
+      envios += 1
+      return { body: { mensaje: 'ok' } }
+    }
+    return { body: {} }
+  })
+
+  await page.goto('/#/recuperar')
+  await page.locator('#correo-recuperar').fill('ana@x.co')
+  await page.getByRole('button', { name: 'Enviar correo de recuperación' }).click()
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible()
+
+  const enEspera = page.getByRole('button', { name: /Reenviar en \d+ s/ })
+  await expect(enEspera).toBeDisabled()
+
+  await page.clock.runFor(61_000)
+
+  const reenviar = page.getByRole('button', { name: 'Reenviar correo' })
+  await expect(reenviar).toBeEnabled()
+  await reenviar.click()
+  await expect(page.getByText('Te enviamos otro enlace si la cuenta existe.')).toBeVisible()
+  expect(envios).toBe(2)
+})
+
 test('un enlace vencido ofrece solicitar uno nuevo', async ({ page }) => {
   await mockApi(page, (method, url) => {
     if (url.pathname === '/api/auth/reset-password') {

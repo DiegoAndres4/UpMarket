@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { esCorreo } from '../lib/telefono'
 import { useTransicionAcceso } from '../lib/transicionAcceso'
-import { Boton, PanelMarca, VolverInicio } from '../components/acceso'
+import { Boton, PanelMarca, ReenviarCorreo, VolverInicio } from '../components/acceso'
 import { Icono, ICONO_SOBRE } from '../components/Icono'
 
 /** Solicitud del enlace de recuperación de contraseña. */
@@ -62,21 +62,28 @@ export default function Recuperar() {
           <ul className="acceso__pistas">
             <li>Revisa también la carpeta de spam o promociones.</li>
             <li>El enlace vence en 1 hora.</li>
-            <li>Si no te llegó, espera un minuto y solicítalo de nuevo.</li>
+            <li>Puedes pedir otro correo cada 60 segundos.</li>
           </ul>
-          <div className="acciones">
-            <Boton
-              onClick={() => {
+          <ReenviarCorreo
+            obtenerCorreo={() => correo}
+            esCampo={false}
+            ruta="/api/auth/forgot-password"
+            mensajeExito="Te enviamos otro enlace si la cuenta existe."
+            iniciarEspera
+          />
+          <p className="acceso__pie">
+            <a href="#/login">Volver a ingresar</a> ·{' '}
+            <a
+              href="#/recuperar"
+              onClick={(e) => {
+                e.preventDefault()
                 setEnviado(false)
                 setCorreo('')
                 setError(null)
               }}
             >
-              Solicitar otro enlace
-            </Boton>
-          </div>
-          <p className="acceso__pie">
-            <a href="#/login">Volver a ingresar</a>
+              Usar otro correo
+            </a>
           </p>
         </div>
       </div>
