@@ -91,6 +91,9 @@ export default function Login() {
           onChange={setClave}
           inputRef={claveRef}
         />
+        <p className="acceso__pie acceso__olvide">
+          <a href="#/recuperar">¿Has olvidado tu contraseña?</a>
+        </p>
         <p className="error" id="error-login" role="alert" hidden={!error}>
           {error}
         </p>

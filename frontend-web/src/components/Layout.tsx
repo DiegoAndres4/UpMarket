@@ -10,6 +10,8 @@ const INTERVALO_PRESENCIA = 30_000
 const TITULOS: Record<string, string> = {
   '/login': 'Ingresar · UPMarket',
   '/registro': 'Crear cuenta · UPMarket',
+  '/recuperar': 'Recuperar contraseña · UPMarket',
+  '/restablecer': 'Cambiar contraseña · UPMarket',
   '/publicar': 'Publicar · UPMarket',
   '/mias': 'Mis publicaciones · UPMarket',
   '/perfil': 'Mi perfil · UPMarket',
@@ -39,6 +41,8 @@ export function Layout() {
   const acceso =
     pathname === '/login' ||
     pathname === '/registro' ||
+    pathname === '/recuperar' ||
+    pathname === '/restablecer' ||
     pathname === '/confirma-tu-correo' ||
     pathname === '/verificar'
   const landing = pathname === '/' && !haySesion

@@ -10,7 +10,9 @@ import Login from './pages/Login'
 import MisPublicaciones from './pages/MisPublicaciones'
 import Pago from './pages/Pago'
 import Perfil from './pages/Perfil'
+import Recuperar from './pages/Recuperar'
 import Registro from './pages/Registro'
+import Restablecer from './pages/Restablecer'
 import Vendedor from './pages/Vendedor'
 import Verificar from './pages/Verificar'
 
@@ -22,6 +24,8 @@ export default function App() {
           <Route index element={<Inicio />} />
           <Route path="login" element={<Login />} />
           <Route path="registro" element={<Registro />} />
+          <Route path="recuperar" element={<Recuperar />} />
+          <Route path="restablecer" element={<Restablecer />} />
           <Route path="confirma-tu-correo" element={<ConfirmaCorreo />} />
           <Route path="verificar" element={<Verificar />} />
 
