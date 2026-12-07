@@ -65,4 +65,64 @@ test.describe('chat', () => {
     expect((await envio).postDataJSON()).toEqual({ cuerpo: '', adjunto: '/api/fotos/foto.png' })
     await expect(page.getByRole('button', { name: 'Ampliar la imagen del mensaje' })).toBeVisible()
   })
+
+  test('el mensaje sugerido de una publicación se ve completo en la barra', async ({ page }) => {
+    const HILO = {
+      id: 5,
+      interlocutorUsuario: 'carlos@x.co',
+      interlocutor: 'Carlos',
+      interlocutorFoto: null,
+      ultimoMensaje: '',
+      ultimaVez: AHORA,
+      sinLeer: 0,
+      interlocutorEnLinea: true,
+      interlocutorUltimaConexion: AHORA,
+    }
+    await mockApi(page, (method, url) => {
+      if (url.pathname === '/api/publicaciones/1') {
+        return {
+          body: {
+            id: 1,
+            titulo: 'Bicicleta',
+            descripcion: 'Muy buena',
+            precio: 300000,
+            categoria: 'Otros',
+            vendedor: 'carlos@x.co',
+            estadoPublicacion: 'DISPONIBLE',
+            estadoArticulo: 'USADO',
+            estadoPago: 'APROBADO',
+            publicadaEn: AHORA,
+            fotos: [],
+          },
+        }
+      }
+      if (url.pathname === '/api/publicaciones/1/conversacion' && method === 'POST') {
+        return { body: { id: HILO.id } }
+      }
+      if (url.pathname === '/api/perfil/publico') return { body: { nombre: 'Carlos', fotoUrl: null } }
+      if (url.pathname.endsWith('/resenas')) return { body: { promedio: 0, total: 0, resenas: [] } }
+      if (url.pathname === '/api/conversaciones') return { body: [HILO] }
+      if (url.pathname === '/api/conversaciones/5/mensajes' && method === 'GET') return { body: [] }
+      if (url.pathname === '/api/conversaciones/5/leido') return { body: { marcados: 0 } }
+      if (url.pathname === '/api/conversaciones/no-leidos') return { body: { total: 0 } }
+      return { body: {} }
+    })
+
+    // En escritorio el mensaje puede caber en una línea; en celular se parte y se recortaba.
+    for (const ancho of [1280, 390]) {
+      await page.setViewportSize({ width: ancho, height: 800 })
+      await page.goto('/#/p/1')
+      await page.getByRole('button', { name: 'Escribir al vendedor' }).click()
+
+      const campo = page.getByRole('textbox', { name: 'Mensaje' })
+      await expect(campo).toHaveValue(/Hola, me interesa tu producto: Bicicleta/)
+      // La barra crece con el mensaje: nada de texto recortado dentro del campo.
+      const medidas = await campo.evaluate((el: HTMLTextAreaElement) => ({
+        visible: el.clientHeight,
+        contenido: el.scrollHeight,
+      }))
+      expect(medidas.contenido, `ancho ${ancho}`).toBeGreaterThan(0)
+      expect(medidas.visible, `ancho ${ancho}`).toBeGreaterThanOrEqual(medidas.contenido - 1)
+    }
+  })
 })

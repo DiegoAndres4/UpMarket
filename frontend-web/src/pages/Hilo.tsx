@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Paperclip, X } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -127,6 +127,25 @@ export default function Hilo({ conversacionId, chat }: { conversacionId: string;
     const sugerencia = (location.state as { sugerencia?: string } | null)?.sugerencia
     if (sugerencia) setCuerpo(sugerencia)
   }, [location.key])
+
+  // La barra de escribir crece con el mensaje: el texto sugerido y los saltos de línea se
+  // ven completos, en escritorio y en celular, sin recortarse. El tope lo pone el CSS
+  // (`max-height` de `.hilo__campo`); a partir de ahí el campo hace scroll.
+  useLayoutEffect(() => {
+    const campo = campoRef.current
+    if (!campo) return
+    const ajustar = () => {
+      // Sin alto propio, `scrollHeight` mide el texto completo; el alto del borde no cuenta.
+      campo.style.height = 'auto'
+      const bordes = campo.offsetHeight - campo.clientHeight
+      const maximo = Number.parseFloat(getComputedStyle(campo).maxHeight)
+      campo.style.height = `${Math.min(campo.scrollHeight + bordes, maximo || Infinity)}px`
+    }
+    ajustar()
+    // Al cambiar el ancho (girar el celular, redimensionar) el texto se reparte distinto.
+    window.addEventListener('resize', ajustar)
+    return () => window.removeEventListener('resize', ajustar)
+  }, [cuerpo, location.key])
 
   async function elegirImagen(archivo: File | undefined) {
     if (!archivo) return

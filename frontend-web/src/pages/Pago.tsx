@@ -298,7 +298,7 @@ export default function Pago() {
               <p className="sub">«{p.titulo}» ya está visible en el catálogo.</p>
               <ReciboBotones id={p.id} />
               <div className="acciones">
-                <a className="btn sec" href={'#/p/' + p.id}>
+                <a className="btn" href={'#/p/' + p.id}>
                   Ver publicación
                 </a>
               </div>
