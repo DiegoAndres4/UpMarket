@@ -4,6 +4,7 @@ import com.upmarket.catalogo.application.port.in.CategoriaUseCase;
 import com.upmarket.catalogo.application.port.in.ChatUseCase;
 import com.upmarket.catalogo.application.port.in.PresenciaUseCase;
 import com.upmarket.catalogo.application.port.in.PublicacionUseCase;
+import com.upmarket.catalogo.application.port.in.PushUseCase;
 import com.upmarket.catalogo.application.port.in.admin.AdminUseCase;
 import com.upmarket.catalogo.application.port.in.admin.DocumentosUseCase;
 import com.upmarket.catalogo.application.port.out.*;
@@ -14,6 +15,7 @@ import com.upmarket.catalogo.infrastructure.adapters.out.busqueda.BuscadorLucene
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.ClientePaypal;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.ClientePaypalHttp;
 import com.upmarket.catalogo.infrastructure.adapters.out.payment.PasarelaPaypal;
+import com.upmarket.catalogo.infrastructure.adapters.out.push.WebPushAdapter;
 import com.upmarket.catalogo.infrastructure.storage.AlmacenDocumentosCloudinary;
 import com.upmarket.catalogo.infrastructure.storage.AlmacenDocumentosLocal;
 import com.upmarket.catalogo.infrastructure.storage.AlmacenFotosCloudinary;
@@ -153,10 +155,27 @@ public class BeanConfig {
     @Bean
     ChatUseCase chatUseCase(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
                             InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
-                            PerfilPublicoPort perfiles, PresenciaPort presencia, GestionFotosPort gestionFotos,
-                            TransaccionPort transaccion, Clock reloj, PoliticaChat politica) {
+                            PerfilPublicoPort perfiles, PresenciaPort presencia, NotificadorPushPort notificadorPush,
+                            GestionFotosPort gestionFotos, TransaccionPort transaccion, Clock reloj,
+                            PoliticaChat politica) {
         return new ChatService(conversaciones, mensajes, interesados, casosDePublicacion,
-                perfiles, presencia, gestionFotos, transaccion, reloj, politica);
+                perfiles, presencia, notificadorPush, gestionFotos, transaccion, reloj, politica);
+    }
+
+    /** Suscripciones push del usuario autenticado. La clave pública VAPID viaja al navegador. */
+    @Bean
+    PushUseCase pushUseCase(SuscripcionPushPort suscripciones, NotificadorPushPort notificadorPush, Clock reloj,
+                            @Value("${upmarket.push.clave-publica:}") String clavePublica) {
+        return new PushService(suscripciones, notificadorPush, clavePublica, reloj);
+    }
+
+    /** Avisos del sistema (Web Push). Sin claves VAPID queda apagado y no rompe el arranque. */
+    @Bean
+    NotificadorPushPort notificadorPush(SuscripcionPushPort suscripciones,
+                                        @Value("${upmarket.push.clave-publica:}") String clavePublica,
+                                        @Value("${upmarket.push.clave-privada:}") String clavePrivada,
+                                        @Value("${upmarket.push.asunto:mailto:soporte@upmarket.local}") String asunto) {
+        return new WebPushAdapter(suscripciones, clavePublica, clavePrivada, asunto);
     }
 
     /** Presencia: el latido de la interfaz se guarda con el reloj del negocio. */

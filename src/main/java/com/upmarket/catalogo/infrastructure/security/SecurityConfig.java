@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/conversaciones/**").authenticated()
                 // Presencia: solo el usuario autenticado late por sí mismo; la identidad sale del token.
                 .requestMatchers(HttpMethod.POST, "/api/presencia").authenticated()
+                // Avisos del chat: cada usuario gestiona las suscripciones de sus propios navegadores.
+                .requestMatchers("/api/push/**").authenticated()
                 // Lo demás se niega por defecto.
                 .anyRequest().denyAll())
             .exceptionHandling(e -> e

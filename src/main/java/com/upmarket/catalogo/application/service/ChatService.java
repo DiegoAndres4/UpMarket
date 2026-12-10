@@ -9,6 +9,8 @@ import com.upmarket.catalogo.application.port.out.ConversacionRepositoryPort;
 import com.upmarket.catalogo.application.port.out.GestionFotosPort;
 import com.upmarket.catalogo.application.port.out.InteresRepositoryPort;
 import com.upmarket.catalogo.application.port.out.MensajeRepositoryPort;
+import com.upmarket.catalogo.application.port.out.MensajePush;
+import com.upmarket.catalogo.application.port.out.NotificadorPushPort;
 import com.upmarket.catalogo.application.port.out.PerfilPublicoPort;
 import com.upmarket.catalogo.application.port.out.PresenciaPort;
 import com.upmarket.catalogo.application.port.out.TransaccionPort;
@@ -45,6 +47,7 @@ public class ChatService implements ChatUseCase {
     private final PublicacionUseCase casosDePublicacion;
     private final PerfilPublicoPort perfiles;
     private final PresenciaPort presencia;
+    private final NotificadorPushPort notificadorPush;
     private final GestionFotosPort gestionFotos;
     private final TransaccionPort transaccion;
     private final Clock reloj;
@@ -52,14 +55,16 @@ public class ChatService implements ChatUseCase {
 
     public ChatService(ConversacionRepositoryPort conversaciones, MensajeRepositoryPort mensajes,
                        InteresRepositoryPort interesados, PublicacionUseCase casosDePublicacion,
-                       PerfilPublicoPort perfiles, PresenciaPort presencia, GestionFotosPort gestionFotos,
-                       TransaccionPort transaccion, Clock reloj, PoliticaChat politica) {
+                       PerfilPublicoPort perfiles, PresenciaPort presencia, NotificadorPushPort notificadorPush,
+                       GestionFotosPort gestionFotos, TransaccionPort transaccion, Clock reloj,
+                       PoliticaChat politica) {
         this.conversaciones = conversaciones;
         this.mensajes = mensajes;
         this.interesados = interesados;
         this.casosDePublicacion = casosDePublicacion;
         this.perfiles = perfiles;
         this.presencia = presencia;
+        this.notificadorPush = notificadorPush;
         this.gestionFotos = gestionFotos;
         this.transaccion = transaccion;
         this.reloj = reloj;
@@ -146,8 +151,24 @@ public class ChatService implements ChatUseCase {
             }
             Mensaje guardado = mensajes.guardar(nuevo);
             conversaciones.guardar(conversacion.conUltimoMensaje(guardado.enviadoEn()));
+            avisarAlInterlocutor(conversacion, actor.username(), guardado);
             return vistaMensaje(guardado, actor.username());
         });
+    }
+
+    /**
+     * Avisa por push al otro participante. El nombre visible es el del autor; si el perfil aún no
+     * tiene nombre, se usa el usuario. Un fallo del adaptador no debe afectar al mensaje ya guardado.
+     */
+    private void avisarAlInterlocutor(Conversacion conversacion, String autor, Mensaje mensaje) {
+        try {
+            String destino = conversacion.interlocutorDe(autor);
+            String nombre = perfiles.nombres(List.of(autor)).getOrDefault(autor, autor);
+            notificadorPush.notificarMensaje(destino,
+                    new MensajePush(nombre, mensaje.resumen(), conversacion.id(), mensaje.enviadoEn()));
+        } catch (RuntimeException e) {
+            // El mensaje ya está guardado: un fallo del aviso nunca puede tumbarlo.
+        }
     }
 
     @Override

@@ -63,6 +63,11 @@ upmarket:
     # Proveedor de almacenamiento de fotos y documentos: local (por defecto; dev/tests/CI sin credenciales)
     # o cloudinary. Un solo interruptor mueve todo el almacenamiento binario.
     proveedor: ${FOTOS_PROVEEDOR:local}
+  push:
+    # Claves VAPID del Web Push (base64url). Vacías = avisos del sistema apagados; la app sigue igual.
+    clave-publica: ${WEB_PUSH_PUBLIC_KEY:}
+    clave-privada: ${WEB_PUSH_PRIVATE_KEY:}
+    asunto: ${WEB_PUSH_SUBJECT:mailto:soporte@upmarket.local}
   documentos:
     # Documentos generados (recibos y reportes). En Docker/AWS: volumen montado en /data/documentos.
     directorio: ${DOCUMENTOS_DIR:./documentos}

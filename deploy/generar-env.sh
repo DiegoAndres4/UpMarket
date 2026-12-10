@@ -30,6 +30,12 @@ MAIL_FROM=
 # Dirección pública del sitio para los enlaces del correo (https://<dominio> o http://<IP>).
 # Vacío usa http://localhost.
 APP_PUBLIC_URL=
+# Web Push del chat (avisos al celular y con la pestaña cerrada). Genere el par UNA vez con
+#   npx --yes web-push generate-vapid-keys
+# y pegue aquí la clave pública y la privada. Vacías = avisos del sistema apagados.
+WEB_PUSH_PUBLIC_KEY=
+WEB_PUSH_PRIVATE_KEY=
+WEB_PUSH_SUBJECT=mailto:soporte@upmarket.local
 ENV
 chmod 600 .env
 echo ".env creado. Guárdalo en un lugar seguro: NO se sube a Git."

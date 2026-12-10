@@ -83,6 +83,10 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       UPMARKET_SEED_ENABLED: "true"
       AUTHCORE_URL: http://authcore:8081
+      # Web Push del chat: claves SOLO de desarrollo (nunca usar en producción).
+      WEB_PUSH_PUBLIC_KEY: BFMzbcjia8DSw7YZWpiOpianYj8Vv6fGe5XuSHVoQFQoj8UJOWx0wyGGWX2vbV83GamnMJ4O83kHOn4zyZdNbqM
+      WEB_PUSH_PRIVATE_KEY: 2tUZdKM-LokQN2DpaaTuy5QMt4DWhdEkKmmoSk4DdgU
+      WEB_PUSH_SUBJECT: mailto:dev@upmarket.local
       # Pasarela de pagos: simulado (por defecto, sin dinero real) o paypal (sandbox).
       PAGOS_PROVEEDOR: ${PAGOS_PROVEEDOR:-simulado}
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}

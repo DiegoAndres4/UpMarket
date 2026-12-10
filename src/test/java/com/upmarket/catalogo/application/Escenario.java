@@ -73,8 +73,10 @@ final class Escenario {
             3000, "paypal", "cliente-publico", new BigDecimal("0.75"), true);
     final PoliticaChat politicaChat = new PoliticaChat(acceso);
     final PresenciaEnMemoria presencia = new PresenciaEnMemoria();
+    final NotificadorPushEnMemoria notificadorPush = new NotificadorPushEnMemoria();
     final ChatService chatService = new ChatService(conversaciones, mensajesChat, interesados,
-            publicacionService, perfilesPublicos, presencia, gestionFotosNula, tx, reloj, politicaChat);
+            publicacionService, perfilesPublicos, presencia, notificadorPush, gestionFotosNula, tx, reloj,
+            politicaChat);
 
     Escenario() {
         categoriaService.asegurarIniciales();

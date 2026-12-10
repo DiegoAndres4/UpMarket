@@ -128,6 +128,36 @@ class ChatServiceTest {
     }
 
     @Test
+    @DisplayName("Cada mensaje avisa por push al interlocutor con el nombre del autor")
+    void enviarAvisaPorPush() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+        e.notificadorPush.avisos.clear();
+
+        e.chatService.enviar(ana, hilo.id(), new EnviarMensajeCommand("Hola"));
+
+        assertEquals(1, e.notificadorPush.avisos.size());
+        var avisoPush = e.notificadorPush.avisos.get(0);
+        assertEquals("maria", avisoPush.destino());
+        assertEquals("ana", avisoPush.mensaje().autor());
+        assertEquals("Hola", avisoPush.mensaje().cuerpo());
+        assertEquals(hilo.id(), avisoPush.mensaje().conversacionId());
+    }
+
+    @Test
+    @DisplayName("Un aviso push roto no impide guardar ni devolver el mensaje")
+    void pushRotoNoRompeElMensaje() {
+        Publicacion aviso = avisoDeMaria();
+        ConversacionVista hilo = e.chatService.abrir(ana, aviso.getId());
+        e.notificadorPush.fallar = true;
+
+        MensajeVista enviado = e.chatService.enviar(ana, hilo.id(), new EnviarMensajeCommand("Hola"));
+
+        assertEquals("Hola", enviado.cuerpo());
+        assertEquals(1, e.chatService.mensajes(ana, hilo.id(), 0).size());
+    }
+
+    @Test
     @DisplayName("La bandeja no lista hilos vacíos y ordena por el último mensaje")
     void bandejaOrdenadaYSinHilosVacios() {
         Publicacion calculadora = e.publicar("maria", "Calculadora científica", "Casio", "50000", "Tecnología");
