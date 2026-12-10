@@ -404,6 +404,28 @@ input[readonly]{background:var(--surface-2);color:var(--text-muted);cursor:defau
 .aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:var(--radius-control);max-width:90%;box-shadow:var(--shadow-float);z-index:30} /* taste-skill-ignore: aviso flotante, es un overlay */
 .aviso.mal{background:var(--accent-hover);color:var(--on-accent)}
 
+/* Avisos de mensajes nuevos del chat: tarjetas flotantes con autor, texto y tiempo relativo.
+   Viven en el body (portal), así que el transform de la pantalla de mensajes no las desplaza. */
+.notificador-chat{position:fixed;right:20px;bottom:20px;z-index:70;display:grid;gap:8px;width:min(340px,calc(100vw - 24px));pointer-events:none}
+.notificacion-chat{position:relative;display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-panel);box-shadow:var(--shadow-float);pointer-events:auto;overflow:hidden}
+.notificacion-chat__enlace{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;padding:12px 10px 12px 12px;color:var(--text);text-decoration:none}
+.notificacion-chat__enlace:hover,.notificacion-chat__enlace:focus-visible{background:var(--surface-2)}
+.notificacion-chat__cuerpo{display:grid;gap:2px;flex:1;min-width:0}
+.notificacion-chat__cab{display:flex;align-items:baseline;gap:8px}
+.notificacion-chat__autor{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notificacion-chat__tiempo{flex:none;font-size:var(--text-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.notificacion-chat__texto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--text-sm);line-height:1.35;color:var(--text-muted);overflow-wrap:anywhere}
+.notificacion-chat__cerrar{flex:none;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:8px 8px 0 0;padding:0;border:0;border-radius:50%;background:none;color:var(--text-muted);cursor:pointer}
+.notificacion-chat__cerrar:hover,.notificacion-chat__cerrar:focus-visible{background:var(--surface-2);color:var(--text)}
+@media(max-width:640px){
+  /* En el celular arriba, debajo de la barra: abajo taparía la barra de escribir del chat. */
+  .notificador-chat{top:calc(var(--barra-alto,65px) + 8px + env(safe-area-inset-top));right:12px;left:12px;bottom:auto;width:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+  .notificacion-chat{animation:notificacion-entra .18s ease-out}
+}
+@keyframes notificacion-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 table{width:100%;border-collapse:collapse}
 td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
 /* Pie de página */
@@ -1173,6 +1195,11 @@ input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearan
 .mensajes-lista{display:flex;flex-direction:column;max-height:70vh;border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);overflow:hidden}
 .mensajes-lista__cab{display:grid;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
 .mensajes-lista__cab h1{margin:0;font-size:var(--text-lg)}
+.mensajes-lista__titulo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mensajes-lista__notificaciones{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--text);font:inherit;font-size:var(--text-xs);font-weight:600;cursor:pointer}
+.mensajes-lista__notificaciones.activo{color:var(--ok);border-color:var(--ok)}
+button.mensajes-lista__notificaciones:hover{background:var(--surface-2)}
+button.mensajes-lista__notificaciones.activo:hover{background:var(--surface-2)}
 /* Buscador de chats: misma píldora que el del catálogo, con la lupa o la flecha de regreso. */
 .mensajes-lista__campo{display:flex;align-items:center;gap:6px;padding:0 12px 0 6px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface)}
 .mensajes-lista__campo:focus-within{border-color:var(--text)}

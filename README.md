@@ -113,6 +113,30 @@ Para probar PayPal (dinero de prueba, nunca real):
 
 Si `PAGOS_PROVEEDOR=paypal` y faltan las credenciales, el servicio de dominio **no arranca**: es preferible a aceptar pagos que no puede cobrar. El dinero de sandbox es ficticio y no se carga a ninguna tarjeta real. Al pagar, el backend verifica que la captura esté `COMPLETED`, que la moneda sea USD, que el monto coincida y que la orden sea de esa publicación; cualquier diferencia responde `409` sin aprobar nada.
 
+### Notificaciones push del chat
+
+Los avisos del chat llegan a la bandeja del sistema (computador y celular) aunque la pestaña esté en
+segundo plano o cerrada. El dominio envía el Web Push al guardar el mensaje y el navegador se suscribe
+con el botón **Activar notificaciones** de Chats.
+
+- **Desarrollo:** `docker-compose.dev.yml` trae un par de claves VAPID de prueba. No las use en
+  producción.
+- **Producción:** añada al `.env` (nunca al repositorio):
+
+  ```bash
+  npx --yes web-push generate-vapid-keys
+  WEB_PUSH_PUBLIC_KEY=...
+  WEB_PUSH_PRIVATE_KEY=...
+  WEB_PUSH_SUBJECT=mailto:soporte@tudominio.com
+  ```
+
+  Sin claves, la app sigue funcionando con los avisos dentro de la app; el push del sistema queda
+  apagado.
+- **HTTPS obligatorio:** el navegador solo permite suscribirse en contexto seguro. `localhost` sirve
+  en el computador; para el celular use HTTPS (Caddy o un túnel). En iPhone hay que añadir el sitio a
+  la pantalla de inicio.
+- La tabla `suscripcion_push` la crea la migración `V14` en producción y Hibernate en desarrollo.
+
 ### Desarrollo con Docker
 
 ```bash

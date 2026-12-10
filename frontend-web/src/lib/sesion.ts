@@ -7,6 +7,7 @@ import {
   guardarToken,
 } from './api'
 import { obtenerDispositivo } from './dispositivo'
+import { suspenderPush } from './push'
 
 type PerfilPendiente = { usuario: string; nombre: string; telefono: string | null }
 
@@ -105,7 +106,18 @@ export function destinoPendiente(): string {
   return destino && destino.startsWith('#/') ? destino : '#/'
 }
 
-export function cerrarSesion(): void {
+export async function cerrarSesion(): Promise<void> {
+  // Primero se da de baja el navegador de los avisos: después ya no hay token para hacerlo.
+  // Se recuerda la preferencia para reactivarlos solos al volver a entrar.
+  // Con un tope de tiempo, un servidor lento no puede dejar la salida colgada.
+  try {
+    await Promise.race([
+      suspenderPush(),
+      new Promise<void>((resolver) => window.setTimeout(resolver, 1500)),
+    ])
+  } catch {
+    /* la salida no puede quedar bloqueada por los avisos */
+  }
   api('POST', '/api/auth/logout', { deviceId: obtenerDispositivo() }).catch(() => {
     /* si falla, el token local se borra igual */
   })

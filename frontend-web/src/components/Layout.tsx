@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { api, leerSesion } from '../lib/api'
 import { Footer } from './Footer'
 import { Header } from './Header'
+import { NotificadorChat } from './NotificadorChat'
 
 /** La presencia se refresca cada 30 s: con dos latidos de margen, el chat la da por viva un minuto. */
 const INTERVALO_PRESENCIA = 30_000
@@ -133,6 +134,7 @@ export function Layout() {
         <Outlet />
       </main>
       <div id="aviso" className="aviso" role="status" aria-atomic="true" hidden />
+      <NotificadorChat haySesion={haySesion} />
       {!mensajes && <Footer />}
     </>
   )

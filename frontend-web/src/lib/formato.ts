@@ -54,6 +54,21 @@ export const haceCuanto = (iso: string): string => {
   return fechaCorta(iso)
 }
 
+/**
+ * Tiempo relativo de las notificaciones del chat, sin el «hace»: «ahora», «1 min», «2 min»…
+ * Se actualiza mientras el aviso sigue en pantalla.
+ */
+export const haceCuantoMensaje = (iso: string, ahora: number = Date.now()): string => {
+  const minutos = Math.max(0, Math.floor((ahora - new Date(iso).getTime()) / 60_000))
+  if (minutos < 1) return 'ahora'
+  if (minutos < 60) return `${minutos} min`
+  const horas = Math.floor(minutos / 60)
+  if (horas < 24) return `${horas} h`
+  const dias = Math.floor(horas / 24)
+  if (dias < 7) return `${dias} d`
+  return fechaCorta(iso)
+}
+
 export const numero = (valor: number): string => NUMERO.format(valor)
 
 /** «1 vista» / «N vistas» como en la cartelera. */

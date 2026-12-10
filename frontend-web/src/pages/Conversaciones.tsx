@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Search } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import { BotonNotificaciones } from '../components/BotonNotificaciones'
 import { api, leerSesion } from '../lib/api'
 import { hora } from '../lib/formato'
 import type { Chat } from '../lib/tipos'
@@ -110,7 +111,10 @@ export default function Conversaciones() {
     <div className="mensajes-app" data-activo={id ? 'true' : 'false'}>
       <aside className="mensajes-lista" aria-label="Conversaciones">
         <div className="mensajes-lista__cab">
-          <h1>Chats</h1>
+          <div className="mensajes-lista__titulo">
+            <h1>Chats</h1>
+            <BotonNotificaciones />
+          </div>
           <div className="mensajes-lista__campo">
             {filtro.trim() ? (
               <button
