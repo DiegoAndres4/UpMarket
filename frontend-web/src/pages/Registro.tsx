@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type RefObject } from 'react'
 import { api, CLAVE_PERFIL_PENDIENTE, ErrorApi } from '../lib/api'
 import { guardarCorreoPendiente, marcarCorreoRecienEnviado } from '../lib/sesion'
-import { esCelularCO, esCorreo, MSG_CEL, soloDigitos, telParaApi } from '../lib/telefono'
+import { esCelularCO, esCorreoInstitucional, MSG_CEL, MSG_CORREO_INSTITUCIONAL, soloDigitos, telParaApi } from '../lib/telefono'
 import { useTransicionAcceso } from '../lib/transicionAcceso'
 import { Boton, CampoCelular, CampoClave, PanelMarca, VolverInicio } from '../components/acceso'
 
@@ -51,9 +51,8 @@ export default function Registro() {
     if (!c) {
       nuevos.correo = 'Escribe tu correo.'
       orden.push({ ref: correoRef })
-    } else if (!esCorreo(c)) {
-      nuevos.correo =
-        'Escribe un correo válido, por ejemplo nombre@unipamplona.edu.co.'
+    } else if (!esCorreoInstitucional(c)) {
+      nuevos.correo = MSG_CORREO_INSTITUCIONAL
       orden.push({ ref: correoRef })
     }
     if (!clave) {
@@ -175,7 +174,7 @@ export default function Registro() {
           required
           autoComplete="username"
           maxLength={120}
-          placeholder="tucorreo@ejemplo.com"
+          placeholder="tucorreo@unipamplona.edu.co"
           aria-describedby="error-correo"
           value={correo}
           onChange={(e) => {

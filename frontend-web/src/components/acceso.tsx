@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { api } from '../lib/api'
-import { esCorreo, formatoCel } from '../lib/telefono'
+import { esCorreoInstitucional, formatoCel, MSG_CORREO_INSTITUCIONAL } from '../lib/telefono'
 import { Icono, ICONO_VISTA } from './Icono'
 
 /* Piezas compartidas por las pantallas de acceso (login, registro, verificación).
@@ -232,8 +232,8 @@ export function ReenviarCorreo({
   async function enviar() {
     if (restante > 0 || cargando) return
     const destino = String(obtenerCorreo() || '').trim().toLowerCase()
-    if (esCampo && !esCorreo(destino)) {
-      setEstado('Escribe un correo válido.')
+    if (esCampo && !esCorreoInstitucional(destino)) {
+      setEstado(MSG_CORREO_INSTITUCIONAL)
       return
     }
     setCargando(true)

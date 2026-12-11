@@ -41,7 +41,7 @@ export default function ConfirmaCorreo() {
             spellCheck={false}
             autoComplete="username"
             maxLength={120}
-            placeholder="tucorreo@ejemplo.com"
+            placeholder="tucorreo@unipamplona.edu.co"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
           />

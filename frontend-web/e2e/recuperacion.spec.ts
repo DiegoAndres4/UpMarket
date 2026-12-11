@@ -22,7 +22,7 @@ test('solicitar recuperación llama al endpoint y confirma sin revelar la cuenta
   })
 
   await page.goto('/#/recuperar')
-  await page.locator('#correo-recuperar').fill('ana@x.co')
+  await page.locator('#correo-recuperar').fill('ana@unipamplona.edu.co')
   await page.getByRole('button', { name: 'Enviar correo de recuperación' }).click()
 
   expect(llamado).toBe(true)
@@ -32,7 +32,7 @@ test('solicitar recuperación llama al endpoint y confirma sin revelar la cuenta
   ).toBeVisible()
 })
 
-test('recuperación valida que el correo tenga formato', async ({ page }) => {
+test('recuperación exige el correo institucional', async ({ page }) => {
   let llamado = false
   await mockApi(page, (method, url) => {
     if (url.pathname === '/api/auth/forgot-password') llamado = true
@@ -40,10 +40,12 @@ test('recuperación valida que el correo tenga formato', async ({ page }) => {
   })
 
   await page.goto('/#/recuperar')
-  await page.locator('#correo-recuperar').fill('no-es-correo')
+  await page.locator('#correo-recuperar').fill('ana@gmail.com')
   await page.getByRole('button', { name: 'Enviar correo de recuperación' }).click()
 
-  await expect(page.getByText('Escribe un correo válido.')).toBeVisible()
+  await expect(
+    page.getByText('Usa tu correo institucional: debe terminar en @unipamplona.edu.co.'),
+  ).toBeVisible()
   expect(llamado).toBe(false)
 })
 
@@ -93,7 +95,7 @@ test('el correo de recuperación se puede reenviar cada 60 segundos', async ({ p
   })
 
   await page.goto('/#/recuperar')
-  await page.locator('#correo-recuperar').fill('ana@x.co')
+  await page.locator('#correo-recuperar').fill('ana@unipamplona.edu.co')
   await page.getByRole('button', { name: 'Enviar correo de recuperación' }).click()
   await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible()
 

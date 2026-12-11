@@ -179,7 +179,7 @@ export default function Login() {
           <VolverInicio />
           <h1>Ingresar a UPMarket</h1>
           <p className="acceso__sub">Tus publicaciones, tus ventas y tus mensajes.</p>
-          <label htmlFor="correo">Correo o usuario</label>
+          <label htmlFor="correo">Correo</label>
           <input
             ref={correoRef}
             id="correo"
@@ -190,7 +190,7 @@ export default function Login() {
             required
             autoComplete="username"
             maxLength={120}
-            placeholder="tucorreo@ejemplo.com o admin"
+            placeholder="tucorreo@unipamplona.edu.co"
             aria-describedby="error-login"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}

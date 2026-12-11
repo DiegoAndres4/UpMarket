@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
-import { esCorreo } from '../lib/telefono'
+import { esCorreoInstitucional, MSG_CORREO_INSTITUCIONAL } from '../lib/telefono'
 import { useTransicionAcceso } from '../lib/transicionAcceso'
 import { Boton, PanelMarca, ReenviarCorreo, VolverInicio } from '../components/acceso'
 import { Icono, ICONO_SOBRE } from '../components/Icono'
@@ -24,8 +24,8 @@ export default function Recuperar() {
     const c = correo.trim().toLowerCase()
     const problema = !c
       ? 'Escribe el correo de la cuenta.'
-      : !esCorreo(c)
-        ? 'Escribe un correo válido.'
+      : !esCorreoInstitucional(c)
+        ? MSG_CORREO_INSTITUCIONAL
         : null
 
     if (problema) {
@@ -110,7 +110,7 @@ export default function Recuperar() {
           required
           autoComplete="username"
           maxLength={120}
-          placeholder="tucorreo@ejemplo.com"
+          placeholder="tucorreo@unipamplona.edu.co"
           aria-describedby="error-recuperar"
           value={correo}
           onChange={(e) => {

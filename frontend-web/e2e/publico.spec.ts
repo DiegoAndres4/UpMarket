@@ -127,7 +127,7 @@ test('el registro rechaza un celular ya registrado', async ({ page }) => {
 
   await page.goto('/#/registro')
   await page.locator('#nombre').fill('Ana')
-  await page.locator('#correo').fill('ana@x.co')
+  await page.locator('#correo').fill('ana@unipamplona.edu.co')
   await page.locator('#clave').fill('secret123')
   await page.locator('#clave2').fill('secret123')
   await page.locator('#tel').fill('3001234567')

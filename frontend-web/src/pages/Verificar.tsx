@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, ErrorApi } from '../lib/api'
 import { guardarCorreoPendiente } from '../lib/sesion'
-import { esCorreo } from '../lib/telefono'
+import { esCorreoInstitucional, MSG_CORREO_INSTITUCIONAL } from '../lib/telefono'
 import { Boton, PanelAcceso } from '../components/acceso'
 
 type Estado = 'cargando' | 'ok' | 'expirado' | 'invalido' | 'error' | 'sinToken'
@@ -53,8 +53,8 @@ export default function Verificar() {
   function enviarNuevo(ev: FormEvent) {
     ev.preventDefault()
     const c = correo.trim().toLowerCase()
-    if (!esCorreo(c)) {
-      setErrorNuevo('Escribe un correo válido.')
+    if (!esCorreoInstitucional(c)) {
+      setErrorNuevo(MSG_CORREO_INSTITUCIONAL)
       return
     }
     guardarCorreoPendiente(c)
@@ -121,7 +121,7 @@ export default function Verificar() {
               required
               autoComplete="username"
               maxLength={120}
-              placeholder="tucorreo@ejemplo.com"
+              placeholder="tucorreo@unipamplona.edu.co"
               aria-describedby="error-verificar"
               value={correo}
               onChange={(e) => {

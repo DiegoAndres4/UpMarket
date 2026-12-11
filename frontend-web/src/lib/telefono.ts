@@ -26,6 +26,13 @@ export const telParaApi = (t: string): string | null => {
 
 export const esCorreo = (c: string): boolean => c.length <= 120 && EMAIL_RE.test(c)
 
+/** Solo se aceptan cuentas con el correo institucional de la Universidad de Pamplona. */
+export const DOMINIO_INSTITUCIONAL = 'unipamplona.edu.co'
+export const MSG_CORREO_INSTITUCIONAL =
+  'Usa tu correo institucional: debe terminar en @unipamplona.edu.co.'
+export const esCorreoInstitucional = (c: string): boolean =>
+  c.length <= 120 && /^[^@\s]+@unipamplona\.edu\.co$/i.test(c)
+
 export const nombreCorto = (usuario: string): string => String(usuario || '').split('@')[0]
 
 export const enlaceWhatsApp = (t: string): string => 'https://wa.me/57' + soloDigitos(t)
