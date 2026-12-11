@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import nl.martijndwars.webpush.Encoding;
 import org.apache.http.HttpResponse;
+import org.apache.http.util.EntityUtils;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,13 +90,14 @@ public class WebPushAdapter implements NotificadorPushPort {
                 String carga = carga(mensaje, suscripcion.conSesion());
                 nl.martijndwars.webpush.Notification notificacion = new nl.martijndwars.webpush.Notification(
                         suscripcion.endpoint(), suscripcion.p256dh(), suscripcion.auth(), carga);
-                HttpResponse respuesta = servicio.send(notificacion);
+                HttpResponse respuesta = servicio.send(notificacion, Encoding.AES128GCM);
                 int estado = respuesta.getStatusLine().getStatusCode();
                 if (estado == 404 || estado == 410) {
                     // El navegador ya no existe: se limpia para no reintentar en cada mensaje.
                     suscripciones.eliminarPorEndpoint(suscripcion.endpoint());
                 } else if (estado < 200 || estado >= 300) {
-                    log.warn("El servicio de push respondió {} al aviso de {}", estado, destino);
+                    String detalle = respuesta.getEntity() != null ? EntityUtils.toString(respuesta.getEntity()) : "";
+                    log.warn("El servicio de push respondió {} al aviso de {}: {}", estado, destino, detalle);
                 }
             } catch (Exception e) {
                 // Un dispositivo caído no puede afectar a los demás ni al envío del mensaje.
